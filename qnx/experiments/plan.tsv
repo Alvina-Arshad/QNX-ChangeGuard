@@ -1,0 +1,8 @@
+# id	config	target	op	flags	repeats	description
+E1	baseline.xml	cg_logger	restart	plain	3	Q-STATELESS: plain restart of a server with only stateless dependents
+E2	baseline.xml	cg_logger	restart	-s	3	Q-STATELESS control: same restart with -s (stateless ignored)
+E3	updated.xml	cg_logger	restart	-s	3	Updated config: alert holds a session with the logger
+E4	baseline.xml	cg_sensor	restart	-s	3	Session chain: sensor -> processor -> alert
+E5	probe-default-state.xml	cg_processor	restart	-s	3	Q-DEFAULT-STATE: display -> processor has no state attribute
+E6	updated.xml	cg_logger	restart	plain	3	Updated config, plain restart (combines session and stateless edges)
+E7	baseline.xml	cg_processor	stop	-s	3	Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?

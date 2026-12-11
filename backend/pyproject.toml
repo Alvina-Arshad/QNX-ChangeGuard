@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=78.1.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnx-changeguard"
+version = "0.1.0"
+description = "Predict, validate and explain the impact of QNX SDP 8.0 SLM configuration changes"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "defusedxml>=0.7",
+  "networkx>=3.2",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+dev = ["pytest>=8", "httpx>=0.27"]
+llm = ["anthropic>=1.0"]
+
+[project.scripts]
+changeguard = "changeguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["changeguard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

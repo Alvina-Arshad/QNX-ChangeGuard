@@ -1,0 +1,1125 @@
+{
+ "provenance": "static",
+ "baseline": {
+  "source": "baseline.xml",
+  "sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+  "prefixed": true,
+  "components": {
+   "cg_logger": {
+    "name": "cg_logger",
+    "line": 11,
+    "command": "/data/changeguard/bin/cg_logger",
+    "launch": [],
+    "args": "-n cg_logger -o /data/changeguard/run/cg.log",
+    "args_list": [
+     "-n",
+     "cg_logger",
+     "-o",
+     "/data/changeguard/run/cg.log"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [],
+    "envvars": [],
+    "priority": {
+     "raw": "10r",
+     "value": 10,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_logger",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_sensor": {
+    "name": "cg_sensor",
+    "line": 19,
+    "command": "/data/changeguard/bin/cg_sensor",
+    "launch": [],
+    "args": "-n cg_sensor -r 10",
+    "args_list": [
+     "-n",
+     "cg_sensor",
+     "-r",
+     "10"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_logger",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 23
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "20f",
+     "value": 20,
+     "policy": "FIFO"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_sensor",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_processor": {
+    "name": "cg_processor",
+    "line": 28,
+    "command": "/data/changeguard/bin/cg_processor",
+    "launch": [],
+    "args": "-n cg_processor -s cg_sensor",
+    "args_list": [
+     "-n",
+     "cg_processor",
+     "-s",
+     "cg_sensor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_sensor",
+      "state": "session",
+      "raw_state": "session",
+      "line": 32
+     },
+     {
+      "target": "cg_logger",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 33
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "15r",
+     "value": 15,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_processor",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_alert": {
+    "name": "cg_alert",
+    "line": 38,
+    "command": "/data/changeguard/bin/cg_alert",
+    "launch": [],
+    "args": "-n cg_alert -s cg_processor",
+    "args_list": [
+     "-n",
+     "cg_alert",
+     "-s",
+     "cg_processor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_processor",
+      "state": "session",
+      "raw_state": "session",
+      "line": 42
+     },
+     {
+      "target": "cg_logger",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 43
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "18r",
+     "value": 18,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_alert",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_display": {
+    "name": "cg_display",
+    "line": 48,
+    "command": "/data/changeguard/bin/cg_display",
+    "launch": [],
+    "args": "-n cg_display -s cg_processor",
+    "args_list": [
+     "-n",
+     "cg_display",
+     "-s",
+     "cg_processor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_processor",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 52
+     },
+     {
+      "target": "cg_alert",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 53
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "10o",
+     "value": 10,
+     "policy": "OTHER"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": null,
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   }
+  },
+  "modules": {
+   "changeguard_demo": {
+    "name": "changeguard_demo",
+    "line": 57,
+    "members": [
+     "cg_*"
+    ],
+    "resolved_members": [
+     "cg_logger",
+     "cg_sensor",
+     "cg_processor",
+     "cg_alert",
+     "cg_display"
+    ]
+   }
+  },
+  "issues": []
+ },
+ "updated": {
+  "source": "updated.xml",
+  "sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+  "prefixed": true,
+  "components": {
+   "cg_logger": {
+    "name": "cg_logger",
+    "line": 12,
+    "command": "/data/changeguard/bin/cg_logger",
+    "launch": [],
+    "args": "-n cg_logger -o /data/changeguard/run/cg.log",
+    "args_list": [
+     "-n",
+     "cg_logger",
+     "-o",
+     "/data/changeguard/run/cg.log"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [],
+    "envvars": [],
+    "priority": {
+     "raw": "10r",
+     "value": 10,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_logger",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_sensor": {
+    "name": "cg_sensor",
+    "line": 20,
+    "command": "/data/changeguard/bin/cg_sensor",
+    "launch": [],
+    "args": "-n cg_sensor -r 20",
+    "args_list": [
+     "-n",
+     "cg_sensor",
+     "-r",
+     "20"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_logger",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 24
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "22f",
+     "value": 22,
+     "policy": "FIFO"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_sensor",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_processor": {
+    "name": "cg_processor",
+    "line": 29,
+    "command": "/data/changeguard/bin/cg_processor",
+    "launch": [],
+    "args": "-n cg_processor -s cg_sensor",
+    "args_list": [
+     "-n",
+     "cg_processor",
+     "-s",
+     "cg_sensor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_sensor",
+      "state": "session",
+      "raw_state": "session",
+      "line": 33
+     },
+     {
+      "target": "cg_logger",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 34
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "15r",
+     "value": 15,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": 2
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_processor",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_alert": {
+    "name": "cg_alert",
+    "line": 39,
+    "command": "/data/changeguard/bin/cg_alert",
+    "launch": [],
+    "args": "-n cg_alert -s cg_processor",
+    "args_list": [
+     "-n",
+     "cg_alert",
+     "-s",
+     "cg_processor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_processor",
+      "state": "session",
+      "raw_state": "session",
+      "line": 43
+     },
+     {
+      "target": "cg_logger",
+      "state": "session",
+      "raw_state": "session",
+      "line": 44
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "18r",
+     "value": 18,
+     "policy": "RR"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_alert",
+     "polltime": "100:5000"
+    },
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   },
+   "cg_display": {
+    "name": "cg_display",
+    "line": 49,
+    "command": "/data/changeguard/bin/cg_display",
+    "launch": [],
+    "args": "-n cg_display -s cg_processor",
+    "args_list": [
+     "-n",
+     "cg_display",
+     "-s",
+     "cg_processor"
+    ],
+    "cd": null,
+    "debug": null,
+    "depends": [
+     {
+      "target": "cg_processor",
+      "state": "stateless",
+      "raw_state": "stateless",
+      "line": 53
+     },
+     {
+      "target": "cg_alert",
+      "state": "session",
+      "raw_state": "session",
+      "line": 54
+     }
+    ],
+    "envvars": [],
+    "priority": {
+     "raw": "10o",
+     "value": 10,
+     "policy": "OTHER"
+    },
+    "repair": {
+     "mode": "restart",
+     "backoff_s": null
+    },
+    "waitfor": null,
+    "stop": null,
+    "runmask": null,
+    "user": null,
+    "groups": null,
+    "rlimit": null,
+    "stdin": null,
+    "stdout": null,
+    "stderr": null,
+    "tty": null,
+    "type": null,
+    "abilities": []
+   }
+  },
+  "modules": {
+   "changeguard_demo": {
+    "name": "changeguard_demo",
+    "line": 58,
+    "members": [
+     "cg_*"
+    ],
+    "resolved_members": [
+     "cg_logger",
+     "cg_sensor",
+     "cg_processor",
+     "cg_alert",
+     "cg_display"
+    ]
+   }
+  },
+  "issues": []
+ },
+ "diff": {
+  "baseline_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+  "updated_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+  "baseline_source": "baseline.xml",
+  "updated_source": "updated.xml",
+  "changes": [
+   {
+    "kind": "modified",
+    "scope": "dependency",
+    "component": "cg_alert",
+    "field": "depend.state",
+    "before": {
+     "target": "cg_logger",
+     "state": "stateless"
+    },
+    "after": {
+     "target": "cg_logger",
+     "state": "session"
+    },
+    "significance": "high",
+    "note": "cg_alert \u2192 cg_logger changes from stateless to session: this changes whether cg_alert is stopped when cg_logger is stopped or restarted.",
+    "line_before": 43,
+    "line_after": 44
+   },
+   {
+    "kind": "modified",
+    "scope": "dependency",
+    "component": "cg_display",
+    "field": "depend.state",
+    "before": {
+     "target": "cg_alert",
+     "state": "stateless"
+    },
+    "after": {
+     "target": "cg_alert",
+     "state": "session"
+    },
+    "significance": "high",
+    "note": "cg_display \u2192 cg_alert changes from stateless to session: this changes whether cg_display is stopped when cg_alert is stopped or restarted.",
+    "line_before": 53,
+    "line_after": 54
+   },
+   {
+    "kind": "modified",
+    "scope": "field",
+    "component": "cg_processor",
+    "field": "repair",
+    "before": {
+     "mode": "restart"
+    },
+    "after": {
+     "mode": "restart",
+     "backoff_s": 2
+    },
+    "significance": "high",
+    "note": "Changes the recovery action slm takes when the process terminates abnormally.",
+    "line_before": 28,
+    "line_after": 29
+   },
+   {
+    "kind": "modified",
+    "scope": "field",
+    "component": "cg_sensor",
+    "field": "args",
+    "before": "-n cg_sensor -r 10",
+    "after": "-n cg_sensor -r 20",
+    "significance": "medium",
+    "note": "Arguments take effect the next time slm starts the component.",
+    "line_before": 19,
+    "line_after": 20
+   },
+   {
+    "kind": "modified",
+    "scope": "field",
+    "component": "cg_sensor",
+    "field": "priority",
+    "before": {
+     "raw": "20f",
+     "value": 20,
+     "policy": "FIFO"
+    },
+    "after": {
+     "raw": "22f",
+     "value": 22,
+     "policy": "FIFO"
+    },
+    "significance": "high",
+    "note": "Scheduling priority/policy affects real-time behaviour.",
+    "line_before": 19,
+    "line_after": 20
+   }
+  ],
+  "issues": {
+   "new": [],
+   "resolved": [],
+   "persisting": []
+  },
+  "summary": {
+   "added": 0,
+   "removed": 0,
+   "modified": 5,
+   "high": 4,
+   "dependency_changes": 2,
+   "new_errors": 0
+  }
+ },
+ "baseline_graph": {
+  "nodes": [
+   {
+    "id": "cg_logger",
+    "missing": false,
+    "layer": 0,
+    "command": "/data/changeguard/bin/cg_logger",
+    "args": "-n cg_logger -o /data/changeguard/run/cg.log",
+    "launch": [],
+    "priority": "10r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_logger",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_alert",
+     "cg_processor",
+     "cg_sensor"
+    ],
+    "prerequisites": [],
+    "line": 11
+   },
+   {
+    "id": "cg_sensor",
+    "missing": false,
+    "layer": 1,
+    "command": "/data/changeguard/bin/cg_sensor",
+    "args": "-n cg_sensor -r 10",
+    "launch": [],
+    "priority": "20f",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_sensor",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_processor"
+    ],
+    "prerequisites": [
+     "cg_logger"
+    ],
+    "line": 19
+   },
+   {
+    "id": "cg_processor",
+    "missing": false,
+    "layer": 2,
+    "command": "/data/changeguard/bin/cg_processor",
+    "args": "-n cg_processor -s cg_sensor",
+    "launch": [],
+    "priority": "15r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_processor",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_alert",
+     "cg_display"
+    ],
+    "prerequisites": [
+     "cg_logger",
+     "cg_sensor"
+    ],
+    "line": 28
+   },
+   {
+    "id": "cg_alert",
+    "missing": false,
+    "layer": 3,
+    "command": "/data/changeguard/bin/cg_alert",
+    "args": "-n cg_alert -s cg_processor",
+    "launch": [],
+    "priority": "18r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_alert",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_display"
+    ],
+    "prerequisites": [
+     "cg_logger",
+     "cg_processor"
+    ],
+    "line": 38
+   },
+   {
+    "id": "cg_display",
+    "missing": false,
+    "layer": 4,
+    "command": "/data/changeguard/bin/cg_display",
+    "args": "-n cg_display -s cg_processor",
+    "launch": [],
+    "priority": "10o",
+    "repair": "restart",
+    "waitfor": null,
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [],
+    "prerequisites": [
+     "cg_alert",
+     "cg_processor"
+    ],
+    "line": 48
+   }
+  ],
+  "edges": [
+   {
+    "id": "cg_sensor->cg_logger",
+    "source": "cg_sensor",
+    "target": "cg_logger",
+    "state": "stateless",
+    "explanation": "cg_sensor depends on cg_logger: slm starts cg_sensor only after cg_logger is running. Stateless dependency: cg_sensor is documented as unaffected when cg_logger stops or restarts."
+   },
+   {
+    "id": "cg_processor->cg_sensor",
+    "source": "cg_processor",
+    "target": "cg_sensor",
+    "state": "session",
+    "explanation": "cg_processor depends on cg_sensor: slm starts cg_processor only after cg_sensor is running. Session dependency: if cg_sensor is stopped or restarted, slm first stops cg_processor."
+   },
+   {
+    "id": "cg_processor->cg_logger",
+    "source": "cg_processor",
+    "target": "cg_logger",
+    "state": "stateless",
+    "explanation": "cg_processor depends on cg_logger: slm starts cg_processor only after cg_logger is running. Stateless dependency: cg_processor is documented as unaffected when cg_logger stops or restarts."
+   },
+   {
+    "id": "cg_alert->cg_processor",
+    "source": "cg_alert",
+    "target": "cg_processor",
+    "state": "session",
+    "explanation": "cg_alert depends on cg_processor: slm starts cg_alert only after cg_processor is running. Session dependency: if cg_processor is stopped or restarted, slm first stops cg_alert."
+   },
+   {
+    "id": "cg_alert->cg_logger",
+    "source": "cg_alert",
+    "target": "cg_logger",
+    "state": "stateless",
+    "explanation": "cg_alert depends on cg_logger: slm starts cg_alert only after cg_logger is running. Stateless dependency: cg_alert is documented as unaffected when cg_logger stops or restarts."
+   },
+   {
+    "id": "cg_display->cg_processor",
+    "source": "cg_display",
+    "target": "cg_processor",
+    "state": "stateless",
+    "explanation": "cg_display depends on cg_processor: slm starts cg_display only after cg_processor is running. Stateless dependency: cg_display is documented as unaffected when cg_processor stops or restarts."
+   },
+   {
+    "id": "cg_display->cg_alert",
+    "source": "cg_display",
+    "target": "cg_alert",
+    "state": "stateless",
+    "explanation": "cg_display depends on cg_alert: slm starts cg_display only after cg_alert is running. Stateless dependency: cg_display is documented as unaffected when cg_alert stops or restarts."
+   }
+  ],
+  "cycles": [],
+  "acyclic": true
+ },
+ "updated_graph": {
+  "nodes": [
+   {
+    "id": "cg_logger",
+    "missing": false,
+    "layer": 0,
+    "command": "/data/changeguard/bin/cg_logger",
+    "args": "-n cg_logger -o /data/changeguard/run/cg.log",
+    "launch": [],
+    "priority": "10r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_logger",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_alert",
+     "cg_processor",
+     "cg_sensor"
+    ],
+    "prerequisites": [],
+    "line": 12
+   },
+   {
+    "id": "cg_sensor",
+    "missing": false,
+    "layer": 1,
+    "command": "/data/changeguard/bin/cg_sensor",
+    "args": "-n cg_sensor -r 20",
+    "launch": [],
+    "priority": "22f",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_sensor",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_processor"
+    ],
+    "prerequisites": [
+     "cg_logger"
+    ],
+    "line": 20
+   },
+   {
+    "id": "cg_processor",
+    "missing": false,
+    "layer": 2,
+    "command": "/data/changeguard/bin/cg_processor",
+    "args": "-n cg_processor -s cg_sensor",
+    "launch": [],
+    "priority": "15r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_processor",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_alert",
+     "cg_display"
+    ],
+    "prerequisites": [
+     "cg_logger",
+     "cg_sensor"
+    ],
+    "line": 29
+   },
+   {
+    "id": "cg_alert",
+    "missing": false,
+    "layer": 3,
+    "command": "/data/changeguard/bin/cg_alert",
+    "args": "-n cg_alert -s cg_processor",
+    "launch": [],
+    "priority": "18r",
+    "repair": "restart",
+    "waitfor": {
+     "wait": "pathname",
+     "data": "/dev/name/local/cg_alert",
+     "polltime": "100:5000"
+    },
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [
+     "cg_display"
+    ],
+    "prerequisites": [
+     "cg_logger",
+     "cg_processor"
+    ],
+    "line": 39
+   },
+   {
+    "id": "cg_display",
+    "missing": false,
+    "layer": 4,
+    "command": "/data/changeguard/bin/cg_display",
+    "args": "-n cg_display -s cg_processor",
+    "launch": [],
+    "priority": "10o",
+    "repair": "restart",
+    "waitfor": null,
+    "one_shot": false,
+    "builtin": false,
+    "modules": [
+     "changeguard_demo"
+    ],
+    "dependents": [],
+    "prerequisites": [
+     "cg_alert",
+     "cg_processor"
+    ],
+    "line": 49
+   }
+  ],
+  "edges": [
+   {
+    "id": "cg_sensor->cg_logger",
+    "source": "cg_sensor",
+    "target": "cg_logger",
+    "state": "stateless",
+    "explanation": "cg_sensor depends on cg_logger: slm starts cg_sensor only after cg_logger is running. Stateless dependency: cg_sensor is documented as unaffected when cg_logger stops or restarts."
+   },
+   {
+    "id": "cg_processor->cg_sensor",
+    "source": "cg_processor",
+    "target": "cg_sensor",
+    "state": "session",
+    "explanation": "cg_processor depends on cg_sensor: slm starts cg_processor only after cg_sensor is running. Session dependency: if cg_sensor is stopped or restarted, slm first stops cg_processor."
+   },
+   {
+    "id": "cg_processor->cg_logger",
+    "source": "cg_processor",
+    "target": "cg_logger",
+    "state": "stateless",
+    "explanation": "cg_processor depends on cg_logger: slm starts cg_processor only after cg_logger is running. Stateless dependency: cg_processor is documented as unaffected when cg_logger stops or restarts."
+   },
+   {
+    "id": "cg_alert->cg_processor",
+    "source": "cg_alert",
+    "target": "cg_processor",
+    "state": "session",
+    "explanation": "cg_alert depends on cg_processor: slm starts cg_alert only after cg_processor is running. Session dependency: if cg_processor is stopped or restarted, slm first stops cg_alert."
+   },
+   {
+    "id": "cg_alert->cg_logger",
+    "source": "cg_alert",
+    "target": "cg_logger",
+    "state": "session",
+    "explanation": "cg_alert depends on cg_logger: slm starts cg_alert only after cg_logger is running. Session dependency: if cg_logger is stopped or restarted, slm first stops cg_alert."
+   },
+   {
+    "id": "cg_display->cg_processor",
+    "source": "cg_display",
+    "target": "cg_processor",
+    "state": "stateless",
+    "explanation": "cg_display depends on cg_processor: slm starts cg_display only after cg_processor is running. Stateless dependency: cg_display is documented as unaffected when cg_processor stops or restarts."
+   },
+   {
+    "id": "cg_display->cg_alert",
+    "source": "cg_display",
+    "target": "cg_alert",
+    "state": "session",
+    "explanation": "cg_display depends on cg_alert: slm starts cg_display only after cg_alert is running. Session dependency: if cg_alert is stopped or restarted, slm first stops cg_display."
+   }
+  ],
+  "cycles": [],
+  "acyclic": true
+ },
+ "blast_radius": [
+  {
+   "target": "cg_alert",
+   "baseline_certain": 0,
+   "baseline_possible": 1,
+   "updated_certain": 1,
+   "updated_possible": 0
+  },
+  {
+   "target": "cg_display",
+   "baseline_certain": 0,
+   "baseline_possible": 0,
+   "updated_certain": 0,
+   "updated_possible": 0
+  },
+  {
+   "target": "cg_logger",
+   "baseline_certain": 0,
+   "baseline_possible": 4,
+   "updated_certain": 2,
+   "updated_possible": 2
+  },
+  {
+   "target": "cg_processor",
+   "baseline_certain": 1,
+   "baseline_possible": 1,
+   "updated_certain": 2,
+   "updated_possible": 0
+  },
+  {
+   "target": "cg_sensor",
+   "baseline_certain": 2,
+   "baseline_possible": 1,
+   "updated_certain": 3,
+   "updated_possible": 0
+  }
+ ],
+ "ignore_stateless": false,
+ "checks": [
+  {
+   "id": "invalid",
+   "description": "Updated configuration has errors or could not be parsed",
+   "triggered": false,
+   "enforced": true,
+   "detail": []
+  },
+  {
+   "id": "new-errors",
+   "description": "Updated configuration introduces errors not present in the baseline",
+   "triggered": false,
+   "enforced": false,
+   "detail": []
+  },
+  {
+   "id": "impact-increase",
+   "description": "Restart blast radius of any component increased",
+   "triggered": true,
+   "enforced": true,
+   "detail": [
+    "cg_alert: certain 0 \u2192 1, possible 1 \u2192 0",
+    "cg_logger: certain 0 \u2192 2, possible 4 \u2192 2",
+    "cg_processor: certain 1 \u2192 2, possible 1 \u2192 0",
+    "cg_sensor: certain 2 \u2192 3, possible 1 \u2192 0"
+   ]
+  },
+  {
+   "id": "dependency-change",
+   "description": "Any dependency was added, removed or changed state",
+   "triggered": true,
+   "enforced": false,
+   "detail": [
+    "cg_alert \u2192 cg_logger changes from stateless to session: this changes whether cg_alert is stopped when cg_logger is stopped or restarted.",
+    "cg_display \u2192 cg_alert changes from stateless to session: this changes whether cg_display is stopped when cg_alert is stopped or restarted."
+   ]
+  },
+  {
+   "id": "unsupported",
+   "description": "Updated configuration uses constructs ChangeGuard does not model",
+   "triggered": false,
+   "enforced": false,
+   "detail": []
+  }
+ ],
+ "passed": false
+}

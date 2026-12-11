@@ -1,0 +1,5 @@
+{"title": "Session dependency relaxed to stateless",
+ "description": "worker no longer holds a session with bus, so restarting bus should no longer certainly restart worker and ui.",
+ "expect": {"updated_errors": [], "checks_triggered": ["dependency-change"], "checks_not_triggered": ["impact-increase", "invalid"],
+   "impact": {"target": "bus", "ignore_stateless": true,
+     "categories": {"worker": "no_longer_affected", "ui": "no_longer_affected", "store": "unaffected"}}}}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="hybrid" data-density="compact">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="QNX ChangeGuard: know the impact of a QNX SLM configuration change before you deploy it." />
+    <title>QNX ChangeGuard</title>
+    <script>
+      // Apply the saved theme before first paint (no flash). Mirrors src/theme/theme.tsx.
+      (function () {
+        try {
+          var p = localStorage.getItem("changeguard.theme") || "hybrid";
+          if (p === "system") p = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          if (p === "light" || p === "dark" || p === "hybrid") document.documentElement.dataset.theme = p;
+          if (localStorage.getItem("changeguard.density") === "comfortable") document.documentElement.dataset.density = "comfortable";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

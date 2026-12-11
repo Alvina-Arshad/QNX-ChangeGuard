@@ -1,0 +1,4 @@
+{"title": "Component removed while still depended on",
+ "description": "store is deleted but worker still declares a dependency on it; slm could never start worker.",
+ "expect": {"updated_errors": ["MISSING_DEPENDENCY"], "checks_triggered": ["invalid", "new-errors"],
+   "impact": {"target": "bus", "ignore_stateless": true, "categories": {"store": "removed_component"}}}}

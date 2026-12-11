@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+  SYNTHETIC example for QNX ChangeGuard (not from any real vehicle or product).
+  Mixed-criticality cockpit domain: driver-assistance services and infotainment
+  share one SLM configuration. In the baseline, the infotainment chain is only
+  coupled to the driver-assistance chain through the stateless diagnostic log.
+-->
+<SLM:system>
+  <SLM:component name="diag_log">
+    <SLM:command>/opt/vehicle/bin/diag_log</SLM:command>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="20:2000">/dev/name/local/diag_log</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="can_gateway">
+    <SLM:command>/opt/vehicle/bin/can_gateway</SLM:command>
+    <SLM:args>-i can0 -i can1</SLM:args>
+    <SLM:priority>50f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="10:3000">/dev/name/local/can_gateway</SLM:waitfor>
+    <SLM:depend state="stateless">diag_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="camera_capture">
+    <SLM:command>/opt/vehicle/bin/camera_capture</SLM:command>
+    <SLM:args>-c front -f 30</SLM:args>
+    <SLM:priority>40f</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="10:3000">/dev/name/local/camera_capture</SLM:waitfor>
+    <SLM:depend state="stateless">diag_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="sensor_fusion">
+    <SLM:command>/opt/vehicle/bin/sensor_fusion</SLM:command>
+    <SLM:priority>45f</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="10:3000">/dev/name/local/sensor_fusion</SLM:waitfor>
+    <SLM:depend state="session">can_gateway</SLM:depend>
+    <SLM:depend state="session">camera_capture</SLM:depend>
+    <SLM:depend state="stateless">diag_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="lane_keep">
+    <SLM:command>/opt/vehicle/bin/lane_keep</SLM:command>
+    <SLM:priority>45f</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:depend state="session">sensor_fusion</SLM:depend>
+    <SLM:depend state="stateless">diag_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="instrument_cluster">
+    <SLM:command>/opt/vehicle/bin/instrument_cluster</SLM:command>
+    <SLM:priority>30r</SLM:priority>
+    <SLM:depend state="session">can_gateway</SLM:depend>
+    <SLM:depend state="stateless">lane_keep</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="media_player">
+    <SLM:command>/opt/vehicle/bin/media_player</SLM:command>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="20:5000">/dev/name/local/media_player</SLM:waitfor>
+    <SLM:depend state="stateless">diag_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="infotainment_hmi">
+    <SLM:command>/opt/vehicle/bin/infotainment_hmi</SLM:command>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="20:5000">/dev/name/local/infotainment_hmi</SLM:waitfor>
+    <SLM:depend state="session">media_player</SLM:depend>
+  </SLM:component>
+</SLM:system>

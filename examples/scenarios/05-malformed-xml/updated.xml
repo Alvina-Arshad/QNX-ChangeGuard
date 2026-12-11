@@ -1,0 +1,8 @@
+<SLM:system>
+  <SLM:component name="bus">
+    <SLM:command>/opt/demo/bus</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/bus</SLM:waitfor>
+  </SLM:component>
+  <SLM:component name="store">
+    <SLM:command>/opt/demo/store</SLM:command>
+    <SLM:depend state="stateless">bus</SLM:depend>

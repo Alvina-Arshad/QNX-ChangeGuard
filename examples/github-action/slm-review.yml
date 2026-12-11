@@ -1,0 +1,30 @@
+# Example workflow for a repository that keeps QNX SLM configurations under version control.
+# Copy to .github/workflows/slm-review.yml and adjust SLM_CONFIG.
+# On every pull request it compares the file on the base branch with the PR version.
+name: SLM configuration review
+
+on:
+  pull_request:
+    paths:
+      - "target/slm/*.xml"
+
+permissions:
+  contents: read
+
+env:
+  SLM_CONFIG: target/slm/system.xml
+
+jobs:
+  changeguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract baseline from the target branch
+        run: git show "origin/${{ github.base_ref }}:${SLM_CONFIG}" > "${RUNNER_TEMP}/baseline.xml"
+      - uses: OWNER/qnx-changeguard@main   # replace OWNER with the published repository owner
+        with:
+          baseline: ${{ runner.temp }}/baseline.xml
+          updated: ${{ env.SLM_CONFIG }}
+          fail-on: invalid,new-errors,impact-increase

@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components use semantic utilities only (bg-surface, text-fg-muted, border-line, text-ok …).
+ * Each theme sets the --cg-* variables on <html data-theme="…">: light | dark | hybrid.
+ * ("system" is resolved to light or dark by ThemeProvider.)
+ */
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-canvas: var(--cg-canvas);
+  --color-surface: var(--cg-surface);
+  --color-sunken: var(--cg-sunken);
+  --color-muted: var(--cg-muted);
+  --color-muted-strong: var(--cg-muted-strong);
+  --color-line: var(--cg-line);
+  --color-line-strong: var(--cg-line-strong);
+  --color-fg: var(--cg-fg);
+  --color-fg-2: var(--cg-fg-2);
+  --color-fg-muted: var(--cg-fg-muted);
+  --color-fg-subtle: var(--cg-fg-subtle);
+  --color-accent: var(--cg-accent);
+  --color-accent-solid: var(--cg-accent-solid);
+  --color-accent-mark: var(--cg-accent-mark);
+  --color-accent-hover: var(--cg-accent-hover);
+  --color-on-accent: var(--cg-on-accent);
+  --color-ok: var(--cg-ok);
+  --color-warn: var(--cg-warn);
+  --color-bad: var(--cg-bad);
+  --color-info: var(--cg-info);
+  --color-hypo: var(--cg-hypo);
+  --color-path: var(--cg-path);
+  --color-nav: var(--cg-nav);
+  --color-nav-fg: var(--cg-nav-fg);
+  --color-nav-muted: var(--cg-nav-muted);
+  --color-nav-hover: var(--cg-nav-hover);
+  --color-nav-active: var(--cg-nav-active);
+  --color-nav-active-fg: var(--cg-nav-active-fg);
+  --color-nav-line: var(--cg-nav-line);
+  --color-code: var(--cg-code);
+  --color-term: var(--cg-term);
+  --color-term-fg: var(--cg-term-fg);
+  --color-term-muted: var(--cg-term-muted);
+  --color-module: var(--cg-module);
+
+  --shadow-card: var(--cg-shadow-card);
+  --shadow-pop: var(--cg-shadow-pop);
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-pulse-once: pulse-once 0.9s ease-out 1;
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-once {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--cg-accent) 45%, transparent); }
+    100% { box-shadow: 0 0 0 10px transparent; }
+  }
+}
+
+/* ------------------------------------------------------------------ themes */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --cg-canvas: #f1f5f9;
+  --cg-surface: #ffffff;
+  --cg-sunken: #f8fafc;
+  --cg-muted: #f1f5f9;
+  --cg-muted-strong: #e2e8f0;
+  --cg-line: #e2e8f0;
+  --cg-line-strong: #cbd5e1;
+  --cg-fg: #172033;
+  --cg-fg-2: #334155;
+  --cg-fg-muted: #64748b;
+  --cg-fg-subtle: #7c8aa0;
+  --cg-accent: #4f46e5;
+  --cg-accent-mark: #4f46e5;
+  --cg-accent-solid: #4f46e5;
+  --cg-accent-hover: #4338ca;
+  --cg-on-accent: #ffffff;
+  --cg-ok: #047857;
+  --cg-warn: #b45309;
+  --cg-bad: #dc2626;
+  --cg-info: #2563eb;
+  --cg-hypo: #7c3aed;
+  --cg-path: #db2777;
+  --cg-nav: #ffffff;
+  --cg-nav-fg: #172033;
+  --cg-nav-muted: #64748b;
+  --cg-nav-hover: #f1f5f9;
+  --cg-nav-active: color-mix(in oklab, #4f46e5 9%, transparent);
+  --cg-nav-active-fg: #4338ca;
+  --cg-nav-line: #e2e8f0;
+  --cg-code: #f8fafc;
+  --cg-term: #0b1120;
+  --cg-term-fg: #cbd5e1;
+  --cg-term-muted: #64748b;
+  --cg-shadow-card: 0 1px 2px rgb(15 23 42 / 0.04);
+  --cg-shadow-pop: 0 12px 32px -8px rgb(15 23 42 / 0.25), 0 2px 6px rgb(15 23 42 / 0.08);
+
+  /* syntax (XML) */
+  --syn-tag: #1d4ed8;
+  --syn-prefix: #7c3aed;
+  --syn-attr: #b45309;
+  --syn-value: #047857;
+  --syn-comment: #94a3b8;
+  --syn-punct: #64748b;
+  --syn-text: #172033;
+  --diff-del: color-mix(in oklab, #dc2626 9%, transparent);
+  --diff-add: color-mix(in oklab, #059669 10%, transparent);
+
+  /* graph and charts (validated chart pair: dataviz validator, surface #ffffff) */
+  --edge-session: #2563eb;
+  --edge-stateless: #94a3b8;
+  --edge-unspecified: #d97706;
+  --grid-dot: #cbd5e1;
+  --chart-baseline: #0891b2;
+  --chart-updated: #6d28d9;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --cg-canvas: #0b1120;
+  --cg-surface: #182235;
+  --cg-sunken: #131c2c;
+  --cg-muted: #1f2b40;
+  --cg-muted-strong: #29384d;
+  --cg-line: #29384d;
+  --cg-line-strong: #36495f;
+  --cg-fg: #f1f5f9;
+  --cg-fg-2: #cbd5e1;
+  --cg-fg-muted: #94a3b8;
+  --cg-fg-subtle: #74859c;
+  --cg-accent: #818cf8;
+  --cg-accent-mark: #818cf8;
+  --cg-accent-solid: #818cf8;
+  --cg-accent-hover: #a5b4fc;
+  --cg-on-accent: #0b1120;
+  --cg-ok: #34d399;
+  --cg-warn: #fbbf24;
+  --cg-bad: #f87171;
+  --cg-info: #60a5fa;
+  --cg-hypo: #a78bfa;
+  --cg-path: #f472b6;
+  --cg-nav: #111827;
+  --cg-nav-fg: #e2e8f0;
+  --cg-nav-muted: #94a3b8;
+  --cg-nav-hover: #1c2638;
+  --cg-nav-active: color-mix(in oklab, #818cf8 14%, transparent);
+  --cg-nav-active-fg: #c7d2fe;
+  --cg-nav-line: #1f2937;
+  --cg-code: #111a2a;
+  --cg-term: #070c18;
+  --cg-term-fg: #cbd5e1;
+  --cg-term-muted: #64748b;
+  --cg-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --cg-shadow-pop: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+
+  --syn-tag: #7dd3fc;
+  --syn-prefix: #c4b5fd;
+  --syn-attr: #fcd34d;
+  --syn-value: #6ee7b7;
+  --syn-comment: #64748b;
+  --syn-punct: #94a3b8;
+  --syn-text: #e2e8f0;
+  --diff-del: color-mix(in oklab, #f87171 13%, transparent);
+  --diff-add: color-mix(in oklab, #34d399 12%, transparent);
+
+  --edge-session: #60a5fa;
+  --edge-stateless: #8091a8;
+  --edge-unspecified: #fbbf24;
+  --grid-dot: #2b3a52;
+  --chart-baseline: #0ea5c6;
+  --chart-updated: #8b5cf6;
+}
+
+/* Hybrid: dark navy navigation, off-white workspace, refined indigo accent. */
+[data-theme="hybrid"] {
+  --cg-canvas: #f6f7fb;
+  --cg-accent: #4f46e5; /* text/links and button fill: white text at 6.3:1 */
+  --cg-accent-mark: #6366f1;
+  --cg-accent-solid: #4f46e5;
+  --cg-accent-hover: #4338ca;
+  --cg-nav: #111c30;
+  --cg-nav-fg: #e2e8f0;
+  --cg-nav-muted: #8a9bb5;
+  --cg-nav-hover: rgb(255 255 255 / 0.06);
+  --cg-nav-active: color-mix(in oklab, #818cf8 18%, transparent);
+  --cg-nav-active-fg: #c7d2fe;
+  --cg-nav-line: rgb(255 255 255 / 0.08);
+}
+
+/* Module identities: a subtle accent per workspace module (icon chips, tab underline, active marker).
+   Light/hybrid workspaces use the 600 steps (>= 3:1 on white); dark uses the 400 steps. */
+:root { --cg-module: var(--cg-accent); }
+[data-module="overview"] { --cg-module: #4f46e5; }
+[data-module="review"] { --cg-module: #2563eb; }
+[data-module="architecture"] { --cg-module: #0d9488; }
+[data-module="simulator"] { --cg-module: #d97706; }
+[data-module="validation"] { --cg-module: #059669; }
+[data-module="assistant"] { --cg-module: #7c3aed; }
+[data-module="quality"] { --cg-module: #475569; }
+[data-theme="dark"] [data-module="overview"] { --cg-module: #818cf8; }
+[data-theme="dark"] [data-module="review"] { --cg-module: #60a5fa; }
+[data-theme="dark"] [data-module="architecture"] { --cg-module: #2dd4bf; }
+[data-theme="dark"] [data-module="simulator"] { --cg-module: #fbbf24; }
+[data-theme="dark"] [data-module="validation"] { --cg-module: #34d399; }
+[data-theme="dark"] [data-module="assistant"] { --cg-module: #a78bfa; }
+[data-theme="dark"] [data-module="quality"] { --cg-module: #94a3b8; }
+/* The sidebar is dark in hybrid and dark themes: module dots there use the light steps. */
+.nav-dots [data-dot="overview"] { --dot: #818cf8; }
+.nav-dots [data-dot="review"] { --dot: #60a5fa; }
+.nav-dots [data-dot="architecture"] { --dot: #2dd4bf; }
+.nav-dots [data-dot="simulator"] { --dot: #fbbf24; }
+.nav-dots [data-dot="validation"] { --dot: #34d399; }
+.nav-dots [data-dot="assistant"] { --dot: #a78bfa; }
+.nav-dots [data-dot="quality"] { --dot: #94a3b8; }
+[data-theme="light"] .nav-dots [data-dot="overview"] { --dot: #4f46e5; }
+[data-theme="light"] .nav-dots [data-dot="review"] { --dot: #2563eb; }
+[data-theme="light"] .nav-dots [data-dot="architecture"] { --dot: #0d9488; }
+[data-theme="light"] .nav-dots [data-dot="simulator"] { --dot: #d97706; }
+[data-theme="light"] .nav-dots [data-dot="validation"] { --dot: #059669; }
+[data-theme="light"] .nav-dots [data-dot="assistant"] { --dot: #7c3aed; }
+[data-theme="light"] .nav-dots [data-dot="quality"] { --dot: #475569; }
+
+/* ------------------------------------------------------------------ base */
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas text-fg-2 font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  code, kbd, pre, samp { font-family: var(--font-mono); }
+  ::selection { background: color-mix(in oklab, var(--cg-accent) 25%, transparent); }
+  :focus-visible { outline: 2px solid var(--cg-accent); outline-offset: 2px; border-radius: 4px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--cg-line-strong) transparent; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* ------------------------------------------------------------------ React Flow */
+
+.react-flow { --xy-background-color: transparent; }
+.react-flow__controls { box-shadow: var(--cg-shadow-card) !important; border: 1px solid var(--cg-line); border-radius: 8px; overflow: hidden; }
+.react-flow__controls-button { background: var(--cg-surface) !important; border-bottom: 1px solid var(--cg-line) !important; fill: var(--cg-fg-2) !important; color: var(--cg-fg-2) !important; }
+.react-flow__controls-button:hover { background: var(--cg-muted) !important; }
+.react-flow__minimap { background: var(--cg-surface) !important; border: 1px solid var(--cg-line); border-radius: 8px; box-shadow: var(--cg-shadow-card); }
+.react-flow__attribution { background: color-mix(in oklab, var(--cg-surface) 80%, transparent) !important; }
+.react-flow__attribution a { color: var(--cg-fg-subtle) !important; }
+.react-flow__edge-text { fill: var(--cg-fg-muted); font-size: 10px; font-family: var(--font-mono); }
+.react-flow__edge-textbg { fill: var(--cg-surface); }
+.react-flow__edge.animated path { animation-duration: 0.6s; }
+.react-flow__node { transition: opacity 0.35s ease; }
+.react-flow__edge path { transition: stroke 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease; }
+
+/* Dot-grid backdrop used by the welcome illustration and the architecture canvas. */
+.dot-grid { background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px); background-size: 20px 20px; }
+
+/* Terminal-style evidence viewer: always dark, in every theme. */
+.term { background: var(--cg-term); color: var(--cg-term-fg); }
+
+/* ------------------------------------------------------------------ density + fixed-height workspace */
+
+/* Display density (html[data-density]). Compact is the default; spacing and type sizes read these variables. */
+:root,
+[data-density="compact"] {
+  --d-gap: 20px;     /* between page sections */
+  --d-pad: 16px;     /* card padding */
+  --d-page-x: 28px;
+  --d-page-y: 24px;
+  --d-h1: 22px;
+  --d-stat: 28px;    /* metric value */
+  --d-row: 8px;      /* table cell vertical padding */
+  --d-ctl: 32px;     /* control height */
+}
+[data-density="comfortable"] {
+  --d-gap: 28px;
+  --d-pad: 22px;
+  --d-page-x: 40px;
+  --d-page-y: 32px;
+  --d-h1: 26px;
+  --d-stat: 32px;
+  --d-row: 11px;
+  --d-ctl: 36px;
+}
+@media (max-width: 639px) {
+  :root { --d-page-x: 14px; }
+}
+
+/*
+ * The page workspace inside <main>. A flex column; sections keep their natural height.
+ * On desktop/laptop viewports a page that contains .ws-fill sections is pinned to the viewport height and the
+ * fill sections share the remaining space (each scrolls internally). Pages without fill sections flow normally
+ * and <main> scrolls. On small or short screens everything flows, so nothing is squeezed.
+ */
+.ws {
+  display: flex;
+  flex-direction: column;
+  gap: var(--d-gap);
+  min-height: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding: var(--d-page-y) var(--d-page-x);
+}
+.ws > * { flex-shrink: 0; min-width: 0; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  .ws:has(> .ws-fill) { height: 100%; }
+  .ws > .ws-fill { flex: 1 1 0; min-height: var(--fill-min, 260px); }
+  /* A row that fills height: its children stretch and scroll internally. */
+  .ws-row { display: grid; min-height: 0; }
+  .ws-row > * { min-height: 0; min-width: 0; }
+}
+/* Pane: a flex column whose body scrolls on its own. */
+.pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* Scroll containers must be positioned: otherwise absolutely positioned descendants (e.g. sr-only labels) escape
+   their clip and stretch the page. */
+.ws-row > *, .pane-body { position: relative; }

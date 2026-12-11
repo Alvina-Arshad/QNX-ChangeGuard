@@ -1,0 +1,3 @@
+{"title": "External entity (XXE) refused",
+ "description": "SLM documents <!ENTITY name SYSTEM 'file'> for reuse. ChangeGuard never expands entities, so the file is reported, not read.",
+ "expect": {"updated_errors": ["XML_ENTITY_FORBIDDEN"], "checks_triggered": ["invalid"]}}

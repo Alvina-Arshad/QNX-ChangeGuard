@@ -1,0 +1,11 @@
+{"title": "Automotive: lane keeping coupled to infotainment",
+ "industry": "Automotive software",
+ "description": "lane_keep gains a session dependency on infotainment_hmi so warnings can appear on the centre display. A routine restart of media_player (non-safety) now certainly stops lane_keep through infotainment_hmi, and lane_keep cannot start until the infotainment chain is running. A mixed-criticality regression caught by the impact-increase gate.",
+ "expect": {"updated_errors": [],
+   "checks_triggered": ["impact-increase", "dependency-change"],
+   "checks_not_triggered": ["invalid", "ordering-weakened"],
+   "impact": {"target": "media_player", "ignore_stateless": false,
+     "categories": {"lane_keep": "newly_affected", "instrument_cluster": "newly_affected",
+                    "infotainment_hmi": "still_affected", "sensor_fusion": "unaffected", "can_gateway": "unaffected"}},
+   "prediction": {"config": "updated", "target": "media_player", "ignore_stateless": true,
+     "certain": ["infotainment_hmi", "lane_keep"], "possible": []}}}

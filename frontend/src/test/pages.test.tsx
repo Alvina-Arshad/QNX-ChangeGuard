@@ -1,0 +1,202 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppProviders, AppRoutes } from "../App";
+import { ONBOARDED_KEY, Shell } from "../components/Shell";
+import { DENSITY_KEY, THEME_KEY } from "../theme/theme";
+import DEMO from "./fixtures/demo-analysis.json";
+
+// Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
+// demo pair, saved as a fixture); anything not listed is a 404.
+const HEALTH = {
+  status: "ok", version: "test", configs: 0, runtime_experiments: 0, demo_available: true, remote_execution: false,
+  llm: { available: false, enabled_by_operator: false, sdk_installed: false, model: null },
+};
+const UNCERTAINTY = {
+  documented: [{ id: "F-STATELESS", statement: "stateless dependents are unaffected", source: "slm", title: "slm", url: "https://example.invalid" }],
+  conditional: [],
+  unresolved: [{
+    question: {
+      id: "Q-STATELESS-NO-S", question: "Does a plain restart stop stateless dependents?", why_uncertain: "w", facts: ["F-STATELESS"],
+      how_tested: "E1/E2", experiments_in_plan: ["E1", "E2"], changeguard_handling: "possible",
+    },
+    status: "unresolved", summary: "No runtime evidence yet.", observations: [],
+  }],
+  observed: [], inconclusive: [], runtime_experiments: 0, questions: [],
+};
+
+let routes: Record<string, unknown>;
+let offline = false;
+
+function mockFetch() {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    if (offline) throw new TypeError("Failed to fetch");
+    const path = String(input).split("?")[0];
+    if (path in routes) return new Response(JSON.stringify(routes[path]), { status: 200 });
+    return new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: path } }), { status: 404 });
+  });
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppProviders>
+        <Shell><AppRoutes /></Shell>
+      </AppProviders>
+    </MemoryRouter>,
+  );
+}
+
+const selectDemoPair = () =>
+  localStorage.setItem("changeguard.workspace.v1", JSON.stringify({ baseline: DEMO.baseline.sha256, updated: DEMO.updated.sha256 }));
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(ONBOARDED_KEY, "1");
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.density;
+  offline = false;
+  routes = {
+    "/api/health": HEALTH, "/api/configs": [], "/api/evidence": [], "/api/history": [], "/api/uncertainty": UNCERTAINTY,
+    "/api/analyze": DEMO,
+  };
+  vi.stubGlobal("fetch", mockFetch());
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("pages render only what the API returns", () => {
+  it("first use shows the welcome screen", async () => {
+    localStorage.removeItem(ONBOARDED_KEY);
+    renderAt("/");
+    expect(await screen.findByText("Before you deploy.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Start guided demo/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Analyse my configurations/ })).toBeInTheDocument();
+  });
+
+  it("Overview asks for a configuration pair when none is selected", async () => {
+    renderAt("/");
+    expect(await screen.findByText("No configuration pair selected")).toBeInTheDocument();
+    expect(screen.queryByText(/Restart impact has increased/)).toBeNull();
+    expect(screen.queryByText(/All quality gates pass/)).toBeNull();
+  });
+
+  it("Overview explains the analysis result and derives next steps from it", async () => {
+    selectDemoPair();
+    renderAt("/");
+    expect(await screen.findByText("Restart impact has increased")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Configuration requires review/ })).toBeInTheDocument();
+    expect(screen.getByText(/Restarting cg_logger would now certainly stop 2 other services/)).toBeInTheDocument();
+    // health reports no runtime experiments, so the checklist says validation is pending and nothing claims verification
+    expect(await screen.findByText("Pending: no QNX evidence imported yet")).toBeInTheDocument();
+    // one configuration selector on the overview (the top-bar duplicate is hidden here)
+    expect(screen.getAllByRole("button", { name: "Change configuration pair" })).toHaveLength(1);
+  });
+
+  it("Overview keeps detail in drawers: gates from the banner, changes from the checklist, history from the header", async () => {
+    selectDemoPair();
+    renderAt("/");
+    fireEvent.click(await screen.findByRole("button", { name: /Review issue/ }));
+    const gates = await screen.findByRole("dialog", { name: "Quality gate details" });
+    for (const c of DEMO.checks) expect(gates).toHaveTextContent(c.id);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: /Configuration changes/ }));
+    expect(await screen.findByRole("dialog", { name: "Configuration changes" })).toHaveTextContent(DEMO.diff.changes[0].component!);
+    fireEvent.click(screen.getByRole("button", { name: "Close panel" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /History/ }));
+    expect(await screen.findByRole("dialog", { name: "Analysis history" })).toBeInTheDocument();
+    // /api/history returns an empty list in this test: the empty state, not invented rows
+    expect(await screen.findByText("No analyses recorded yet.")).toBeInTheDocument();
+  });
+
+  it("Runtime validation states that validation is pending when no bundle exists", async () => {
+    renderAt("/validation");
+    expect(await screen.findByText("Runtime validation pending")).toBeInTheDocument();
+  });
+
+  it("Uncertainty explorer shows open questions and the pending notice", async () => {
+    renderAt("/validation?tab=uncertainty");
+    expect(await screen.findByText("Does a plain restart stop stateless dependents?")).toBeInTheDocument();
+    expect(screen.getByText(/Runtime validation pending\./)).toBeInTheDocument();
+  });
+
+  it("old screen URLs redirect to the new screens", async () => {
+    renderAt("/evidence");
+    expect(await screen.findByText("Runtime validation pending")).toBeInTheDocument();
+  });
+
+  it("shows an error state, not data, when the backend is unreachable", async () => {
+    offline = true;
+    renderAt("/validation");
+    expect((await screen.findAllByText(/Cannot reach the ChangeGuard API/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Runtime validation pending")).toBeNull();
+  });
+
+  it("unknown routes show a not-found page", async () => {
+    renderAt("/nope");
+    expect(await screen.findByText("Page not found")).toBeInTheDocument();
+  });
+});
+
+describe("industry examples", () => {
+  const LIST = [
+    { id: "10-automotive-mixed-criticality", kind: "configuration", title: "Automotive: lane keeping coupled to infotainment", description: "d", industry: "Automotive software" },
+    { id: "01-dependency-relaxed", kind: "configuration", title: "Session dependency relaxed", description: "d", industry: null },
+  ];
+
+  it("Tests & reports groups industry examples and opens one in the analysis", async () => {
+    routes["/api/testlab"] = LIST;
+    routes["/api/testlab/10-automotive-mixed-criticality/run"] = {
+      ...LIST[0], provenance: "synthetic", passed: true, baseline_xml: "<SLM:system/>", updated_xml: "<SLM:system/>", detail: {},
+      expectations: [{ name: "check 'impact-increase' triggered", expected: "true", actual: "true", passed: true }],
+    };
+    routes["/api/testlab/10-automotive-mixed-criticality/load"] = { baseline: DEMO.baseline, updated: DEMO.updated };
+    renderAt("/quality");
+    const slow = { timeout: 5000 }; // lazy route chunks + several mocked requests; keeps the test stable under load
+    expect(await screen.findByRole("region", { name: "Industry examples" }, slow)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Engine scenarios" })).toBeInTheDocument();
+    expect(screen.getByText("Automotive software")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Automotive: lane keeping coupled to infotainment"));
+    fireEvent.click(await screen.findByRole("button", { name: "Open in analysis" }, slow));
+    // The loaded pair is analysed by the (mocked) API and the Overview shows the result.
+    expect(await screen.findByText("Restart impact has increased", {}, slow)).toBeInTheDocument();
+    const calls = (fetch as unknown as { mock: { calls: [RequestInfo | URL, RequestInit?][] } }).mock.calls;
+    expect(calls.some(([u, init]) => String(u).endsWith("/api/testlab/10-automotive-mixed-criticality/load") && init?.method === "POST")).toBe(true);
+  });
+});
+
+describe("themes and navigation", () => {
+  it("defaults to the hybrid theme and persists a new choice", async () => {
+    renderAt("/validation");
+    await screen.findByText("Runtime validation pending");
+    expect(document.documentElement.dataset.theme).toBe("hybrid");
+    fireEvent.click(screen.getByRole("radio", { name: "Dark theme" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem(THEME_KEY)).toBe("dark");
+  });
+
+  it("defaults to compact density and persists a new choice", async () => {
+    renderAt("/validation");
+    await screen.findByText("Runtime validation pending");
+    expect(document.documentElement.dataset.density).toBe("compact");
+    expect(screen.getByRole("radio", { name: "Compact" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Comfortable" }));
+    expect(document.documentElement.dataset.density).toBe("comfortable");
+    expect(localStorage.getItem(DENSITY_KEY)).toBe("comfortable");
+  });
+
+  it("opens the command palette with Ctrl+K and filters commands", async () => {
+    renderAt("/validation");
+    await screen.findByText("Runtime validation pending");
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const input = await screen.findByRole("textbox", { name: "Search commands" });
+    fireEvent.change(input, { target: { value: "simulator" } });
+    const options = screen.getAllByRole("option");
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent("Impact simulator");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Command palette" })).toBeNull());
+  });
+});

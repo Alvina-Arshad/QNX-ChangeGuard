@@ -1,0 +1,5 @@
+{"title": "Restart impact increase",
+ "description": "store now holds a session with bus and worker holds a session with store. Restarting store now also restarts worker and ui.",
+ "expect": {"updated_errors": [], "checks_triggered": ["impact-increase", "dependency-change"],
+   "impact": {"target": "store", "ignore_stateless": true,
+     "categories": {"worker": "newly_affected", "ui": "newly_affected", "bus": "unaffected"}}}}

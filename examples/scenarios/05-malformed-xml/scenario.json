@@ -1,0 +1,3 @@
+{"title": "Truncated (malformed) configuration",
+ "description": "The updated file was truncated mid-document.",
+ "expect": {"updated_errors": ["XML_SYNTAX"], "checks_triggered": ["invalid", "new-errors"]}}

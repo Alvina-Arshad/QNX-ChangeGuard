@@ -1,0 +1,51 @@
+name: QNX ChangeGuard review
+description: Review a QNX SDP 8.0 SLM configuration change (diff, validation and restart-impact prediction)
+branding:
+  icon: shield
+  color: blue
+inputs:
+  baseline:
+    description: Path to the baseline SLM XML
+    required: true
+  updated:
+    description: Path to the updated SLM XML
+    required: true
+  fail-on:
+    description: "Comma-separated enforced checks: invalid,new-errors,impact-increase,dependency-change,unsupported,ordering-weakened ('' = advisory only)"
+    default: invalid,impact-increase
+  ignore-stateless:
+    description: "Analyse 'slmctl restart -s' instead of plain restart"
+    default: "false"
+  report:
+    description: Where to write the Markdown report
+    default: changeguard-report.md
+outputs:
+  report:
+    description: Path of the Markdown report
+    value: ${{ inputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install ChangeGuard
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}/backend"
+    - name: Review
+      shell: bash
+      env:
+        CG_BASELINE: ${{ inputs.baseline }}
+        CG_UPDATED: ${{ inputs.updated }}
+        CG_FAIL_ON: ${{ inputs.fail-on }}
+        CG_IGNORE_STATELESS: ${{ inputs.ignore-stateless }}
+        CG_REPORT: ${{ inputs.report }}
+      run: |
+        set +e
+        extra=()
+        [ "$CG_IGNORE_STATELESS" = "true" ] && extra+=(--ignore-stateless)
+        changeguard review "$CG_BASELINE" "$CG_UPDATED" --fail-on "$CG_FAIL_ON" "${extra[@]}" \
+          --format markdown -o "$CG_REPORT"
+        status=$?
+        cat "$CG_REPORT" >> "$GITHUB_STEP_SUMMARY"
+        exit $status

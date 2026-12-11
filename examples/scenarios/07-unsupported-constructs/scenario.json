@@ -1,0 +1,8 @@
+{"title": "Unsupported and ambiguous constructs",
+ "description": "A non-existent SLM:restart element, unprefixed elements and a depend without a state attribute.",
+ "expect": {"updated_errors": [], "updated_warnings": ["UNSUPPORTED_ELEMENT", "UNPREFIXED_ELEMENTS", "DEPEND_STATE_UNSPECIFIED"],
+   "checks_triggered": ["unsupported"],
+   "impact": {"target": "store", "ignore_stateless": true,
+     "categories": {"worker": "newly_affected", "ui": "newly_affected"}},
+   "prediction": {"config": "updated", "target": "store", "ignore_stateless": true,
+     "possible": ["ui", "worker"], "certain": []}}}

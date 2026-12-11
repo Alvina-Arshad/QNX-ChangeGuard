@@ -1,0 +1,3 @@
+{"title": "Circular dependency introduced",
+ "description": "bus now depends on ui, which (via worker) depends on bus. SLM reports circular dependencies as an error.",
+ "expect": {"updated_errors": ["CIRCULAR_DEPENDENCY"], "checks_triggered": ["invalid", "new-errors", "dependency-change"]}}

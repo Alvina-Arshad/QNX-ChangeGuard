@@ -1,0 +1,4 @@
+{"title": "Component added",
+ "description": "A new audit component holds a session with store.",
+ "expect": {"updated_errors": [], "checks_triggered": ["impact-increase", "dependency-change"],
+   "impact": {"target": "store", "ignore_stateless": true, "categories": {"audit": "added_component"}}}}

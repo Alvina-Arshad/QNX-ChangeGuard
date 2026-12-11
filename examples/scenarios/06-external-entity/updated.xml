@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!DOCTYPE SLM_system [
+  <!ENTITY extra SYSTEM "file:///etc/passwd">
+]>
+<SLM:system>
+  <SLM:component name="bus">
+    <SLM:command>/opt/demo/bus</SLM:command>
+  </SLM:component>
+  &extra;
+</SLM:system>

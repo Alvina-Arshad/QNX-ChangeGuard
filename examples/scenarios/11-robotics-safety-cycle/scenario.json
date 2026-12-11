@@ -1,0 +1,8 @@
+{"title": "Robotics: safety monitor dependency cycle",
+ "industry": "Industrial robotics",
+ "description": "safety_monitor gains a session dependency on motion_planner, which already holds a session with safety_monitor. SLM rejects circular dependencies, so this configuration would not come up on the robot. The same change copies a template priority onto the e-stop monitor (70f -> 20r), a real-time regression that only a field-level review shows.",
+ "expect": {"updated_errors": ["CIRCULAR_DEPENDENCY"],
+   "checks_triggered": ["invalid", "new-errors", "dependency-change"],
+   "field_changes": [["estop_monitor", "priority"]],
+   "impact": {"target": "motion_planner", "ignore_stateless": false,
+     "categories": {"safety_monitor": "newly_affected", "estop_monitor": "unaffected", "servo_drive": "unaffected"}}}}

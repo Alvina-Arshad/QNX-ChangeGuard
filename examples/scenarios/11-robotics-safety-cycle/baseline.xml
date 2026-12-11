@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  SYNTHETIC example for QNX ChangeGuard (not from any real robot or product).
+  Industrial robot cell controller. The fieldbus master is the root of the
+  real-time chain; the safety monitor supervises the e-stop input and the servo
+  drives, and the motion planner may only run while the safety monitor runs.
+-->
+<SLM:system>
+  <SLM:component name="cell_log">
+    <SLM:command>/opt/robotcell/bin/cell_log</SLM:command>
+    <SLM:priority>10r</SLM:priority>
+  </SLM:component>
+
+  <SLM:component name="fieldbus_master">
+    <SLM:command>/opt/robotcell/bin/fieldbus_master</SLM:command>
+    <SLM:args>-n eth1 -c 1000</SLM:args>
+    <SLM:priority>60f</SLM:priority>
+    <SLM:runmask>0x2</SLM:runmask>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="10:5000">/dev/name/local/fieldbus_master</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="estop_monitor">
+    <SLM:command>/opt/robotcell/bin/estop_monitor</SLM:command>
+    <SLM:priority>70f</SLM:priority>
+    <SLM:runmask>0x2</SLM:runmask>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/estop_monitor</SLM:waitfor>
+    <SLM:depend state="session">fieldbus_master</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="servo_drive">
+    <SLM:command>/opt/robotcell/bin/servo_drive</SLM:command>
+    <SLM:args>-a 6</SLM:args>
+    <SLM:priority>55f</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/servo_drive</SLM:waitfor>
+    <SLM:depend state="session">fieldbus_master</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="safety_monitor">
+    <SLM:command>/opt/robotcell/bin/safety_monitor</SLM:command>
+    <SLM:priority>65f</SLM:priority>
+    <SLM:stop timeout="200">SIGTERM</SLM:stop>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/safety_monitor</SLM:waitfor>
+    <SLM:depend state="session">estop_monitor</SLM:depend>
+    <SLM:depend state="session">servo_drive</SLM:depend>
+    <SLM:depend state="stateless">cell_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="motion_planner">
+    <SLM:command>/opt/robotcell/bin/motion_planner</SLM:command>
+    <SLM:priority>40r</SLM:priority>
+    <SLM:depend state="session">safety_monitor</SLM:depend>
+    <SLM:depend state="session">servo_drive</SLM:depend>
+    <SLM:depend state="stateless">cell_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="vision">
+    <SLM:command>/opt/robotcell/bin/vision</SLM:command>
+    <SLM:priority>20r</SLM:priority>
+    <SLM:depend state="stateless">cell_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="cell_hmi">
+    <SLM:command>/opt/robotcell/bin/cell_hmi</SLM:command>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:depend state="stateless">motion_planner</SLM:depend>
+    <SLM:depend state="stateless">vision</SLM:depend>
+  </SLM:component>
+</SLM:system>

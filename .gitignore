@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# Node
+node_modules/
+frontend/dist/
+# Secrets / local
+.env
+.env.*
+*.key
+*.pem
+# QNX SDP, licences and images must never be committed
+qnx800/
+*.qlicense
+qnx/build/
+qnx/**/*.o
+qnx/**/x86_64/
+qnx/**/aarch64le/
+*.img
+*.qcow2
+*.tar.gz
+# Local data
+backend/changeguard.db
+reports/
+.DS_Store
+backend/.data/
+*.tsbuildinfo

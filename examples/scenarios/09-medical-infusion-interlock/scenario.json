@@ -1,0 +1,10 @@
+{"title": "Medical: infusion pump loses its dose-limit interlock",
+ "industry": "Medical equipment",
+ "description": "A 'faster boot' change removes pump_controller's session dependency on dose_limits and the readiness wait of dose_limits. The restart blast radius gets SMALLER, yet the pump controller may now start before the drug library is loaded and keeps running while dose_limits restarts. A smaller blast radius is not automatically safer.",
+ "expect": {"updated_errors": [],
+   "checks_triggered": ["dependency-change", "ordering-weakened"],
+   "checks_not_triggered": ["impact-increase", "invalid"],
+   "field_changes": [["dose_limits", "waitfor"]],
+   "impact": {"target": "dose_limits", "ignore_stateless": false,
+     "categories": {"pump_controller": "no_longer_affected", "alarm_manager": "no_longer_affected",
+                    "ui_panel": "no_longer_affected", "pump_motor": "unaffected"}}}}

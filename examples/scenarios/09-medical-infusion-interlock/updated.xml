@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!--
+  UPDATED: "faster boot" change. pump_controller no longer depends on dose_limits,
+  and dose_limits no longer signals readiness (waitfor removed).
+  SYNTHETIC example for QNX ChangeGuard (not medical software, not from any real product).
+  Infusion pump controller subsystem. The pump controller may only start once the
+  drug-library / dose-limit service has registered its name, and it is stopped
+  whenever that service is stopped or restarted (session dependency).
+-->
+<SLM:system>
+  <SLM:component name="event_log">
+    <SLM:command>/opt/infusion/bin/event_log</SLM:command>
+    <SLM:args>-o /var/log/infusion/events.log</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="20:2000">/dev/name/local/event_log</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="dose_limits">
+    <SLM:command>/opt/infusion/bin/dose_limits</SLM:command>
+    <SLM:args>-l /opt/infusion/lib/drug_library.bin</SLM:args>
+    <SLM:priority>20r</SLM:priority>
+    <SLM:depend state="stateless">event_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="pump_motor">
+    <SLM:command>/opt/infusion/bin/pump_motor</SLM:command>
+    <SLM:priority>40f</SLM:priority>
+    <SLM:repair>stop</SLM:repair>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/pump_motor</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="occlusion_sensor">
+    <SLM:command>/opt/infusion/bin/occlusion_sensor</SLM:command>
+    <SLM:args>-r 50</SLM:args>
+    <SLM:priority>35f</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/occlusion_sensor</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="pump_controller">
+    <SLM:command>/opt/infusion/bin/pump_controller</SLM:command>
+    <SLM:priority>30f</SLM:priority>
+    <SLM:repair>stop</SLM:repair>
+    <SLM:stop timeout="500">SIGTERM</SLM:stop>
+    <SLM:waitfor wait="pathname" polltime="10:2000">/dev/name/local/pump_controller</SLM:waitfor>
+    <SLM:depend state="session">pump_motor</SLM:depend>
+    <SLM:depend state="session">occlusion_sensor</SLM:depend>
+    <SLM:depend state="stateless">event_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="alarm_manager">
+    <SLM:command>/opt/infusion/bin/alarm_manager</SLM:command>
+    <SLM:priority>32f</SLM:priority>
+    <SLM:depend state="session">pump_controller</SLM:depend>
+    <SLM:depend state="stateless">event_log</SLM:depend>
+  </SLM:component>
+
+  <SLM:component name="ui_panel">
+    <SLM:command>/opt/infusion/bin/ui_panel</SLM:command>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:depend state="stateless">pump_controller</SLM:depend>
+    <SLM:depend state="stateless">alarm_manager</SLM:depend>
+  </SLM:component>
+</SLM:system>

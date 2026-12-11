@@ -1,0 +1,453 @@
+// Types mirror the FastAPI responses (backend/changeguard). Only fields the UI uses are declared.
+
+export type Severity = "error" | "warning" | "info";
+export type DependState = "session" | "stateless" | "unspecified";
+export type Outcome = "target" | "certain" | "possible" | "unaffected";
+
+export interface Issue {
+  severity: Severity;
+  code: string;
+  message: string;
+  line: number | null;
+  component: string | null;
+  unsupported: boolean;
+}
+
+export interface ConfigSummary {
+  sha256: string;
+  name: string;
+  valid: boolean;
+  parsed: boolean;
+  components: number;
+  modules: number;
+  errors: number;
+  warnings: number;
+}
+
+export interface StoredConfig {
+  sha256: string;
+  name: string;
+  origin: string;
+  created_at: string;
+  size: number;
+}
+
+export interface Dependency {
+  target: string;
+  state: DependState;
+  raw_state: string | null;
+  line: number | null;
+}
+
+export interface Component {
+  name: string;
+  line: number | null;
+  command: string | null;
+  launch: string[];
+  args: string | null;
+  depends: Dependency[];
+  priority: { raw: string; value: number | null; policy: string | null } | null;
+  repair: { mode: string; backoff_s: number | null } | null;
+  waitfor: { wait: string; data: string | null; polltime: string | null } | null;
+  stop: { signal: string | null; timeout_ms: number | null } | null;
+  runmask: string | null;
+  user: string | null;
+  envvars: string[];
+}
+
+export interface SlmConfig {
+  source: string;
+  sha256: string;
+  prefixed: boolean;
+  components: Record<string, Component>;
+  modules: Record<string, { name: string; members: string[]; resolved_members: string[] }>;
+  issues: Issue[];
+}
+
+export interface ConfigDetail extends ConfigSummary {
+  content: string;
+  model: SlmConfig;
+}
+
+export interface GraphNode {
+  id: string;
+  missing: boolean;
+  layer: number | null;
+  command: string | null;
+  args: string | null;
+  launch: string[];
+  priority: string | null;
+  repair: string | null;
+  waitfor: { wait: string; data: string | null } | null;
+  one_shot: boolean;
+  builtin: boolean;
+  modules: string[];
+  dependents: string[];
+  prerequisites: string[];
+  line: number | null;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  state: DependState;
+  explanation: string;
+}
+
+export interface GraphPayload {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  cycles: string[][];
+  acyclic: boolean;
+}
+
+export interface Change {
+  kind: "added" | "removed" | "modified";
+  scope: "component" | "module" | "dependency" | "field";
+  component: string | null;
+  field: string | null;
+  before: unknown;
+  after: unknown;
+  significance: "high" | "medium" | "low";
+  note: string;
+  line_before: number | null;
+  line_after: number | null;
+}
+
+export interface CheckResult {
+  id: string;
+  description: string;
+  triggered: boolean;
+  enforced: boolean;
+  detail: string[];
+}
+
+export interface BlastRadius {
+  target: string;
+  baseline_certain: number | null;
+  baseline_possible: number | null;
+  updated_certain: number | null;
+  updated_possible: number | null;
+}
+
+export interface PairAnalysis {
+  provenance: "static";
+  baseline: SlmConfig;
+  updated: SlmConfig;
+  diff: {
+    baseline_sha256: string;
+    updated_sha256: string;
+    changes: Change[];
+    issues: { new: Issue[]; resolved: Issue[]; persisting: Issue[] };
+    summary: Record<string, number>;
+  };
+  baseline_graph: GraphPayload;
+  updated_graph: GraphPayload;
+  blast_radius: BlastRadius[];
+  ignore_stateless: boolean;
+  checks: CheckResult[];
+  passed: boolean;
+}
+
+export interface PathEdge {
+  dependent: string;
+  prerequisite: string;
+  state: DependState;
+}
+
+export interface ComponentImpact {
+  name: string;
+  outcome: Outcome;
+  path: PathEdge[];
+  conditions: string[];
+  question_ids: string[];
+  notes: string[];
+}
+
+export interface ImpactPrediction {
+  provenance: "static";
+  config_sha256: string;
+  config_source: string;
+  operation: "restart" | "stop";
+  target: string;
+  ignore_stateless: boolean;
+  command: string;
+  components: ComponentImpact[];
+  certain: string[];
+  possible: string[];
+  unaffected: string[];
+  assumptions: string[];
+}
+
+export type DeltaCategory =
+  | "newly_affected" | "escalated" | "still_affected" | "deescalated"
+  | "no_longer_affected" | "unaffected" | "added_component" | "removed_component";
+
+export interface ImpactDelta {
+  name: string;
+  category: DeltaCategory;
+  baseline: Outcome | null;
+  updated: Outcome | null;
+  baseline_path: PathEdge[];
+  updated_path: PathEdge[];
+}
+
+export interface ImpactComparison {
+  command: string;
+  target: string;
+  baseline: ImpactPrediction | null;
+  updated: ImpactPrediction | null;
+  deltas: ImpactDelta[];
+  note: string | null;
+}
+
+export interface Modification {
+  op: "add_dependency" | "remove_dependency" | "set_state";
+  component: string;
+  target: string;
+  state: DependState;
+}
+
+export interface WhatIfResult {
+  provenance: "hypothetical";
+  applied: Modification[];
+  cycles: string[][];
+  original: ImpactPrediction;
+  hypothetical: ImpactPrediction;
+  deltas: ImpactDelta[];
+  graph: GraphPayload;
+}
+
+export interface HistoryEntry {
+  id: number;
+  created_at: string;
+  baseline_sha: string;
+  updated_sha: string;
+  baseline_name: string;
+  updated_name: string;
+  ignore_stateless: boolean;
+  fail_on: string;
+  passed: boolean;
+  summary: Record<string, unknown>;
+}
+
+export interface Health {
+  status: string;
+  version: string;
+  configs: number;
+  runtime_experiments: number;
+  demo_available: boolean;
+  remote_execution: boolean;
+  llm: { available: boolean; enabled_by_operator: boolean; sdk_installed: boolean; model: string | null };
+}
+
+// ---------------------------------------------------------------- evidence
+
+export interface EvidenceListItem {
+  fingerprint: string;
+  experiment_id: string;
+  provenance: "runtime" | "synthetic";
+  config_sha256: string;
+  config_name: string;
+  command: string;
+  imported_at: string;
+  status: string;
+  counts: Record<string, number>;
+}
+
+export interface ServiceEvent {
+  ts_ms: number;
+  component: string;
+  pid: number;
+  ppid: number | null;
+  event: string;
+  detail: string;
+}
+
+export interface Phase {
+  name: string;
+  begin_ms: number | null;
+  end_ms: number | null;
+  result: string | null;
+}
+
+export interface CommandRecord {
+  name: string;
+  command: string;
+  start_ms: number;
+  end_ms: number;
+  exit_code: number;
+  stdout: string;
+  stderr: string;
+}
+
+export interface EvidenceBundle {
+  schema: string;
+  provenance: "runtime" | "synthetic";
+  experiment_id: string;
+  imported_at: string;
+  environment: Record<string, string>;
+  config_name: string;
+  config_sha256: string;
+  operation: string;
+  target_component: string;
+  ignore_stateless: boolean;
+  command: string;
+  operation_result: CommandRecord | null;
+  phases: Phase[];
+  commands: CommandRecord[];
+  service_events: ServiceEvent[];
+  errors: string[];
+  import_warnings: string[];
+  raw_files: Record<string, string>;
+  done_status: string | null;
+}
+
+export type Verdict =
+  | "confirmed" | "unexpected" | "missed" | "resolved_affected" | "resolved_unaffected"
+  | "inconclusive" | "missing_observation";
+
+export interface ComponentValidation {
+  component: string;
+  predicted: Outcome;
+  expected: string;
+  observed: string;
+  verdict: Verdict;
+  path: PathEdge[];
+  question_ids: string[];
+  explanation: string;
+  observation: {
+    pre_pid: number | null;
+    post_pid: number | null;
+    pre_state: string | null;
+    post_state: string | null;
+    slm_view: string | null;
+    lifecycle_view: string | null;
+    basis: string[];
+    events: ServiceEvent[];
+  };
+}
+
+export interface QuestionResolution {
+  question_id: string;
+  status: string;
+  supporting: string[];
+  detail: string;
+}
+
+export interface ValidationResult {
+  experiment_id: string;
+  bundle_fingerprint: string;
+  provenance: string;
+  config_sha256: string;
+  command: string;
+  status: "consistent" | "discrepancies" | "inconclusive";
+  stability: Record<string, string | null>;
+  counts: Record<string, number>;
+  components: ComponentValidation[];
+  questions: QuestionResolution[];
+  caveats: string[];
+}
+
+export interface EvidenceDetail {
+  bundle: EvidenceBundle;
+  validation: ValidationResult | { error: string };
+  fingerprint: string;
+}
+
+// ---------------------------------------------------------------- uncertainty
+
+export interface DocFact {
+  id: string;
+  statement: string;
+  source: string;
+  title: string;
+  url: string;
+}
+
+export interface OpenQuestion {
+  id: string;
+  question: string;
+  why_uncertain: string;
+  facts: string[];
+  how_tested: string;
+  experiments_in_plan: string[];
+  changeguard_handling: string;
+}
+
+export interface QuestionStatus {
+  question: OpenQuestion;
+  status: "unresolved" | "observed" | "contradictory";
+  summary: string;
+  observations: { experiment_id: string; config_sha256: string; command: string; status: string; detail: string }[];
+}
+
+export interface ConditionalPrediction {
+  command: string;
+  target: string;
+  component: string;
+  conditions: string[];
+  question_ids: string[];
+  path: PathEdge[];
+}
+
+export interface UncertaintyExplorer {
+  documented: DocFact[];
+  conditional: ConditionalPrediction[];
+  unresolved: QuestionStatus[];
+  observed: QuestionStatus[];
+  inconclusive: { kind: string; component: string | null; detail: string; code?: string; line?: number | null; experiment_id?: string }[];
+  runtime_experiments: number;
+  questions: OpenQuestion[];
+}
+
+// ---------------------------------------------------------------- assistant / test lab / ci
+
+export interface Citation {
+  kind: "doc" | "config" | "change" | "prediction" | "experiment" | "question";
+  ref: string;
+  detail: string;
+  url: string | null;
+  line: number | null;
+  /** Verbatim configuration line the citation points at. */
+  excerpt?: string | null;
+}
+
+export interface AssistantAnswer {
+  mode: "deterministic" | "generative";
+  intent: string;
+  question: string;
+  markdown: string;
+  citations: Citation[];
+  follow_ups: string[];
+  limitations: string[];
+  generated_from: string | null;
+  generative_error?: string;
+  /** Supporting dependency paths for impact answers, taken from the prediction. */
+  diagram?: { command: string; target: string; outcomes: Record<string, Outcome>; edges: PathEdge[] } | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  kind: "configuration" | "validation";
+  title: string;
+  description: string;
+  /** Set on the synthetic industry examples (e.g. "Automotive software"). */
+  industry?: string | null;
+}
+
+export interface ScenarioResult extends ScenarioInfo {
+  provenance: "synthetic";
+  passed: boolean;
+  expectations: { name: string; expected: string; actual: string; passed: boolean }[];
+  baseline_xml: string | null;
+  updated_xml: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface CheckInfo {
+  id: string;
+  description: string;
+  default: boolean;
+}

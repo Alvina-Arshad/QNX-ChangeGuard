@@ -1,0 +1,163 @@
+"""ChangeGuard command-line interface.
+
+Exit codes: 0 = passed, 1 = an enforced check failed / config invalid, 2 = usage or I/O error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .analysis import ALL_CHECKS, DEFAULT_FAIL_ON, analyze_pair
+from .impact import predict
+from .render import impact_text, pair_markdown, pair_text
+from .slm import parse_config
+
+
+def _load(path: str):
+    p = Path(path)
+    return parse_config(p.read_bytes(), source=str(p))
+
+
+def _emit(text: str, output: str | None) -> None:
+    if output:
+        Path(output).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+
+
+def cmd_check(args) -> int:
+    cfg = _load(args.config)
+    if args.format == "json":
+        _emit(cfg.model_dump_json(indent=2) + "\n", args.output)
+    else:
+        lines = [f"{cfg.source}: {'valid' if cfg.valid else 'INVALID'} "
+                 f"({len(cfg.components)} components, {len(cfg.modules)} modules, sha256={cfg.sha256[:12]})"]
+        for i in cfg.issues:
+            loc = f":{i.line}" if i.line else ""
+            lines.append(f"  {i.severity.value:7} {i.code}{loc} {i.message}")
+        _emit("\n".join(lines) + "\n", args.output)
+    return 0 if cfg.valid else 1
+
+
+def cmd_review(args) -> int:
+    fail_on = [c.strip() for c in args.fail_on.split(",") if c.strip()] if args.fail_on else []
+    analysis = analyze_pair(_load(args.baseline), _load(args.updated), args.ignore_stateless, fail_on)
+    if args.format == "json":
+        _emit(analysis.model_dump_json(indent=2) + "\n", args.output)
+    elif args.format == "markdown":
+        _emit(pair_markdown(analysis), args.output)
+    else:
+        _emit(pair_text(analysis), args.output)
+    return 0 if analysis.passed else 1
+
+
+def cmd_impact(args) -> int:
+    cfg = _load(args.config)
+    pred = predict(cfg, args.component, args.operation, args.ignore_stateless)
+    _emit(pred.model_dump_json(indent=2) + "\n" if args.format == "json" else impact_text(pred), args.output)
+    return 0
+
+
+def cmd_evidence_import(args) -> int:
+    from .evidence import dump_bundle, import_raw
+
+    bundle = import_raw(args.directory)
+    _emit(dump_bundle(bundle) + "\n", args.output)
+    print(f"{bundle.provenance} evidence {bundle.experiment_id}: {len(bundle.service_events)} lifecycle events, "
+          f"{len(bundle.samples)} samples, {len(bundle.import_warnings)} import warnings", file=sys.stderr)
+    return 0
+
+
+def cmd_evidence_validate(args) -> int:
+    from .evidence import load_bundle
+    from .validation import validate
+
+    v = validate(load_bundle(Path(args.bundle).read_text(encoding="utf-8")))
+    if args.format == "json":
+        _emit(v.model_dump_json(indent=2) + "\n", args.output)
+    else:
+        lines = [f"{v.provenance.upper()} experiment {v.experiment_id}: {v.command}: {v.status.upper()}",
+                 f"  config sha256={v.config_sha256[:12]} stability={v.stability}", ""]
+        for c in v.components:
+            lines.append(f"  {c.verdict:20} {c.component:14} predicted={c.predicted:10} observed={c.observed}")
+            for b in c.observation.basis:
+                lines.append(f"{'':24}{b}")
+        lines.append("")
+        for q in v.questions:
+            lines.append(f"  {q.question_id}: {q.status}. {q.detail}")
+        lines += ["", *[f"  note: {c}" for c in v.caveats]]
+        _emit("\n".join(lines) + "\n", args.output)
+    return 0 if v.status == "consistent" else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="changeguard", description="Predict, validate and explain QNX SLM configuration changes.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    c = sub.add_parser("check", help="Parse and validate one SLM configuration")
+    c.add_argument("config")
+    c.add_argument("--format", choices=["text", "json"], default="text")
+    c.add_argument("-o", "--output")
+    c.set_defaults(func=cmd_check)
+
+    r = sub.add_parser("review", help="Compare baseline and updated configurations and run CI checks")
+    r.add_argument("baseline")
+    r.add_argument("updated")
+    r.add_argument("--fail-on", default=",".join(DEFAULT_FAIL_ON),
+                   help=f"Comma-separated enforced checks; others are advisory. Available: {', '.join(ALL_CHECKS)}. "
+                        "Use '' for advisory only.")
+    r.add_argument("-s", "--ignore-stateless", action="store_true",
+                   help="Analyse 'slmctl restart -s' (ignore stateless dependencies when stopping)")
+    r.add_argument("--format", choices=["text", "markdown", "json"], default="text")
+    r.add_argument("-o", "--output")
+    r.set_defaults(func=cmd_review)
+
+    i = sub.add_parser("impact", help="Predict the effect of slmctl stop/restart on one component")
+    i.add_argument("config")
+    i.add_argument("component")
+    i.add_argument("--operation", choices=["restart", "stop"], default="restart")
+    i.add_argument("-s", "--ignore-stateless", action="store_true")
+    i.add_argument("--format", choices=["text", "json"], default="text")
+    i.add_argument("-o", "--output")
+    i.set_defaults(func=cmd_impact)
+
+    e = sub.add_parser("evidence", help="Runtime evidence from cg_experiment.sh")
+    esub = e.add_subparsers(dest="evidence_cmd", required=True)
+    ei = esub.add_parser("import-raw", help="Convert a cg_experiment.sh result directory into a JSON bundle")
+    ei.add_argument("directory")
+    ei.add_argument("-o", "--output")
+    ei.set_defaults(func=cmd_evidence_import)
+    ev = esub.add_parser("validate", help="Compare a bundle's observations with the static prediction")
+    ev.add_argument("bundle")
+    ev.add_argument("--format", choices=["text", "json"], default="text")
+    ev.add_argument("-o", "--output")
+    ev.set_defaults(func=cmd_evidence_validate)
+
+    s = sub.add_parser("serve", help="Run the web API (and built UI) on 127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.set_defaults(func=cmd_serve)
+    return p
+
+
+def cmd_serve(args) -> int:
+    import uvicorn
+
+    uvicorn.run("changeguard.api.app:create_app", factory=True, host="127.0.0.1", port=args.port)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, KeyError, ValueError) as exc:  # EvidenceError is a ValueError
+        print(f"changeguard: error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
