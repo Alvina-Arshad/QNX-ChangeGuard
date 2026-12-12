@@ -15,7 +15,7 @@ against evidence captured on a real QNX 8.0 target, and keeps every version of i
 evidence proves it wrong. It runs as a web dashboard, a CLI and a GitHub Action.
 
 QNX Global Hackathon 2026 · *Developer Tooling & Host Tools* · Apache-2.0 ·
-[Codelab](https://alvina-arshad.github.io/QNX-ChangeGuard/) · [Research report](docs/EXPERIMENTAL_FINDINGS.md)
+[Live demo](https://qnx-changeguard.onrender.com) · [Codelab](https://alvina-arshad.github.io/QNX-ChangeGuard/) · [Research report](docs/EXPERIMENTAL_FINDINGS.md)
 
 <p align="center"><img src="docs/images/03-service-architecture.png" alt="Service architecture: the demo subsystem's dependency graph with a simulated restart of cg_logger" width="900"></p>
 
@@ -76,8 +76,9 @@ The host never connects to a target. Details: [docs/ARCHITECTURE.md](docs/ARCHIT
 | **A. Host tool** (5 minutes) | Python ≥ 3.11, Node ≥ 22.12. **No QNX, no account, no paid service** | The full dashboard, CLI and Action, with all real QNX evidence already in `evidence/` |
 | **B. Reproduce the experiments** | An x86_64 Linux/Windows host with QNX SDP 8.0 (free non-commercial licence) and a QNX 8.0 VM | New runtime bundles from your own target, imported into the same views |
 
-No install at all: a read-only public demo of the dashboard can be hosted from this repository's `Dockerfile`
-(see [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)). It shows the same 42 real runs; evidence import is disabled there.
+No install at all: a read-only public demo runs at **<https://qnx-changeguard.onrender.com>** (free plan: the first load after a pause takes
+about a minute). It is built from this repository's `Dockerfile` ([docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)) and
+shows the same 42 real runs; evidence import is disabled there, and uploads are visible to other visitors.
 
 Path A is below. Path B: [docs/QNX_SETUP.md](docs/QNX_SETUP.md) and the [codelab](docs/CODELAB.md).
 After starting the server, open **Runtime validation → Experiment matrix** to inspect the captured evidence;
