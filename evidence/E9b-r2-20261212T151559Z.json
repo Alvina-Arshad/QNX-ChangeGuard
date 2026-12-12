@@ -1,0 +1,1735 @@
+{
+  "schema": "changeguard.evidence/v1",
+  "provenance": "runtime",
+  "experiment_id": "E9b-r2-20261212T151559Z",
+  "imported_at": "2026-12-12T15:19:54+00:00",
+  "environment": {
+    "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "qnx_release": "8.0.0",
+    "qnx_machine": "x86pc",
+    "slm_build": "QNX_BUILDID=(GNU)976c118ac0eb094859d3ec0c14ed8ee0 DATE=2023/11/19-10:22:15-EST VERSION=QNXOS_main TAGID=QNXOS_800-135 PACKAGE=com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L ",
+    "changeguard_rev": "5aba13507707",
+    "hostname": "vbox-qnx800-x86_64",
+    "slm_path": "/data/changeguard/bin/slm",
+    "slmctl_path": "/data/changeguard/bin/slmctl",
+    "slogger2_running": "2",
+    "slm_pid": "18223129",
+    "control_path": "/dev/slm-changeguard",
+    "config_cksum": "3330549481 5124 /data/changeguard/configs/holdout.xml",
+    "started_ms": "1797088605596",
+    "finished_ms": "1797088611416",
+    "sample_ms": "200",
+    "stable_samples": "5",
+    "timeout_ms": "30000",
+    "ctrl_path_after_exit": "absent"
+  },
+  "config_name": "holdout.xml",
+  "config_sha256": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+  "config_xml": "<?xml version=\"1.0\"?>\n<!--\n  QNX ChangeGuard demonstration subsystem: HOLDOUT configuration (experiments E9a-E9d).\n  A synthetic industrial robot cell. Written after model v3 was derived from E1-E6d and used to test v3\n  independently: no observation from this configuration was used to build any model version.\n  Synthetic services only. Runs under an isolated slm instance:\n      slm -n /dev/slm-changeguard ... holdout.xml\n  The restart/stop target is cg_rb_bus (the fieldbus master). Arrows point from dependent to prerequisite:\n\n      cg_rb_motion    -session->   cg_rb_bus                       motion control needs the fieldbus\n      cg_rb_safety    -session->   cg_rb_bus                       safety controller needs the fieldbus\n      cg_rb_vision    -stateless-> cg_rb_bus                       camera only timestamps from the bus\n      cg_rb_planner   -session->   cg_rb_motion                    branching: two prerequisites,\n                      -stateless-> cg_rb_vision                      one session, one stateless\n      cg_rb_gripper   -session->   cg_rb_vision                    session edge behind a stateless edge\n      cg_rb_hmi       -stateless-> cg_rb_planner                   two prerequisites, both reached\n                      -session->   cg_rb_safety                      from the target by different kinds\n      cg_rb_telemetry (no dependency)                              independent control\n\n  Each dependent polls one prerequisite with MsgSend (-s), so a lost connection is also visible in the\n  services' own lifecycle logs. There is no log sink in this subsystem (-L none).\n  Readiness is the documented waitfor wait=\"pathname\" on /dev/name/local/<name>.\n-->\n<SLM:system>\n\n  <SLM:component name=\"cg_rb_bus\">\n    <SLM:command>/data/changeguard/bin/cg_rb_bus</SLM:command>\n    <SLM:args>-n cg_rb_bus -r 10 -L none</SLM:args>\n    <SLM:priority>13r</SLM:priority>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_bus</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_motion\">\n    <SLM:command>/data/changeguard/bin/cg_rb_motion</SLM:command>\n    <SLM:args>-n cg_rb_motion -s cg_rb_bus -L none</SLM:args>\n    <SLM:priority>12r</SLM:priority>\n    <SLM:depend state=\"session\">cg_rb_bus</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_motion</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_safety\">\n    <SLM:command>/data/changeguard/bin/cg_rb_safety</SLM:command>\n    <SLM:args>-n cg_rb_safety -s cg_rb_bus -L none</SLM:args>\n    <SLM:priority>12r</SLM:priority>\n    <SLM:depend state=\"session\">cg_rb_bus</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_safety</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_vision\">\n    <SLM:command>/data/changeguard/bin/cg_rb_vision</SLM:command>\n    <SLM:args>-n cg_rb_vision -s cg_rb_bus -L none</SLM:args>\n    <SLM:priority>11r</SLM:priority>\n    <SLM:depend state=\"stateless\">cg_rb_bus</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_vision</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_planner\">\n    <SLM:command>/data/changeguard/bin/cg_rb_planner</SLM:command>\n    <SLM:args>-n cg_rb_planner -s cg_rb_motion -L none</SLM:args>\n    <SLM:priority>11r</SLM:priority>\n    <SLM:depend state=\"session\">cg_rb_motion</SLM:depend>\n    <SLM:depend state=\"stateless\">cg_rb_vision</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_planner</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_gripper\">\n    <SLM:command>/data/changeguard/bin/cg_rb_gripper</SLM:command>\n    <SLM:args>-n cg_rb_gripper -s cg_rb_vision -L none</SLM:args>\n    <SLM:priority>11r</SLM:priority>\n    <SLM:depend state=\"session\">cg_rb_vision</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_gripper</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_hmi\">\n    <SLM:command>/data/changeguard/bin/cg_rb_hmi</SLM:command>\n    <SLM:args>-n cg_rb_hmi -s cg_rb_safety -L none</SLM:args>\n    <SLM:priority>10r</SLM:priority>\n    <SLM:depend state=\"stateless\">cg_rb_planner</SLM:depend>\n    <SLM:depend state=\"session\">cg_rb_safety</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_hmi</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_rb_telemetry\">\n    <SLM:command>/data/changeguard/bin/cg_rb_telemetry</SLM:command>\n    <SLM:args>-n cg_rb_telemetry -r 5 -L none</SLM:args>\n    <SLM:priority>10o</SLM:priority>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_rb_telemetry</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:module name=\"changeguard_holdout\">\n    <SLM:member>cg_rb_*</SLM:member>\n  </SLM:module>\n\n</SLM:system>\n",
+  "operation": "restart",
+  "target_component": "cg_rb_bus",
+  "ignore_stateless": true,
+  "command": "slmctl \"restart -s cg_rb_bus\"",
+  "operation_result": {
+    "name": "operation",
+    "command": "slmctl -n /dev/slm-changeguard restart -s cg_rb_bus",
+    "start_ms": 1797088608683,
+    "end_ms": 1797088608704,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "phases": [
+    {
+      "name": "slm_start",
+      "begin_ms": 1797088605808,
+      "end_ms": 1797088605851,
+      "result": "ok"
+    },
+    {
+      "name": "pre",
+      "begin_ms": 1797088605873,
+      "end_ms": 1797088608301,
+      "result": "stable"
+    },
+    {
+      "name": "operation",
+      "begin_ms": 1797088608662,
+      "end_ms": 1797088608727,
+      "result": "exit=0"
+    },
+    {
+      "name": "post",
+      "begin_ms": 1797088608749,
+      "end_ms": 1797088611063,
+      "result": "stable"
+    },
+    {
+      "name": "cleanup",
+      "begin_ms": 1797088611437,
+      "end_ms": 1797088611783,
+      "result": ""
+    }
+  ],
+  "samples": [
+    {
+      "phase": "pre",
+      "seq": 1,
+      "ts_ms": 1797088605909,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    WAITING      18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "WAITING",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    WAITING      18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "WAITING",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 2,
+      "ts_ms": 1797088606279,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374688
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374691
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18489377
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 3,
+      "ts_ms": 1797088606651,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374688
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374691
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18489377
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 4,
+      "ts_ms": 1797088607000,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374688
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374691
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18489377
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 5,
+      "ts_ms": 1797088607328,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374688
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374691
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18489377
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 6,
+      "ts_ms": 1797088607780,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239517
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239519
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374688
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18374691
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18489377
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 7,
+      "ts_ms": 1797088608786,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    STOPPING     18235419",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "STOPPING",
+          "pid": 18235419
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    STOPPING     18239518",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "STOPPING",
+          "pid": 18239518
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 8,
+      "ts_ms": 1797088609148,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    WAITING      20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "WAITING",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    WAITING      20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "WAITING",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 9,
+      "ts_ms": 1797088609499,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20357152
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 10,
+      "ts_ms": 1797088609866,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20357152
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 11,
+      "ts_ms": 1797088610239,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20357152
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 12,
+      "ts_ms": 1797088610590,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20357152
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 13,
+      "ts_ms": 1797088610954,
+      "entries": [
+        {
+          "raw": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691",
+          "command": "cg_rb_bus /data/changeguard/bin/cg_rb_bus",
+          "component": "cg_rb_bus",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20209691
+        },
+        {
+          "raw": "cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981",
+          "command": "cg_rb_motion /data/changeguard/bin/cg_rb_motion",
+          "component": "cg_rb_motion",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221981
+        },
+        {
+          "raw": "cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982",
+          "command": "cg_rb_safety /data/changeguard/bin/cg_rb_safety",
+          "component": "cg_rb_safety",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221982
+        },
+        {
+          "raw": "cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983",
+          "command": "cg_rb_vision /data/changeguard/bin/cg_rb_vision",
+          "component": "cg_rb_vision",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20221983
+        },
+        {
+          "raw": "cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083",
+          "command": "cg_rb_planner /data/changeguard/bin/cg_rb_planner",
+          "component": "cg_rb_planner",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226083
+        },
+        {
+          "raw": "cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084",
+          "command": "cg_rb_gripper /data/changeguard/bin/cg_rb_gripper",
+          "component": "cg_rb_gripper",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20226084
+        },
+        {
+          "raw": "cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152",
+          "command": "cg_rb_hmi /data/changeguard/bin/cg_rb_hmi",
+          "component": "cg_rb_hmi",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 20357152
+        },
+        {
+          "raw": "cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514",
+          "command": "cg_rb_telemetry /data/changeguard/bin/cg_rb_telemetry",
+          "component": "cg_rb_telemetry",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 18239514
+        }
+      ],
+      "error": null
+    }
+  ],
+  "commands": [
+    {
+      "name": "pre-active",
+      "command": "slmctl -n /dev/slm-changeguard active -v",
+      "start_ms": 1797088608324,
+      "end_ms": 1797088608344,
+      "exit_code": 0,
+      "stdout": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419\ncg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517\ncg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518\ncg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519\ncg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688\ncg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691\ncg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377\ncg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514\n",
+      "stderr": ""
+    },
+    {
+      "name": "pre-listall",
+      "command": "slmctl -n /dev/slm-changeguard listall -v",
+      "start_ms": 1797088608367,
+      "end_ms": 1797088608384,
+      "exit_code": 0,
+      "stdout": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  18235419\ncg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  18239517\ncg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  18239518\ncg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  18239519\ncg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  18374688\ncg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  18374691\ncg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  18489377\ncg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514\n",
+      "stderr": ""
+    },
+    {
+      "name": "pre-inactive",
+      "command": "slmctl -n /dev/slm-changeguard inactive -v",
+      "start_ms": 1797088608406,
+      "end_ms": 1797088608424,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-dead",
+      "command": "slmctl -n /dev/slm-changeguard dead -v",
+      "start_ms": 1797088608446,
+      "end_ms": 1797088608467,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-waiting",
+      "command": "slmctl -n /dev/slm-changeguard waiting -v",
+      "start_ms": 1797088608489,
+      "end_ms": 1797088608507,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-starting",
+      "command": "slmctl -n /dev/slm-changeguard starting -v",
+      "start_ms": 1797088608528,
+      "end_ms": 1797088608545,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-stopping",
+      "command": "slmctl -n /dev/slm-changeguard stopping -v",
+      "start_ms": 1797088608573,
+      "end_ms": 1797088608591,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-pidin",
+      "command": "pidin arg",
+      "start_ms": 1797088608612,
+      "end_ms": 1797088608640,
+      "exit_code": 0,
+      "stdout": "     pid Arguments\n       1 procnto-smp-instr -mr -d 0777 -u 0777 \n   16387 slogger2 -U 21:21 \n   28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg \n   49157 devc-con -e \n   57351 ksh ksh \n   65544 ksh ksh \n   73737 ksh ksh \n   81930 ksh ksh \n   86022 fsevmgr \n   90123 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low \n  155660 random -U 22:22 -s /data/var/random/rnd-seed \n  167949 pipe -U 24:24 \n  180238 devc-pty -U 37:37 \n  184335 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores \n  188432 io-sock -m phy -m pci -m usb -d vtnet_pci \n  249876 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks \n  274449 /system/bin/sshd -f /system/etc/ssh/sshd_config \n  278546 qconn \n  282643 mqueue \n  307222 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci \n17756162 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n17768469 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n17768471 sh -c sh \n17772568 /bin/sh /data/changeguard/bin/cg_experiment.sh -c holdout.xml -t cg_rb_bus -o restart -s -i E9b-r2-20261212T151559Z \n18223129 slm -n /dev/slm-changeguard -V /data/changeguard/configs/holdout.xml \n18235419 cg_rb_bus -n cg_rb_bus -r 10 -L none \n18239514 cg_rb_telemetry -n cg_rb_telemetry -r 5 -L none \n18239517 cg_rb_motion -n cg_rb_motion -s cg_rb_bus -L none \n18239518 cg_rb_safety -n cg_rb_safety -s cg_rb_bus -L none \n18239519 cg_rb_vision -n cg_rb_vision -s cg_rb_bus -L none \n18374688 cg_rb_planner -n cg_rb_planner -s cg_rb_motion -L none \n18374691 cg_rb_gripper -n cg_rb_gripper -s cg_rb_vision -L none \n18489377 cg_rb_hmi -n cg_rb_hmi -s cg_rb_safety -L none \n19808284 pidin arg \n",
+      "stderr": ""
+    },
+    {
+      "name": "operation",
+      "command": "slmctl -n /dev/slm-changeguard restart -s cg_rb_bus",
+      "start_ms": 1797088608683,
+      "end_ms": 1797088608704,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-active",
+      "command": "slmctl -n /dev/slm-changeguard active -v",
+      "start_ms": 1797088611086,
+      "end_ms": 1797088611104,
+      "exit_code": 0,
+      "stdout": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691\ncg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981\ncg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982\ncg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983\ncg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083\ncg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084\ncg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152\ncg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514\n",
+      "stderr": ""
+    },
+    {
+      "name": "post-listall",
+      "command": "slmctl -n /dev/slm-changeguard listall -v",
+      "start_ms": 1797088611124,
+      "end_ms": 1797088611142,
+      "exit_code": 0,
+      "stdout": "cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  20209691\ncg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  20221981\ncg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  20221982\ncg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  20221983\ncg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  20226083\ncg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  20226084\ncg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  20357152\ncg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  18239514\n",
+      "stderr": ""
+    },
+    {
+      "name": "post-inactive",
+      "command": "slmctl -n /dev/slm-changeguard inactive -v",
+      "start_ms": 1797088611163,
+      "end_ms": 1797088611182,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-dead",
+      "command": "slmctl -n /dev/slm-changeguard dead -v",
+      "start_ms": 1797088611208,
+      "end_ms": 1797088611226,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-waiting",
+      "command": "slmctl -n /dev/slm-changeguard waiting -v",
+      "start_ms": 1797088611249,
+      "end_ms": 1797088611266,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-starting",
+      "command": "slmctl -n /dev/slm-changeguard starting -v",
+      "start_ms": 1797088611288,
+      "end_ms": 1797088611305,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-stopping",
+      "command": "slmctl -n /dev/slm-changeguard stopping -v",
+      "start_ms": 1797088611326,
+      "end_ms": 1797088611344,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-pidin",
+      "command": "pidin arg",
+      "start_ms": 1797088611366,
+      "end_ms": 1797088611396,
+      "exit_code": 0,
+      "stdout": "     pid Arguments\n       1 procnto-smp-instr -mr -d 0777 -u 0777 \n   16387 slogger2 -U 21:21 \n   28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg \n   49157 devc-con -e \n   57351 ksh ksh \n   65544 ksh ksh \n   73737 ksh ksh \n   81930 ksh ksh \n   86022 fsevmgr \n   90123 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low \n  155660 random -U 22:22 -s /data/var/random/rnd-seed \n  167949 pipe -U 24:24 \n  180238 devc-pty -U 37:37 \n  184335 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores \n  188432 io-sock -m phy -m pci -m usb -d vtnet_pci \n  249876 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks \n  274449 /system/bin/sshd -f /system/etc/ssh/sshd_config \n  278546 qconn \n  282643 mqueue \n  307222 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci \n17756162 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n17768469 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n17768471 sh -c sh \n17772568 /bin/sh /data/changeguard/bin/cg_experiment.sh -c holdout.xml -t cg_rb_bus -o restart -s -i E9b-r2-20261212T151559Z \n18223129 slm -n /dev/slm-changeguard -V /data/changeguard/configs/holdout.xml \n18239514 cg_rb_telemetry -n cg_rb_telemetry -r 5 -L none \n20209691 cg_rb_bus -n cg_rb_bus -r 10 -L none \n20221981 cg_rb_motion -n cg_rb_motion -s cg_rb_bus -L none \n20221982 cg_rb_safety -n cg_rb_safety -s cg_rb_bus -L none \n20221983 cg_rb_vision -n cg_rb_vision -s cg_rb_bus -L none \n20226083 cg_rb_planner -n cg_rb_planner -s cg_rb_motion -L none \n20226084 cg_rb_gripper -n cg_rb_gripper -s cg_rb_vision -L none \n20357152 cg_rb_hmi -n cg_rb_hmi -s cg_rb_safety -L none \n21712924 pidin arg \n",
+      "stderr": ""
+    }
+  ],
+  "service_events": [
+    {
+      "ts_ms": 1797088605837,
+      "mono_ms": 148492,
+      "component": "cg_rb_bus",
+      "pid": 18235419,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_bus server=-"
+    },
+    {
+      "ts_ms": 1797088605837,
+      "mono_ms": 148492,
+      "component": "cg_rb_bus",
+      "pid": 18235419,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_bus chid=1"
+    },
+    {
+      "ts_ms": 1797088605843,
+      "mono_ms": 148498,
+      "component": "cg_rb_motion",
+      "pid": 18239517,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_motion server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605843,
+      "mono_ms": 148498,
+      "component": "cg_rb_safety",
+      "pid": 18239518,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_safety server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605843,
+      "mono_ms": 148498,
+      "component": "cg_rb_safety",
+      "pid": 18239518,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_safety chid=1"
+    },
+    {
+      "ts_ms": 1797088605844,
+      "mono_ms": 148499,
+      "component": "cg_rb_motion",
+      "pid": 18239517,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_motion chid=1"
+    },
+    {
+      "ts_ms": 1797088605844,
+      "mono_ms": 148499,
+      "component": "cg_rb_motion",
+      "pid": 18239517,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605844,
+      "mono_ms": 148499,
+      "component": "cg_rb_safety",
+      "pid": 18239518,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605846,
+      "mono_ms": 148501,
+      "component": "cg_rb_vision",
+      "pid": 18239519,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_vision server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605846,
+      "mono_ms": 148501,
+      "component": "cg_rb_vision",
+      "pid": 18239519,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_vision chid=1"
+    },
+    {
+      "ts_ms": 1797088605847,
+      "mono_ms": 148502,
+      "component": "cg_rb_vision",
+      "pid": 18239519,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088605848,
+      "mono_ms": 148503,
+      "component": "cg_rb_telemetry",
+      "pid": 18239514,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_telemetry server=-"
+    },
+    {
+      "ts_ms": 1797088605849,
+      "mono_ms": 148504,
+      "component": "cg_rb_telemetry",
+      "pid": 18239514,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_telemetry chid=1"
+    },
+    {
+      "ts_ms": 1797088605950,
+      "mono_ms": 148605,
+      "component": "cg_rb_planner",
+      "pid": 18374688,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_planner server=cg_rb_motion"
+    },
+    {
+      "ts_ms": 1797088605951,
+      "mono_ms": 148606,
+      "component": "cg_rb_planner",
+      "pid": 18374688,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_planner chid=1"
+    },
+    {
+      "ts_ms": 1797088605951,
+      "mono_ms": 148606,
+      "component": "cg_rb_planner",
+      "pid": 18374688,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_motion"
+    },
+    {
+      "ts_ms": 1797088605952,
+      "mono_ms": 148606,
+      "component": "cg_rb_gripper",
+      "pid": 18374691,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_gripper server=cg_rb_vision"
+    },
+    {
+      "ts_ms": 1797088605953,
+      "mono_ms": 148608,
+      "component": "cg_rb_gripper",
+      "pid": 18374691,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_gripper chid=1"
+    },
+    {
+      "ts_ms": 1797088605953,
+      "mono_ms": 148608,
+      "component": "cg_rb_gripper",
+      "pid": 18374691,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_vision"
+    },
+    {
+      "ts_ms": 1797088606053,
+      "mono_ms": 148708,
+      "component": "cg_rb_hmi",
+      "pid": 18489377,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_hmi server=cg_rb_safety"
+    },
+    {
+      "ts_ms": 1797088606054,
+      "mono_ms": 148709,
+      "component": "cg_rb_hmi",
+      "pid": 18489377,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_hmi chid=1"
+    },
+    {
+      "ts_ms": 1797088606054,
+      "mono_ms": 148709,
+      "component": "cg_rb_hmi",
+      "pid": 18489377,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_safety"
+    },
+    {
+      "ts_ms": 1797088608694,
+      "mono_ms": 151349,
+      "component": "cg_rb_gripper",
+      "pid": 18374691,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608694,
+      "mono_ms": 151349,
+      "component": "cg_rb_planner",
+      "pid": 18374688,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608695,
+      "mono_ms": 151350,
+      "component": "cg_rb_hmi",
+      "pid": 18489377,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608695,
+      "mono_ms": 151350,
+      "component": "cg_rb_vision",
+      "pid": 18239519,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608696,
+      "mono_ms": 151351,
+      "component": "cg_rb_motion",
+      "pid": 18239517,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608798,
+      "mono_ms": 151453,
+      "component": "cg_rb_safety",
+      "pid": 18239518,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608899,
+      "mono_ms": 151554,
+      "component": "cg_rb_bus",
+      "pid": 18235419,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088608904,
+      "mono_ms": 151558,
+      "component": "cg_rb_bus",
+      "pid": 20209691,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_bus server=-"
+    },
+    {
+      "ts_ms": 1797088608904,
+      "mono_ms": 151559,
+      "component": "cg_rb_bus",
+      "pid": 20209691,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_bus chid=1"
+    },
+    {
+      "ts_ms": 1797088609020,
+      "mono_ms": 151675,
+      "component": "cg_rb_motion",
+      "pid": 20221981,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_motion server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609021,
+      "mono_ms": 151676,
+      "component": "cg_rb_motion",
+      "pid": 20221981,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_motion chid=1"
+    },
+    {
+      "ts_ms": 1797088609023,
+      "mono_ms": 151678,
+      "component": "cg_rb_motion",
+      "pid": 20221981,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609026,
+      "mono_ms": 151681,
+      "component": "cg_rb_safety",
+      "pid": 20221982,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_safety server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609027,
+      "mono_ms": 151682,
+      "component": "cg_rb_safety",
+      "pid": 20221982,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_safety chid=1"
+    },
+    {
+      "ts_ms": 1797088609029,
+      "mono_ms": 151683,
+      "component": "cg_rb_safety",
+      "pid": 20221982,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609034,
+      "mono_ms": 151689,
+      "component": "cg_rb_vision",
+      "pid": 20221983,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_vision server=cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609034,
+      "mono_ms": 151689,
+      "component": "cg_rb_vision",
+      "pid": 20221983,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_vision chid=1"
+    },
+    {
+      "ts_ms": 1797088609037,
+      "mono_ms": 151692,
+      "component": "cg_rb_vision",
+      "pid": 20221983,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_bus"
+    },
+    {
+      "ts_ms": 1797088609143,
+      "mono_ms": 151798,
+      "component": "cg_rb_planner",
+      "pid": 20226083,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_planner server=cg_rb_motion"
+    },
+    {
+      "ts_ms": 1797088609144,
+      "mono_ms": 151799,
+      "component": "cg_rb_gripper",
+      "pid": 20226084,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_gripper server=cg_rb_vision"
+    },
+    {
+      "ts_ms": 1797088609144,
+      "mono_ms": 151799,
+      "component": "cg_rb_planner",
+      "pid": 20226083,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_planner chid=1"
+    },
+    {
+      "ts_ms": 1797088609144,
+      "mono_ms": 151799,
+      "component": "cg_rb_planner",
+      "pid": 20226083,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_motion"
+    },
+    {
+      "ts_ms": 1797088609145,
+      "mono_ms": 151800,
+      "component": "cg_rb_gripper",
+      "pid": 20226084,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_gripper chid=1"
+    },
+    {
+      "ts_ms": 1797088609145,
+      "mono_ms": 151800,
+      "component": "cg_rb_gripper",
+      "pid": 20226084,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_vision"
+    },
+    {
+      "ts_ms": 1797088609243,
+      "mono_ms": 151898,
+      "component": "cg_rb_hmi",
+      "pid": 20357152,
+      "ppid": 18223129,
+      "event": "START",
+      "detail": "argv0=cg_rb_hmi server=cg_rb_safety"
+    },
+    {
+      "ts_ms": 1797088609243,
+      "mono_ms": 151898,
+      "component": "cg_rb_hmi",
+      "pid": 20357152,
+      "ppid": 18223129,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_rb_hmi chid=1"
+    },
+    {
+      "ts_ms": 1797088609244,
+      "mono_ms": 151898,
+      "component": "cg_rb_hmi",
+      "pid": 20357152,
+      "ppid": 18223129,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_rb_safety"
+    },
+    {
+      "ts_ms": 1797088611452,
+      "mono_ms": 154107,
+      "component": "cg_rb_gripper",
+      "pid": 20226084,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611452,
+      "mono_ms": 154107,
+      "component": "cg_rb_hmi",
+      "pid": 20357152,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611452,
+      "mono_ms": 154107,
+      "component": "cg_rb_planner",
+      "pid": 20226083,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611452,
+      "mono_ms": 154107,
+      "component": "cg_rb_telemetry",
+      "pid": 18239514,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611453,
+      "mono_ms": 154108,
+      "component": "cg_rb_motion",
+      "pid": 20221981,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611453,
+      "mono_ms": 154108,
+      "component": "cg_rb_vision",
+      "pid": 20221983,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611456,
+      "mono_ms": 154111,
+      "component": "cg_rb_safety",
+      "pid": 20221982,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797088611457,
+      "mono_ms": 154112,
+      "component": "cg_rb_bus",
+      "pid": 20209691,
+      "ppid": 18223129,
+      "event": "STOP",
+      "detail": "signal=15"
+    }
+  ],
+  "errors": [],
+  "import_warnings": [],
+  "raw_files": {
+    "DONE": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+    "config.xml": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+    "events/cg_rb_bus.events": "68d7267dd0876ad766d181b31d1e681d44fa4501cc533e63db9e6badfcd1162b",
+    "events/cg_rb_gripper.events": "9ce078197a470b6cd12294397ac57a1402168a524ccd1152ff5775788c0d7d5d",
+    "events/cg_rb_hmi.events": "b4de87c820f5509b305bd5bbe7da4631a719fa7e345e2e6bdb95621b2048d463",
+    "events/cg_rb_motion.events": "3bc22964efb7069f2d91d47125bafb1eb9305585f1e09fde8b63dd98fa3ac573",
+    "events/cg_rb_planner.events": "06e06e4c060543bfd8ae67dc38a02dc2aedc6628905304e5485b90cb7e0d113f",
+    "events/cg_rb_safety.events": "45393c2b73e903fb14067245bd79a098d07bdb4bcb5e825e9e3d674d20a5a803",
+    "events/cg_rb_telemetry.events": "cc3ea920e5d3fc149cac5c5342c0dbffd51a49049a19c85351840716c288a4da",
+    "events/cg_rb_vision.events": "29735ba43d5292597e3ecb984a746d6fb8585528f3e7b27b56309cee4dd88dd7",
+    "operation.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "operation.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-active.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-active.out": "74cfde839463197b79bec8dfe069c11c8009ff8267ead771b9e1a5ba348f3241",
+    "post-dead.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-dead.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-inactive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-inactive.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-listall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-listall.out": "74cfde839463197b79bec8dfe069c11c8009ff8267ead771b9e1a5ba348f3241",
+    "post-pidin.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-pidin.out": "de1c3ec12e51dbdb6b67a452322998b9ee317c5c6e81ee22d211dca825813eef",
+    "post-starting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-starting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-stopping.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-stopping.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-waiting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-waiting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-active.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-active.out": "2f08f581678698f0e6e0af7688abb943aa51358bb7226d2051a4fa841d7b18fe",
+    "pre-dead.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-dead.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-inactive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-inactive.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-listall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-listall.out": "2f08f581678698f0e6e0af7688abb943aa51358bb7226d2051a4fa841d7b18fe",
+    "pre-pidin.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-pidin.out": "ca823d223aaa578d9dc9ccb74c9b1c79f44ebf94a0ceffe9b8d1ad96584b39a0",
+    "pre-starting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-starting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-stopping.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-stopping.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-waiting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-waiting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw.tsv": "58fcc38e8e61fcf5722901a252d544e8ff0005d28424492a6790b1b58abd7686",
+    "slm-use-i.out": "451f8bb207b091b54d080af6178e4c2a881454c7f43bbc7ae9de0065e1cdab05",
+    "slm.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "slm.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "done_status": "exit=0"
+}
