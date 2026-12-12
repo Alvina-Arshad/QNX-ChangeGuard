@@ -1,216 +1,272 @@
-# Devpost submission text
+# Devpost submission: copy-paste fields
 
-Paste each section into the matching Devpost field. Category: **Developer Tooling & Host Tools**.
-All results below are real; the holdout results were filled in after the runs were imported.
+Category: **Developer Tooling & Host Tools** · Individual entry · Rules: https://qnx.devpost.com/rules
+Every number in this file comes from the committed evidence and the recorded test runs
+([FINAL_TEST_RESULTS.md](FINAL_TEST_RESULTS.md)).
 
 ---
 
-## Project title
+## Project name (44 / 60 characters)
 
+```
 QNX ChangeGuard: Predict, Validate & Explain
+```
 
-## Tagline
+## Elevator pitch (178 / 200 characters)
 
-Know the restart impact of a QNX SLM configuration change before you deploy, and check the prediction on a real QNX 8.0 target.
+```
+Predict which services a QNX SLM configuration change will take down, then check it on a real QNX 8.0 target. 42 real runs found two wrong assumptions; the fix held on a holdout.
+```
+
+## Built with (25 tags)
+
+```
+QNX 8.0
+QNX SDP 8.0
+QNX Neutrino RTOS
+QNX SLM
+QNX Toolkit
+C
+Python
+TypeScript
+React
+FastAPI
+NetworkX
+defusedxml
+XML
+SQLite
+React Flow
+Tailwind CSS
+Recharts
+Vitest
+Pytest
+GitHub Actions
+GitHub Pages
+VirtualBox
+SSH
+GNU Make
+REST API
+```
+
+## Links
+
+| Field | Value |
+|---|---|
+| Repository ("Try it out") | https://github.com/Alvina-Arshad/QNX-ChangeGuard |
+| Codelab / tutorial URL | https://alvina-arshad.github.io/QNX-ChangeGuard/ |
+| Release | https://github.com/Alvina-Arshad/QNX-ChangeGuard/releases (latest) |
+| Video | *your YouTube link* |
+
+## Codelab description (for the Best Codelab/Tutorial field)
+
+```
+"From Configuration Changes to Restart Impact: A Practical Guide to QNX 8.0 SLM Dependency Analysis" is a 12-part hands-on tutorial. It teaches SLM session and stateless dependencies with real XML, has readers compare configurations and predict restart impact with copyable commands and expected outputs, and shows how to run a controlled slmctl experiment on a QNX 8.0 target. It then walks through two real discoveries where the evidence contradicted the prediction model, how the model was refined, and how the refinement was tested on an unseen holdout configuration. Each part is marked host-only or QNX-target-required; parts 7-9 use the 42 real runs committed to the repository, so no target is needed to follow them. Includes CI/CD integration, knowledge checks, a final challenge with solution, troubleshooting and official QNX references.
+```
+
+---
+
+## Project story (paste into "About the project", Markdown)
 
 ## Inspiration
 
 On QNX, the System Launch and Monitor (SLM) starts and restarts services along the dependencies declared in
 its XML configuration. Changing one attribute, `state="stateless"` to `state="session"`, can mean that
-restarting a logging service also stops an alarm path. In a medical device, a car or a robot cell, that is the
-kind of change you want a reviewer to see before it ships, not after.
+restarting a logging service also stops an alarm path. In a medical device, a car or a robot cell, a reviewer
+should see that before the change ships.
 
-When I read the SDP 8.0 `slm` and `slmctl` pages closely, I found that most of the behaviour is documented, but
-not all of it: what a plain `restart` does to stateless dependents, what `-s` changes, and what the default
-`depend` state is are left open. Most configuration tools would quietly pick one interpretation. I wanted a
-tool that says which parts of its prediction are documented, which are conditional, and then goes and checks
-them on a real QNX target.
-
-## The problem
-
-SLM configurations are reviewed as XML diffs. A reviewer sees that an attribute changed, but not which services
-will now go down together when something restarts, or which part of that answer depends on behaviour the
-documentation does not pin down. The result is that dependency changes reach targets without anyone having
-predicted their restart impact, and nobody can say how far a prediction can be trusted.
+When I read the SDP 8.0 `slm` and `slmctl` pages closely, I found that most of the behaviour is documented but
+not all of it: what `-s` does to stateless dependents and what the default `depend` state is are left open. Most
+configuration tools would quietly pick one interpretation. I wanted a tool that says which parts of its
+prediction are documented, which are conditional, and then checks them on a real QNX target.
 
 ## What it does
 
 ChangeGuard is a host-side developer tool for QNX SDP 8.0 with a web dashboard, a CLI and a GitHub Action.
 
-- **Configuration review.** Parses two SLM configurations securely, explains every change at field level, rates
+- **Configuration review**: parses two SLM configurations securely, explains every change at field level, rates
   its significance and links it to the dependency path it affects. It reports invalid configurations, circular
   dependencies and constructs it does not model.
-- **Service architecture.** An interactive dependency graph that separates session and stateless edges and
-  animates the propagation path of a simulated `slmctl restart` or `stop`.
-- **Impact prediction.** For any component and documented operation (`restart`, `stop`, with or without `-s`),
-  it gives a *certain* set and a *possible* set of affected components, with the dependency path and the open
-  documentation question behind each possible one. A what-if simulator applies hypothetical edits to a copy.
-- **Runtime validation.** Imports evidence bundles captured on a real QNX 8.0 target by the scripts in the
-  repository, and compares them component by component with the prediction: confirmed, unexpected, missed,
-  resolved or inconclusive.
-- **Experiment matrix and findings.** Shows every planned experiment with the prediction recorded before it ran,
-  what QNX actually did across repeated runs, and every place where the evidence contradicted the model. All
-  model versions stay selectable, so each discrepancy can be reproduced.
-- **Engineering assistant.** Rule-based, cited answers to questions such as "why is this component affected?",
-  with a dependency-path diagram and links to the QNX documentation, configuration lines and experiments.
-- **CI.** `changeguard review` and the GitHub Action fail a pull request on configurable checks such as an
-  increased restart impact or new configuration errors, and write a Markdown review to the job summary.
+- **Service architecture**: an interactive dependency graph with session and stateless edges that animates the
+  propagation of a simulated `slmctl restart` or `stop`.
+- **Impact prediction**: for any component and documented operation (`restart`, `stop`, with or without `-s`), a
+  *certain* and a *possible* set of affected components, each with its dependency path and the open documentation
+  question behind it. A what-if simulator applies hypothetical edits to a copy.
+- **Runtime validation**: imports evidence captured on a real QNX 8.0 target by the repository's scripts and
+  compares it with the prediction component by component: confirmed, unexpected, missed, resolved or inconclusive.
+- **Experiment matrix and findings**: every planned experiment with its prediction recorded before it ran, what
+  QNX did across repeated runs, and every place where the evidence contradicted the model. All model versions
+  stay selectable, so every discrepancy can be reproduced.
+- **Engineering assistant**: rule-based, cited answers ("why is this component affected?") with a dependency-path
+  diagram and links to the QNX documentation, configuration lines and experiments.
+- **CI**: `changeguard review` and the GitHub Action fail a pull request on configurable checks such as increased
+  restart impact or new configuration errors, and write a Markdown review to the job summary.
 
 ## How I built it
 
-- **Backend:** Python 3.11, FastAPI, NetworkX. XML parsing uses expat with defusedxml protections; SLM's
-  undeclared `SLM:` prefix needs namespaces turned off. SQLite stores analyses and imported evidence.
-- **Frontend:** React, TypeScript, Tailwind CSS, React Flow and Recharts, with light, dark and hybrid themes.
-- **QNX side:** native C demonstration services compiled with `qcc` from QNX SDP 8.0, which use QNX message
-  passing (`name_attach`, `name_open`, `MsgSend`, `MsgReceive`). An on-target experiment script runs them
-  under a separate `slm -n /dev/slm-changeguard` instance, executes one allowlisted `slmctl` operation, samples
-  `slmctl -v` before and after until the subsystem is stable, and writes raw output with timestamps and the
-  configuration's SHA-256. A host script builds, deploys over SSH, runs the experiments and pulls the results.
-- **Tests:** pytest for the analysis engine, evidence import, validation and API; vitest for the frontend;
-  GitHub Actions CI.
+- **Host:** Python 3.11, FastAPI and NetworkX. XML parsing uses expat with defusedxml protections; SLM's undeclared
+  `SLM:` prefix needs namespaces off. SQLite stores analyses and imported evidence. The dashboard uses React,
+  TypeScript, Tailwind CSS, React Flow and Recharts.
+- **QNX side:** 20 native C demonstration services built with `qcc` from QNX SDP 8.0, using QNX message passing
+  (`name_attach`, `name_open`, `MsgSend`, `MsgReceive`, `MsgReply`). An on-target script runs them under a
+  separate `slm -n /dev/slm-changeguard` instance. It executes one allowlisted `slmctl` operation, samples
+  `slmctl -v` before and after until the subsystem is stable, and records raw output with timestamps and the
+  configuration's SHA-256. A host script builds, deploys over SSH, runs the experiments and collects the results.
+- **Quality:** 163 backend tests (pytest), 34 frontend tests (Vitest) and GitHub Actions CI, which also runs the
+  Action against the repository's own configurations.
 
 ## QNX-specific technology
 
-- QNX SDP 8.0 toolchain (`qcc`, x86_64 target) for five medical-equipment, seven mixed-chain and eight
-  robot-cell demonstration services.
-- QNX 8.0 target (QNX Toolkit VirtualBox image) running `slm` and `slmctl` from the SDP.
-- An isolated SLM instance with its own control path, so no real system service is ever touched; the script
-  refuses to start if that path already exists, and accepts only `restart` or `stop` on `cg_*` components.
-- The prediction model implements the documented SLM semantics: session vs stateless `depend`, the
-  four-step `slmctl restart` order, `-s`, circular dependency errors, `SLM:waitfor`, `SLM:repair` and more.
-  Everything it could not verify from the documentation is marked as an open question.
-
-## Architecture
-
-Host: SLM XML → secure parser → configuration model → diff and dependency graph → impact model (v1, v2, v3)
-→ validation against evidence → explanations, reports and CI checks, served by a local FastAPI API to the React
-dashboard. Target: C services + isolated `slm` + experiment script → raw evidence → host import → evidence
-bundle. The API binds to 127.0.0.1 and has no endpoint that reaches a target. A diagram is in
-`docs/ARCHITECTURE.md`.
+- **QNX SDP 8.0** toolchain: `qcc -Vgcc_ntox86_64`, GNU Make.
+- **QNX 8.0 target:** the QNX Toolkit VirtualBox image (`QNX 8.0.0 x86_64`, kernel build `2026/10/30-09:10:05EDT`),
+  reached over SSH on a host-only network.
+- **SLM:** `slm` and `slmctl` from the SDP (`slm` package `com.qnx.qnx800.target.base.slm`, tag
+  `QNXOS_800-135`), run as an isolated instance with its own control path, so no system service is ever
+  touched. The script refuses to start if that path already exists, and it accepts only `restart` or `stop` on
+  `cg_*` components.
+- **Documented SLM semantics** implemented in the model: session vs stateless `depend`, the four-step
+  `slmctl restart` order, `-s`, circular-dependency errors, `SLM:waitfor`, `SLM:repair` and more. Anything the
+  documentation does not settle is an explicit open question.
 
 ## Experimental method
 
-Every experiment condition is defined in `qnx/experiments/plan.tsv` and its prediction is recorded in an
-append-only file before it runs. Each condition runs three times from a freshly started subsystem. A run
-captures the QNX version, the `slm` build information, the configuration fingerprint, the exact command and
-its exit status, process IDs before and after, service lifecycle events and timings. Predictions are compared
-per component per run. Conditional predictions are reported separately and never counted as correct.
+Each condition is defined in `qnx/experiments/plan.tsv`. Its prediction is recorded in an append-only file
+**before** it runs, except for E1 and E2, the first experiments. Each condition runs three times from a freshly
+started subsystem. A run captures:
 
-## Results
+- the QNX version, `slm` build and configuration fingerprint;
+- the exact command and its exit status;
+- process IDs before and after, service lifecycle events and timings.
 
-All results come from one QNX 8.0 virtual target, recorded 11–12 December 2026.
+Predictions are compared per component per run. *Possible* predictions are reported separately and never
+counted as correct.
 
-- **30 development runs** (42 with the holdout): 10 conditions on three configurations (the medical baseline, its update and a
-  mixed session/stateless chain), each repeated three times. All three repeats behaved the same in every
-  condition.
-- **Discovery 1 (E2):** `slmctl restart -s cg_logger` restarted all four stateless dependents of the logger.
-  My original model (v1) had read `-s` as "leave stateless dependents alone" and predicted they would keep
-  running: four unexpected components in each of the three runs. A plain `restart` (E1) left them running,
-  as predicted.
-- **Model v2** made those components *possible* for `restart -s`. A follow-up programme on two more
-  configurations confirmed v2 for every restart condition and for plain `stop`.
-- **Discovery 2 (E6b, E6d):** `stop -s` also stopped stateless dependents, which v2 still predicted would keep
-  running. I had deliberately not extended the `restart -s` result to `stop -s` without evidence, and the
-  evidence showed it behaves the same way on this target.
-- **Model v3** (current) makes `stop -s` stateless dependents *possible* too.
-- **Counts on the development runs**, per component per run. "Exact" means a firm affected or unaffected
-  prediction:
-  - v1: 78 exact predictions correct, 48 wrong.
-  - v2: 78 correct, 21 wrong.
-  - v3: 78 correct, 0 wrong, with 96 left conditional.
+## Results: 42 real runs, 14 conditions, 4 configurations
 
-  v3 was built from these runs, so its zero is not validation. That is what the holdout is for.
-- **Holdout (E9a–E9d), 12 more runs:** a robot-cell configuration v3 had never seen, with branching, mixed
-  dependencies, multiple prerequisites and an independent control service. I froze v3's predictions and pushed
-  them before running anything. Result: v3 made **no wrong firm prediction** (72 correct, 0 wrong), with 24
-  component-runs left conditional, which I don't count as correct. On the same runs v2 would have been wrong 6
-  times (`stop -s` again) and v1 12 times. A simple observed rule (session edges always propagate, stateless
-  edges only with `-s`) was right in all 96 component-runs. That brings the total to **42 real runs on four
-  configurations, 14 conditions**.
+All runs come from one QNX 8.0 virtual target, recorded on 11–12 December 2026. Every run exited normally, and
+the three repeats of every condition agreed.
 
-These are discrepancies with my reading of the documentation, observed on one target and build. I am not
+1. **E2 contradicted my original model.** `slmctl restart -s cg_logger` restarted all four stateless dependents of
+   the logger, which model v1 said would keep running. A plain `restart` (E1) left them running, as predicted.
+   **Model v2** made them *possible* for `restart -s`.
+2. **E3–E6d (24 runs on three configurations)** confirmed v2 for every restart condition and plain `stop`, and
+   **contradicted it for `stop -s`** (E6b, E6d). I had deliberately not carried the restart result over to
+   `stop -s` without evidence; the evidence showed it behaves the same on this target. **Model v3** (current)
+   makes `stop -s` stateless dependents *possible* too.
+3. **Holdout E9a–E9d (12 runs):** a robot-cell configuration that played no part in building v3, with branching,
+   mixed dependencies, multiple prerequisites and an independent control. I froze and pushed v3's predictions
+   before running anything.
+
+| Model | Development (30 runs): correct · wrong · conditional | Holdout (12 runs): correct · wrong · conditional |
+|---|---|---|
+| v1 (original) | 78 · 48 · 48 | 72 · 12 · 12 |
+| v2 | 78 · 21 · 75 | 72 · 6 · 18 |
+| **v3 (current)** | 78 · 0 · 96 (derived from these runs) | **72 · 0 · 24** |
+
+On the holdout, v3 made no wrong firm prediction. v2 would have failed on `stop -s` again, and v1 on both `-s`
+conditions. A simple observed rule was right in all 96 holdout component-runs: session edges always propagate,
+and stateless edges only with `-s`. v3 passed partly by leaving two components *possible*, and I report that
+openly.
+
+These are discrepancies with my reading of the documentation on one target and one `slm` build. I am not
 claiming they are QNX defects, that they hold for every configuration or version, or that they say anything
 about production safety or real-time behaviour.
 
-## Model evolution and what makes it different
+## What makes it different
 
-What I am proudest of is that ChangeGuard was wrong in public, twice, and the tool shows it. The
-*Experimental findings* view lists each contradiction with the original prediction, the raw QNX output, the
-revised prediction and the limits of the evidence, and you can switch any run between models v1, v2 and v3
-to reproduce what each would have said. The model was refined only as far as the evidence supported:
-"possible", not "certain", because three configurations on one target do not make a rule.
+ChangeGuard was wrong twice in public, and the tool shows it. The *Experimental findings* view lists each
+contradiction with:
 
-I don't know of another SLM configuration tool that separates documented behaviour, conditional predictions,
-open questions and experimentally observed behaviour, or that tests its own predictions against a real target
-and keeps the history.
+- the original prediction;
+- the raw QNX output;
+- the revised prediction;
+- the limits of the evidence.
+
+Any run can be switched between models v1, v2 and v3 to reproduce what each would have said. The model was
+refined only as far as the evidence supported, and then tested on a configuration it had never seen. I don't know
+of another SLM configuration tool that separates documented behaviour, conditional predictions, open questions
+and experimentally observed behaviour, or that tests its own predictions on a real target and keeps the history.
 
 ## Impact
 
-Any team that ships QNX systems with SLM, whether in automotive, medical, industrial automation or robotics,
-reviews configuration changes. ChangeGuard turns "an attribute changed" into "these services will now go down
-together, here is the path, here is how sure we are", and can block that change in CI. The experiment kit lets
-a team check the uncertain cases on its own target and build instead of relying on anyone's reading of the
-documentation, including mine.
+Teams that ship QNX systems with SLM review configuration changes, whether in automotive, medical, industrial
+automation or robotics. ChangeGuard turns "an attribute changed" into "these services will now go down together,
+here is the path, here is how sure we are", and can block the change in CI. The experiment kit lets a team check
+the uncertain cases on its own target and build instead of relying on anyone's reading of the documentation,
+including mine.
 
 ## Challenges
 
-- **No QNX host on my Mac.** SDP 8.0 supports Linux and Windows x86_64 hosts only, so I built the host tool on
-  macOS and ran every QNX step on a Windows laptop with the QNX Toolkit VirtualBox target, moving the evidence
-  across by hand.
-- **Undeclared XML prefix.** SLM files use an `SLM:` prefix without a namespace declaration, which standard
-  namespace-aware parsers reject. I parse with namespaces off and keep the defusedxml protections.
+- **No QNX host on my Mac.** SDP 8.0 supports Linux and Windows x86_64 hosts only. I built the host tool on macOS
+  and ran every QNX step on a Windows laptop with the QNX Toolkit VirtualBox target, moving the evidence across by
+  hand.
+- **An undeclared XML prefix.** SLM files use `SLM:` without a namespace declaration, which namespace-aware
+  parsers reject. I parse with namespaces off and keep the defusedxml protections.
 - **Not papering over the documentation.** The hardest part was resisting a confident answer where the
   documentation has none, and designing experiments that could actually prove my model wrong.
 
 ## Accomplishments
 
-- 42 real QNX 8.0 runs, 12 of them an independent holdout, with predictions recorded before the runs, and no run discarded.
-- Two genuine discrepancies found and corrected, with every model version still reproducible.
-- A complete, tested host tool that a judge can run without QNX, a licence or any paid service.
+- 42 real QNX 8.0 runs, 12 of them an independent holdout, with predictions recorded before the runs and no run
+  discarded.
+- Two genuine discrepancies found and corrected, every model version still reproducible, and the correction
+  confirmed on unseen data.
+- A complete, tested host tool that judges can run without QNX, an account or any paid service.
 
 ## What I learned
 
-How SLM actually orders a restart; how much of a platform's behaviour lives in the gaps between documentation
-pages; and that recording a prediction before running an experiment is what makes the result worth anything.
+How SLM actually orders a restart, how much of a platform's behaviour lives in the gaps between documentation
+pages, and that recording a prediction before running an experiment is what makes the result worth anything.
 
 ## How I used AI
 
-I built ChangeGuard with Claude Code, an AI coding assistant, as a pair programmer. I set the goals, the
-engineering rules and the architecture. I made the decisions about the model and the experiments, and I ran
-every QNX step myself: installing SDP 8.0, the VM, building with `qcc` and running the experiments on my own
-target. Much of the code and documentation was written with the assistant and reviewed and tested by me.
-Every runtime result in the repository comes from my QNX target; none was generated.
+I built ChangeGuard with Claude Code, an AI coding assistant, as a pair programmer. I set the goals, engineering
+rules and architecture, made the decisions about the model and the experiments, and ran every QNX step myself:
 
-Inside the application, the engineering assistant is **rule-based**: its answers are computed from the
-analysis, the dependency graph, the documentation references and the evidence. An LLM can optionally
-rephrase an answer. That is off by default, needs the operator to enable it, and needs explicit consent on
-each request before any configuration content leaves the machine. It can never change a calculation, and it
-has only been tested with a fake client.
+- installing SDP 8.0 and the VM;
+- building with `qcc`;
+- running all 42 experiments on my own target.
+
+Much of the code and documentation was written with the assistant, then reviewed and tested by me. Every runtime
+result comes from my QNX target; none was generated.
+
+Inside the application, the engineering assistant is **rule-based**: its answers are computed from the analysis,
+the dependency graph, the documentation references and the evidence. An optional LLM can rephrase an answer.
+It is off by default, needs the operator to enable it and explicit consent on each request before any
+configuration content leaves the machine, never changes a calculation, and has only been tested with a fake
+client.
 
 ## What's next
 
-- Run the remaining planned experiments: E7, the default `depend` state, and E8, the `stop` wording.
-- Repeat the programme on real hardware such as a Raspberry Pi with QNX 8.0, and on other SDP builds.
-- Model more of SLM: `SLM:waitfor` timing, `SLM:repair` and modules.
-- Package the CLI for PyPI and publish the Action on the GitHub Marketplace.
+- Run the two remaining planned experiments: E7 (default `depend` state) and E8 (`stop` wording).
+- Repeat the programme on real hardware and other SDP builds.
+- Model more of SLM (`SLM:waitfor` timing, `SLM:repair`, modules).
+- Publish the CLI on PyPI and the Action on the GitHub Marketplace.
 
 ## Known limitations
 
-- Runtime evidence comes from one QNX 8.0 virtual target, one `slm` build and four configurations (42 runs).
-- v3 passed the holdout partly by leaving some outcomes *possible*; the stricter observed rule is not yet the
-  model.
-- E7 and E8 were not run, so the default `depend` state is still unresolved and modelled both ways.
+- Runtime evidence covers one QNX 8.0 virtual target, one `slm` build and four configurations (42 runs).
+- E7 and E8 were not run, so the default `depend` state is still an open question, modelled both ways.
 - ChangeGuard predicts dependency propagation, not timing, resource use or real-time behaviour.
 - The optional LLM rephrasing has only been tested with a fake client.
-- The live experiment trigger is never exposed by the server; experiments run from the command line only.
+- Experiments are started from the command line; the server has no endpoint that reaches a target.
 
-## Built with
+---
 
-QNX SDP 8.0, qcc, QNX slm and slmctl, C, Python, FastAPI, NetworkX, defusedxml, SQLite, React, TypeScript,
-Tailwind CSS, React Flow, Recharts, Vite, pytest, vitest, GitHub Actions.
+## Build and run (short form for the form's instructions field)
 
-## Links
+```
+Host tool (no QNX, no account, no paid service; Python >= 3.11, Node >= 22.12):
+  git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
+  sh scripts/setup.sh             # venv, install, dashboard build, both test suites, CLI smoke check
+  .venv/bin/changeguard serve     # open http://127.0.0.1:8000 and click "Start guided demo"
+The 42 real QNX runs are in evidence/; import them under Runtime validation to inspect them.
+Reproducing the experiments needs QNX SDP 8.0 and a QNX 8.0 target: see submission/BUILD_AND_RUN_INSTRUCTIONS.md.
+```
 
-- Repository: https://github.com/Alvina-Arshad/QNX-ChangeGuard
-- Codelab (Best Codelab/Tutorial): https://alvina-arshad.github.io/QNX-ChangeGuard/ *(live once GitHub Pages is published)*
-- Demo video: *(YouTube link, to be added after upload)*
+## QNX environment used (for any "QNX version" field)
+
+```
+QNX SDP 8.0 on a Windows x86_64 host (qcc -Vgcc_ntox86_64, GNU Make, Git Bash)
+Target: QNX Toolkit VirtualBox image, uname "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64"
+slm: com.qnx.qnx800.target.base.slm, TAGID QNXOS_800-135, run as an isolated instance (slm -n /dev/slm-changeguard)
+```

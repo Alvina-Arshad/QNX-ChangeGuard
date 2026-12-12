@@ -34,6 +34,7 @@ running the commands shown. Where something has not been verified, the text says
 - [Part 10: CI/CD integration](#part-10-cicd-integration)
 - [Part 11: Knowledge check](#part-11-knowledge-check)
 - [Part 12: Final challenge](#part-12-final-challenge)
+- [Troubleshooting](#troubleshooting)
 - [References](#references)
 
 ## Learning objectives
@@ -60,6 +61,9 @@ By the end you will be able to:
 Time: about 60 minutes for the host-only parts, plus about 45 minutes for Part 6 once a target is set up.
 
 ## Part 1: SLM fundamentals
+
+> 📖 **Reading / host only**: uses the real results committed to the repository.
+
 
 SLM starts the processes of a QNX system in dependency order, waits until each is ready, and stops or restarts
 them on request. Its configuration is an XML file with a root `SLM:system` and one `SLM:component` per process.
@@ -97,6 +101,9 @@ dependents, stop the component, start it, then start the dependents that can be 
 
 ## Part 2: Session and stateless dependencies
 
+> 📖 **Reading / host only**: uses the real results committed to the repository.
+
+
 | `state` | Documented behaviour when the prerequisite is stopped or restarted |
 |---|---|
 | `session` | SLM **first stops the dependent**. It is started again afterwards if it can start. |
@@ -116,6 +123,9 @@ Hold that thought. Part 7 settles it for one target, with evidence.
 
 ## Part 3: Install ChangeGuard
 
+> 🖥️ **Host only**: no QNX needed.
+
+
 ```sh
 git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
 sh scripts/setup.sh        # Python venv + backend + frontend build (see the README for the manual steps)
@@ -131,6 +141,9 @@ changeguard check examples/scenarios/06-external-entity/updated.xml   # exit 1, 
 ```
 
 ## Part 4: Exercise: compare two configurations
+
+> 🖥️ **Host only**: no QNX needed.
+
 
 `updated.xml` is a realistic change to the same subsystem: two dependencies tightened from stateless to session,
 a priority raised, a sensor rate doubled and a repair backoff added.
@@ -170,6 +183,9 @@ In the UI, select **Load demonstration pair**, then open **Overview** and **Conf
 
 ## Part 5: Exercise: predict restart impact
 
+> 🖥️ **Host only**: no QNX needed.
+
+
 ```sh
 changeguard impact qnx/configs/updated.xml cg_logger
 ```
@@ -202,7 +218,10 @@ modifying the stored configuration.
 
 ## Part 6: Run a real experiment on QNX 8.0
 
-*Needs QNX SDP 8.0 and a QNX 8.0 target. Skip to Part 7 to use the committed results instead.*
+> 🎯 **QNX target required**: QNX SDP 8.0 on an x86_64 Linux/Windows host and a QNX 8.0 target.
+
+
+*Skip to Part 7 to use the committed results instead.*
 Full setup steps, including the Windows host used for this tutorial: [QNX_SETUP.md](QNX_SETUP.md) and
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
@@ -254,6 +273,9 @@ Each component gets a verdict: `confirmed`, `unexpected`, `missed`, `resolved_af
 (for `possible` predictions), or `inconclusive` if slmctl and the service's own log disagree.
 
 ## Part 7: Experimental discoveries
+
+> 📖 **Reading / host only**: uses the real results committed to the repository.
+
 
 All results below are real and committed in
 [`evidence/`](https://github.com/Alvina-Arshad/QNX-ChangeGuard/tree/main/evidence). They were obtained on one
@@ -320,6 +342,9 @@ readings.
 
 ## Part 8: Refining the prediction model
 
+> 🖥️ **Host only**: no QNX needed.
+
+
 ChangeGuard keeps every model version callable, so each discrepancy stays reproducible from the unchanged
 evidence (`--model 1|2|3`, or the version switch in the UI).
 
@@ -346,6 +371,9 @@ Three lessons from this table:
 ![Model evolution: every version, development versus holdout](images/06-model-evolution.png)
 
 ## Part 9: Independent holdout validation
+
+> 📖 **Reading / host only**: uses the real results committed to the repository.
+
 
 Before any holdout run, model v3 was frozen and its predictions were recorded (commit `932be66`) for a
 configuration written after v3 and used for nothing else:
@@ -390,6 +418,9 @@ In the app: **Runtime validation → Experiment matrix → Model evolution**, an
 
 ## Part 10: CI/CD integration
 
+> 🖥️ **Host only**: no QNX needed.
+
+
 The CLI exits `0` when all blocking checks pass, `1` when a check fails and `2` on a usage error. You choose
 which checks block:
 
@@ -420,6 +451,9 @@ A complete workflow is in
 It writes the review to the job summary, so reviewers see the consequence of a dependency change next to the diff.
 
 ## Part 11: Knowledge check
+
+> 📖 **Reading / host only**: uses the real results committed to the repository.
+
 
 <details><summary>1. <code>cg_b</code> depends on <code>cg_a</code> with <code>state="session"</code>. You run <code>slmctl "restart cg_a"</code>. What happens to <code>cg_b</code>?</summary>
 
@@ -458,6 +492,9 @@ own services under `/dev/slm`.
 
 ## Part 12: Final challenge
 
+> 🖥️ **Host only**: no QNX needed.
+
+
 **Task.** Using only rule R1 from Part 7, predict the effect of each command on
 [`mixed.xml`](https://github.com/Alvina-Arshad/QNX-ChangeGuard/blob/main/qnx/configs/mixed.xml):
 
@@ -493,6 +530,21 @@ so neither prediction is verified.
 **Going further:** run the optional experiments E7 (`Q-DEFAULT-STATE`: a `depend` without `state`) and E8
 (`Q-STOP-WORDING`), or add your own configuration pair to `examples/scenarios/` with a `scenario.json`. It becomes
 a regression test.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `pip install` fails with "requires a different Python" | ChangeGuard needs Python ≥ 3.11. Create the venv with `python3.11 -m venv .venv` (Windows: `py -3.11 -m venv .venv`). |
+| `npm ci` or the build fails | Node ≥ 22.12 is required (`node -v`). The host tool works without the dashboard: the CLI needs only Python. |
+| `changeguard serve` says the port is in use | Another server is on 8000. Stop it, or run `changeguard serve --port 8001`. |
+| Dashboard says *Runtime validation pending* | No bundles imported in this database yet. Import `evidence/*.json` in **Runtime validation → Import**, or `POST` them to `/api/evidence`. |
+| `changeguard check` exits `1` on your own file | The configuration has errors (shown with line numbers), e.g. `CIRCULAR_DEPENDENCY` or an entity declaration, which ChangeGuard never expands. Exit `2` means a usage or I/O error. |
+| `run_experiments.sh`: `qcc: command not found` | The QNX environment is not loaded. Linux: `source ~/qnx800/qnxsdp-env.sh`. Windows: run `qnxsdp-env.bat` in Command Prompt, then start Git Bash from that window. |
+| `run_experiments.sh`: SSH asks for a password or fails | Set `CG_TARGET=root@<target-ip>` and check `ssh $CG_TARGET uname -a` works. Use the VM's host-only address. |
+| `cg_experiment.sh` refuses to start | `/dev/slm-changeguard` already exists from an interrupted run. Run `qnx/scripts/cg_cleanup.sh` on the target; it only stops the demonstration instance. |
+| `slm: not found` on the target | The Toolkit image has no `slm`; `run_experiments.sh` copies `slm`/`slmctl` from your SDP to `/data/changeguard/bin` (see [QNX_SETUP.md](https://github.com/Alvina-Arshad/QNX-ChangeGuard/blob/main/docs/QNX_SETUP.md)). |
+| `git pull` on the experiment host aborts: "untracked files would be overwritten" | Your local `evidence/raw` folders are also in the repository now. Move them aside (`mkdir -p ../evidence-backup && mv evidence/raw ../evidence-backup/`) and pull again. |
 
 ## References
 
