@@ -7,7 +7,7 @@ listed under "Runtime" was produced on a real QNX 8.0 target; nothing in it was 
 
 | What | Where |
 |---|---|
-| 20 demonstration services: 5 medical, 7 mixed-chain and 8 robot-cell, plus the `cg_ts` timestamp helper | [`qnx/services/`](../qnx/services) |
+| One C program, `cg_node.c`, built as 20 named demonstration services (5 medical, 7 mixed-chain, 8 robot-cell), plus the `cg_ts` timestamp helper | [`qnx/services/`](../qnx/services) |
 | Build with `qcc -Vgcc_ntox86_64` (SDP 8.0) | [`qnx/services/Makefile`](../qnx/services/Makefile) |
 | QNX message passing: `name_attach`, `name_open`, `MsgSend`, `MsgReceive`, `MsgReply` | `qnx/services/*.c` |
 | Lifecycle events (`START`, `READY`, `SIGTERM`, `LOGGER_LOST`, …) with timestamps, written by each service | `qnx/services/*.c`, events in `evidence/raw/*/events/` |
@@ -37,7 +37,8 @@ listed under "Runtime" was produced on a real QNX 8.0 target; nothing in it was 
 |---|---|
 | Target | QNX Toolkit VirtualBox image, `uname`: `QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` |
 | `slm` build (from `use -i`) | `DESCRIPTION=QNX System Launch and Monitor`, `TAGID=QNXOS_800-135`, package `com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L` |
-| Host | Windows x86_64 with QNX SDP 8.0 |
+| Host | Windows x86_64 with QNX SDP 8.0: `qcc -Vgcc_ntox86_64`, GNU Make, Git Bash, OpenSSH; QNX Toolkit for VS Code to run the VM |
+| Kernel build | `8.0.0 2026/10/30-09:10:05EDT` (from `uname -a` on the target, recorded in every bundle) |
 | Runs | 42: 30 development runs (E1–E6d, 2026-12-11/12) and 12 holdout runs (E9a–E9d, 2026-12-12) on four configurations |
 | Raw target output (unaltered) | [`evidence/raw/`](../evidence/raw): `raw.tsv` (samples, commands, exit codes, timings), per-service `events/`, `slm`, `slmctl` and `use -i` output |
 | Imported bundles (JSON, with SHA-256 of the configuration and the raw files) | [`evidence/*.json`](../evidence) |

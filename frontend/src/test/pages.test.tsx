@@ -237,6 +237,19 @@ describe("pages render only what the API returns", () => {
     expect(await screen.findByText("Runtime validation pending")).toBeInTheDocument();
   });
 
+  it("public demo: shows the notice and hides evidence import; the local tool shows neither change", async () => {
+    routes["/api/health"] = { ...HEALTH, public_demo: true };
+    const { unmount } = renderAt("/validation");
+    expect(await screen.findByText(/Configurations you upload are visible to other visitors/)).toBeInTheDocument();
+    expect(await screen.findByText("Read-only in the public demo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Import evidence bundle/ })).toBeNull();
+    unmount();
+    routes["/api/health"] = HEALTH;
+    renderAt("/validation");
+    expect(await screen.findByRole("button", { name: /Import evidence bundle/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Configurations you upload are visible to other visitors/)).toBeNull();
+  });
+
   it("shows an error state, not data, when the backend is unreachable", async () => {
     offline = true;
     renderAt("/validation");

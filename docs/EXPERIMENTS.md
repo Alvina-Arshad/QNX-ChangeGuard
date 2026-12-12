@@ -45,10 +45,11 @@ The lifecycle log gives each observation a second source that is independent of 
 Each condition runs three times.
 
 - **Predictions** were recorded with `changeguard experiments preregister` in
-  [`qnx/experiments/predictions.json`](../qnx/experiments/predictions.json) **before** E3–E8 were run. E1 and E2
+  [`qnx/experiments/predictions.json`](../qnx/experiments/predictions.json) **before** E3–E9d were run. E1 and E2
   were recorded after their runs and are marked as such.
-- **Model versions:** v1 is the original reading of `-s`; v2 is the current model, revised after E2 (see
-  [Experimental finding](#experimental-finding-restart--s-and-stateless-dependents)).
+- **Model versions:** v1 is the original reading of `-s`; v2 was revised after E2 (see
+  [Experimental finding](#experimental-finding-restart--s-and-stateless-dependents)); v3, the current model, after
+  E6b/E6d. The table shows the v2 predictions recorded at the time.
 - **Hypotheses**, decision rules and threats to validity are in [EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md).
 
 | Id | Config | Command | Certain (v2) | Possible (v2) | Differs in v1 | Purpose |
@@ -63,8 +64,9 @@ Each condition runs three times.
 | E6b | baseline | `stop -s cg_logger` | — | — (all four unaffected, flagged Q-STATELESS-STOP-S) | — | **Does E2 hold for `stop -s`?** v2 deliberately does not assume so. **Run 3×, contradicted v1 and v2** |
 | E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Counterpart of E5a. **Run 3×** |
 | E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | — | Counterpart of E5b. **Run 3×, contradicted v1 and v2** |
-| E7 | probe | `restart -s cg_processor` | alert | display | — | Optional. Q-DEFAULT-STATE (display → processor has no `state`) |
-| E8 | baseline | `stop -s cg_processor` | alert | — | — | Optional. Q-STOP-WORDING: prerequisite `cg_sensor` should keep running |
+| E7 | probe | `restart -s cg_processor` | alert | display | — | Optional. Q-DEFAULT-STATE (display → processor has no `state`). Not run |
+| E8 | baseline | `stop -s cg_processor` | alert | — | — | Optional. Q-STOP-WORDING: prerequisite `cg_sensor` should keep running. Not run |
+| E9a–E9d | holdout | `restart`, `restart -s`, `stop`, `stop -s` on `cg_rb_bus` | motion, safety, planner, hmi | vision, gripper (v3, all four) | v1/v2: vision, gripper unaffected with `-s` (v2: `stop -s` only) | **Holdout** for v3, predictions frozen before the runs. **Run 3× each, consistent with v3** |
 
 `cg_control` (mixed.xml) has no dependency on anything and must keep running in every mixed run. It checks that
 the experiment itself does not disturb unrelated services.
@@ -138,8 +140,12 @@ against the original model (v1), which is preserved; the refinement is described
 
 On this target, session edges were always followed; stateless edges were followed only with `-s`, by `stop` and
 `restart` alike; `stop` affected exactly the components the matching `restart` did. Model v2 is therefore wrong
-for `stop -s` on these configurations. The proposed v3 and its holdout test are described in
-[EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md) section 9. Model v3 (current) makes `stop -s` stateless dependents *possible*; its holdout is E9a–E9d.
+for `stop -s` on these configurations. Model v3 (current) makes `stop -s` stateless dependents *possible* as well.
+
+**Holdout E9a–E9d** (2026-12-12, 15:16 UTC, `holdout.xml`, 3 runs each, all exit 0, repeatable): bus, motion,
+safety, planner and hmi went down in all four conditions; vision and gripper only with `-s`; telemetry (control)
+never. Consistent with v3 in 12 of 12 runs (72 firm predictions correct, 0 wrong, 24 conditional); v2 would have been
+wrong in E9d, v1 in E9b and E9d. Details: [EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md) section 6.3.
 
 ## Experimental finding: restart -s and stateless dependents
 

@@ -1,0 +1,10 @@
+# Render Blueprint for the hosted, read-only public demo (free plan). See docs/PUBLIC_DEMO.md.
+services:
+  - type: web
+    name: qnx-changeguard
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: CHANGEGUARD_PUBLIC
+        value: "1"
