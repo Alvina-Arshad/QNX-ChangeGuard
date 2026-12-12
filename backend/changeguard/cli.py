@@ -94,6 +94,59 @@ def cmd_evidence_validate(args) -> int:
     return 0 if v.status == "consistent" else 1
 
 
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _bundles(directory: str):
+    from .evidence import load_bundle
+
+    return [load_bundle(f.read_text(encoding="utf-8")) for f in sorted(Path(directory).glob("*.json"))]
+
+
+def cmd_experiments_preregister(args) -> int:
+    from .experiments import load_plan, load_predictions, preregister, series
+
+    out = Path(args.output)
+    existing = load_predictions(out) if out.exists() else None
+    if out.exists() and existing is None:
+        raise ValueError(f"{out} exists but is not a ChangeGuard predictions file")
+    run_series = {series(b.experiment_id) for b in _bundles(args.evidence) if b.provenance == "runtime"}
+    data, added = preregister(load_plan(args.plan), Path(args.configs), existing, run_series)
+    out.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    kept = len(data["conditions"]) - len(added)
+    print(f"recorded predictions for {', '.join(added) or 'no new conditions'}; {kept} existing entries unchanged",
+          file=sys.stderr)
+    late = [a for a in added if data["conditions"][a]["recorded_after_runs"]]
+    if late:
+        print(f"note: {', '.join(late)} already had runtime evidence; marked recorded_after_runs", file=sys.stderr)
+    return 0
+
+
+def cmd_experiments_matrix(args) -> int:
+    from .experiments import load_plan, load_predictions, matrix
+
+    m = matrix(_bundles(args.evidence), load_plan(args.plan), Path(args.configs), load_predictions(args.predictions))
+    if args.format == "json":
+        _emit(json.dumps(m, indent=2) + "\n", args.output)
+        return 0
+    lines = [f"{m['summary']['conditions_run']}/{m['summary']['conditions']} conditions run, "
+             f"{m['summary']['runs']} runs (model v{m['current_model']}; v{m['original_model']} in brackets)", ""]
+    for c in m["conditions"]:
+        lines.append(f"{c['id']:5} {c['status']:15} {c['command']:36} {c['config']}")
+        for x in c["components"]:
+            obs = ", ".join(f"{k} x{v}" for k, v in x["observed"].items()) or "-"
+            cl = x["classification"]
+            lines.append(f"{'':6}{x['component']:13} {cl[m['current_model']]:21} "
+                         f"[{cl[m['original_model']]}] observed: {obs}")
+    lines.append("")
+    for k in m["comparisons"]:
+        state = f"{k['differences']} difference(s)" if k["available"] else f"waiting for {', '.join(k['missing'])}"
+        lines.append(f"{k['a']:4} vs {k['b']:4} {k['title']}: {state}")
+    _emit("\n".join(lines) + "\n", args.output)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="changeguard", description="Predict, validate and explain QNX SLM configuration changes.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -140,6 +193,24 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--format", choices=["text", "json"], default="text")
     ev.add_argument("-o", "--output")
     ev.set_defaults(func=cmd_evidence_validate)
+
+    root = _repo_root()
+    x = sub.add_parser("experiments", help="Experiment plan, recorded predictions and comparison matrix")
+    xsub = x.add_subparsers(dest="experiments_cmd", required=True)
+    for name, func, hlp in (("preregister", cmd_experiments_preregister,
+                             "Record every model's predictions for plan conditions that have none yet"),
+                            ("matrix", cmd_experiments_matrix, "Compare recorded predictions with imported evidence")):
+        xp = xsub.add_parser(name, help=hlp)
+        xp.add_argument("--plan", default=str(root / "qnx" / "experiments" / "plan.tsv"))
+        xp.add_argument("--configs", default=str(root / "qnx" / "configs"))
+        xp.add_argument("--evidence", default=str(root / "evidence"), help="Directory of evidence bundles (*.json)")
+        if name == "preregister":
+            xp.add_argument("-o", "--output", default=str(root / "qnx" / "experiments" / "predictions.json"))
+        else:
+            xp.add_argument("--predictions", default=str(root / "qnx" / "experiments" / "predictions.json"))
+            xp.add_argument("--format", choices=["text", "json"], default="text")
+            xp.add_argument("-o", "--output")
+        xp.set_defaults(func=func)
 
     s = sub.add_parser("serve", help="Run the web API (and built UI) on 127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

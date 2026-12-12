@@ -6,6 +6,7 @@ import { ONBOARDED_KEY, Shell } from "../components/Shell";
 import { DENSITY_KEY, THEME_KEY } from "../theme/theme";
 import DEMO from "./fixtures/demo-analysis.json";
 import FINDINGS from "./fixtures/findings-e2.json";
+import EXPERIMENTS from "./fixtures/experiments-e1e2.json";
 
 // Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
 // demo pair, saved as a fixture); anything not listed is a 404.
@@ -88,6 +89,37 @@ describe("experimental findings", () => {
     expect(screen.getAllByText(/not reported as a QNX defect/).length).toBeGreaterThanOrEqual(2); // header + limitations
     expect(screen.getAllByText(/E2-r1-20261212T121025Z/).length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: /slmctl active -v before and after/ })).toHaveTextContent("cg_logger");
+  });
+});
+
+describe("experiment matrix", () => {
+  it("shows observed cells only for conditions with evidence; the rest show recorded predictions and a pending notice", async () => {
+    routes["/api/experiments"] = EXPERIMENTS;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Experiment programme")).toBeInTheDocument();
+    expect(screen.getByText(/2 of 12 conditions have runtime evidence \(6 runs/)).toBeInTheDocument();
+    expect(screen.getByText(/except E1 and E2, which were recorded after their runs/)).toBeInTheDocument();
+    // E2 restarted every stateless dependent in 3 of 3 runs; E3 has no evidence and shows only its prediction.
+    expect(screen.getAllByText("restarted").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText(/^predicted:/).length).toBeGreaterThan(20);
+    expect(screen.getByText("waiting for E3, E4")).toBeInTheDocument();
+    // The first condition with evidence is selected: timeline, propagation and per-run table come from E1.
+    expect(screen.getByRole("img", { name: /Observed propagation for E1/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Lifecycle events of E1-r1-20261211T225501Z/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^E5a restart cg_hub/ }));
+    expect(await screen.findByText("Runtime validation pending")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Observed propagation for E5a/ })).not.toBeInTheDocument();
+  });
+
+  it("switching to the original model re-colours E2 as unexpected without changing the observations", async () => {
+    routes["/api/experiments"] = EXPERIMENTS;
+    renderAt("/validation?tab=experiments");
+    await screen.findByText("Experiment programme");
+    fireEvent.click(screen.getByRole("button", { name: /^E2 restart -s cg_logger/ }));
+    expect(screen.getAllByText("Conditional, observed").length).toBeGreaterThanOrEqual(5); // legend + 4 dependents
+    fireEvent.click(screen.getByRole("radio", { name: /v1 \(original\)/ }));
+    expect(screen.getAllByText("Unexpected").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText("restarted 3/3").length).toBeGreaterThanOrEqual(5);
   });
 });
 

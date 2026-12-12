@@ -53,7 +53,7 @@ leaves some cases open: what `restart` *without* `-s` does to stateless dependen
 | **Configuration review** | Pull-request-style review: searchable component list, each change with significance and *why it matters*, links to the supporting dependency path, a structured field-by-field view or the raw side-by-side XML, and new / fixed / persisting diagnostics |
 | **Service architecture** | Large React Flow canvas (dotted grid, automatic layout, zoom, pan, fullscreen, minimap for larger graphs). Session, stateless and unspecified edges; component inspector; *Simulate restart/stop* with animated propagation paths; baseline, updated or side by side |
 | **Impact simulator** | Restart target, documented `slmctl` operation and `-s`, hypothetical dependency edits on an in-memory copy, before/after counts, newly affected / no longer affected lists, and the assumptions and open questions behind conditional predictions |
-| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. *Experimental findings*: where real evidence contradicted the original model: original prediction, observations, revised prediction, model versions, raw evidence and limitations. Each run can be validated against the current or the original model. Says *Runtime validation pending* until real evidence is imported |
+| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. *Experiment matrix*: every planned condition (E1–E8) with the predictions recorded before it ran, what QNX did per component across runs (repeatability), pairwise comparisons (baseline vs updated, restart vs `-s`, stop vs restart), observed propagation over the dependency graph and an event timeline; conditions without evidence show only their recorded prediction. *Experimental findings*: where real evidence contradicted the original model: original prediction, observations, revised prediction, model versions, raw evidence and limitations. Each run can be validated against the current or the original model. Says *Runtime validation pending* until real evidence is imported |
 | **Engineering assistant** | Rule-based, cited answers with a supporting dependency-path diagram: why a component is affected, why a change matters, what caused a violation, what to investigate, where the documentation is uncertain. Optional LLM rephrasing requires operator opt-in and per-request consent, and is labelled as generative AI |
 | **Tests & reports** | 3 industry examples, 8 engine scenarios and 3 validation self-tests as runnable cards with expected vs actual results; quality gates evaluated live; CLI and GitHub Actions snippets with copy buttons; report preview and HTML/Markdown download |
 
@@ -163,7 +163,7 @@ target (QEMU, VMware or VirtualBox) reachable over SSH.
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 export CG_TARGET=root@<target-ip>      # mkqnximage --getip
-qnx/scripts/run_experiments.sh         # builds with qcc, deploys, runs E1–E10, writes evidence/*.json
+qnx/scripts/run_experiments.sh E3 E4   # builds with qcc, deploys, runs the given plan ids (no ids: all of E1–E8)
 ```
 
 Then import the bundles in **Runtime validation**. Details:
@@ -196,7 +196,8 @@ Then import the bundles in **Runtime validation**. Details:
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data flow and the prediction model
-- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): the runtime experiment plan (E1–E7) and evidence format
+- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): the runtime experiment plan (E1–E8) and evidence format
+- [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md): research questions, hypotheses, recorded predictions, results so far and threats to validity
 - [docs/CODELAB.md](docs/CODELAB.md): tutorial, from SLM semantics to verified predictions on QNX 8.0
 - [docs/DEMO.md](docs/DEMO.md): demonstration script (under 3 minutes)
 - [docs/QNX_SETUP.md](docs/QNX_SETUP.md): obtaining SDP 8.0 and a QNX 8.0 virtual target

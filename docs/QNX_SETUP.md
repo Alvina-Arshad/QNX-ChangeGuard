@@ -65,7 +65,7 @@ Observed on a Toolkit `vbox` x86_64 target (SDP 8.0 Build 141, Windows 11 host, 
 |---|---|
 | Is `slm` present on the image? | `which slm slmctl` / `ls /proc/boot`. Toolkit vbox image: **no** (see Option B) |
 | Can a second slm instance run with its own control path? | `slm -n /dev/slm-changeguard … config.xml` then `ls /dev/slm-changeguard` |
-| Default `depend` state when `state` is omitted | Experiment E5 ([EXPERIMENTS.md](EXPERIMENTS.md)) |
+| Default `depend` state when `state` is omitted | Experiment E7 ([EXPERIMENTS.md](EXPERIMENTS.md)) |
 | Does `restart` without `-s` stop stateless dependents? | Experiments E1 vs E2 on `cg_logger` |
 | slm/slmctl exit codes | Recorded from every experiment |
 | Writable location for demo binaries | `/data`: writable on the Toolkit vbox image |

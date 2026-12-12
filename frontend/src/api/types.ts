@@ -535,3 +535,79 @@ export interface CheckInfo {
   description: string;
   default: boolean;
 }
+
+// ---------------------------------------------------------------- experiment programme (GET /api/experiments)
+
+export type ConditionStatus = "not_run" | "partial" | "complete" | "config_mismatch";
+export type Classification = "not_run" | "confirmed" | "conditional_observed" | "unexpected" | "inconclusive";
+
+export interface Stats { n: number; min: number; median: number; max: number }
+
+export interface ConditionRun {
+  experiment_id: string;
+  fingerprint: string;
+  status: Record<string, string>;
+  exit_code: number | null;
+  command_ms: number | null;
+  recovery_ms: number | null;
+  stability: Record<string, string | null>;
+  done: string | null;
+  config_matches_plan: boolean;
+  environment: Record<string, string | null | undefined>;
+}
+
+export interface ConditionComponent {
+  component: string;
+  path: PathEdge[];
+  predicted: Record<string, Outcome | null>;
+  preregistered: Record<string, Outcome | null>;
+  question_ids: string[];
+  observed: Record<string, number>;
+  repeatable: boolean | null;
+  verdicts: Record<string, Record<string, number>>;
+  classification: Record<string, Classification>;
+}
+
+export interface TimelineEvent { offset_ms: number; component: string; event: string; pid: number; detail: string }
+
+export interface Condition {
+  id: string;
+  group: string;
+  config: string;
+  target: string;
+  operation: "restart" | "stop";
+  ignore_stateless: boolean;
+  repeats: number;
+  description: string;
+  command: string;
+  config_sha256: string | null;
+  status: ConditionStatus;
+  runs: ConditionRun[];
+  components: ConditionComponent[];
+  edges: PathEdge[];
+  preregistered: { recorded_at: string; recorded_after_runs: boolean; config_sha256: string } | null;
+  preregistered_matches_config: boolean;
+  recovery_ms: Stats | null;
+  command_ms: Stats | null;
+  timeline: { experiment_id: string; events: TimelineEvent[] } | null;
+}
+
+export interface Comparison {
+  kind: "baseline_vs_updated" | "plain_vs_s" | "stop_vs_restart";
+  a: string;
+  b: string;
+  title: string;
+  available: boolean;
+  missing: string[];
+  differences: number;
+  rows: { component: string; a: Record<string, number> | null; b: Record<string, number> | null; a_effect: string; b_effect: string; differs: boolean }[];
+}
+
+export interface ExperimentsResponse {
+  current_model: string;
+  original_model: string;
+  summary: { conditions: number; conditions_run: number; runs: number; preregistered: number };
+  conditions: Condition[];
+  comparisons: Comparison[];
+  unplanned_runs: string[];
+}

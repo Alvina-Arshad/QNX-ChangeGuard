@@ -92,7 +92,11 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - `impact.py`: lower bound (certain) / upper bound (possible) to represent the documented ambiguities. Do not collapse them.
 - Model versions (`impact.MODEL_VERSIONS`): v1 = original reading (`-s` leaves stateless dependents), kept callable so its E2
   discrepancy stays reproducible; v2 (current) = `restart -s` stateless dependents *possible* (Q-STATELESS-WITH-S, from E2).
-  `stop -s` is unchanged until it has its own evidence (Q-STATELESS-STOP-S, E8/E9). Never edit evidence bundles to fit a model.
+  `stop -s` is unchanged until it has its own evidence (Q-STATELESS-STOP-S, E6b/E6d). Never edit evidence bundles to fit a model.
+- Experiment programme (`experiments.py`): `qnx/experiments/plan.tsv` (E1–E8; group ids E5, E6), predictions recorded
+  before runs in `qnx/experiments/predictions.json` (append-only via `changeguard experiments preregister`; never edit
+  entries by hand), matrix at `GET /api/experiments`. New configs/components need: allowlist in `cg_experiment.sh`,
+  Makefile SERVICES, component name = binary name = `-n` name (enforced by `tests/test_experiments.py`).
   `findings.py` builds the Experimental findings view (`GET /api/findings`) from stored bundles under both versions.
 - Scenario expectations live in `examples/scenarios/*/scenario.json` and are enforced by `tests/test_scenarios.py`.
 - Frontend: render only API data; every page needs loading/error/empty states. Write effects with block bodies:
@@ -105,6 +109,6 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - The API accepts only loopback Host headers and bodies ≤ 16 MiB (tests use host `testserver`).
 
 ## Milestone status (2026-12-11)
-M0–M3 ✅ · M4 ✅ compiled with qcc, E1 ×3 and E2 ×3 run on a QNX 8.0 Toolkit VirtualBox target (E3–E10 not yet) · M5 ✅ (synthetic + 6 real bundles) · M6 ✅ ·
+M0–M3 ✅ · M4 ✅ compiled with qcc, E1 ×3 and E2 ×3 run on a QNX 8.0 Toolkit VirtualBox target (E3–E8 prepared and predicted, not yet run) · M5 ✅ (synthetic + 6 real bundles) · M6 ✅ ·
 M7 ✅ (redesigned: welcome + 7 screens, 4 themes, verified in Chrome) · M8 ✅ deterministic (LLM only fake-client tested) · M9 ✅ docs. Technical + readiness audit done (clean-checkout install verified; 3 industry examples).
 Runtime evidence (`evidence/`, baseline.xml only): E1 ×3 plain restart left stateless dependents running; E2 ×3 `restart -s` restarted them, contradicting model v1's `-s` reading; model v2 (default) treats restart -s stateless dependents as possible, v1 kept reproducible. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.

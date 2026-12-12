@@ -24,6 +24,7 @@ from ..analysis import ALL_CHECKS, DEFAULT_FAIL_ON, analyze_pair
 from ..evidence import EvidenceError, load_bundle
 from ..explain import SUGGESTIONS, Context, answer
 from ..graph import find_cycles, graph_payload
+from ..experiments import load_plan, load_predictions, matrix as experiment_matrix
 from ..findings import findings as experimental_findings
 from ..impact import CURRENT_MODEL, MODEL_VERSIONS, compare, predict
 from ..references import all_references
@@ -37,6 +38,7 @@ from ..validation import ValidationResult, validate
 ROOT = Path(os.environ.get("CHANGEGUARD_ROOT", Path(__file__).resolve().parents[3]))
 CONFIGS = ROOT / "qnx" / "configs"
 SCENARIOS = ROOT / "examples" / "scenarios"
+EXPERIMENTS = ROOT / "qnx" / "experiments"
 DEMO = {"baseline": "baseline.xml", "updated": "updated.xml", "probe": "probe-default-state.xml"}
 
 
@@ -369,6 +371,13 @@ def create_app(store: Store | None = None) -> FastAPI:
     def findings():
         """Runtime experiments where the original model (v1) produced discrepancies, compared with the current model."""
         return experimental_findings(st.all_evidence())
+
+    @app.get("/api/experiments", tags=["evidence"])
+    def experiments():
+        """Experiment plan with the predictions recorded before each condition ran, the imported runtime
+        observations per component and condition, and pairwise comparisons. Conditions without evidence are not_run."""
+        return experiment_matrix(st.all_evidence(), load_plan(EXPERIMENTS / "plan.tsv"), CONFIGS,
+                                 load_predictions(EXPERIMENTS / "predictions.json"))
 
     # -------------------------------------------------------------- uncertainty / assistant
     @app.get("/api/uncertainty", tags=["uncertainty"])

@@ -50,6 +50,7 @@ by `synthetic.py` carries `META synthetic 1` and is classified as synthetic on i
 | `evidence.py` | Evidence bundle schema `changeguard.evidence/v1`: raw-output import, SHA-256 fingerprints, verification of the config hash |
 | `validation.py` | Predicted vs observed comparison (see below); `validate(bundle, model)` validates against any model version |
 | `findings.py` | Experimental findings: groups runtime runs where the original model (v1) produced discrepancies and compares them with the current model, computed from the stored bundles |
+| `experiments.py` | Experiment programme: loads `qnx/experiments/plan.tsv`, records every model version's predictions per condition in `predictions.json` (append-only, `recorded_after_runs` when runs already existed), and builds the comparison matrix, pairwise comparisons, repeatability, recovery times and timelines from runtime bundles (`GET /api/experiments`) |
 | `uncertainty.py` | Registry of the open documentation questions, and the status of each question given the imported runtime evidence |
 | `explain.py` | Deterministic assistant: intent classification, handlers, citations. Configuration citations carry the verbatim line from the stored XML (`excerpt`) |
 | `llm.py` | Optional rephrasing through the Anthropic API. Requires operator opt-in, the SDK and per-request consent. It only replaces the prose: citations, diagram and the deterministic text are kept as computed, and verbatim excerpts are not sent |
@@ -57,7 +58,7 @@ by `synthetic.py` carries `META synthetic 1` and is classified as synthetic on i
 | `store.py` | SQLite store: configurations, analysis history, evidence |
 | `testlab.py` | Scenario runner with a path-traversal guard. `POST /api/testlab/{id}/load` stores a scenario's pair (origin `example`) so the industry examples open like uploads |
 | `api/app.py` | FastAPI factory (`create_app`) with OpenAPI at `/api/docs`. Errors use the format `{"error": {"code", "message"}}`. Middleware: loopback-only `Host` header (DNS-rebinding guard, `CHANGEGUARD_ALLOWED_HOSTS` to extend) and a 16 MiB request-body cap |
-| `cli.py` | `check`, `review`, `impact`, `evidence import-raw`, `evidence validate`, `serve`; `impact` and `evidence validate` take `--model 1\|2` |
+| `cli.py` | `check`, `review`, `impact`, `evidence import-raw`, `evidence validate`, `experiments preregister`, `experiments matrix`, `serve`; `impact` and `evidence validate` take `--model 1\|2` |
 
 ## Prediction model
 
@@ -102,6 +103,9 @@ are identical in both versions (regression-tested in `tests/test_model_versions.
 never modified: the same bundle is validated against either version (`GET /api/evidence/{fp}?model=1`).
 `GET /api/findings` returns the runs where v1 produced discrepancies, with v1 and v2 verdicts, the
 control experiment, documentation facts, raw `slmctl` output and limitations; `GET /api/models` lists the versions.
+`GET /api/experiments` returns every plan condition with its recorded predictions and, where runtime bundles
+exist, per-component observations classified as confirmed, conditional observed, unexpected or inconclusive
+(a condition without bundles is `not_run`; nothing is filled in).
 
 ## Validation model
 

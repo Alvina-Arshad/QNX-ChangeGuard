@@ -1,6 +1,6 @@
 # Codelab: Predict, then prove: SLM restart behaviour on QNX 8.0
 
-**Duration:** about 30 minutes for Parts 1–3 (host only), about 45 minutes for Part 4 (needs a QNX 8.0 target), and about 20 minutes for Part 5 (host only, uses committed real evidence).
+**Duration:** about 30 minutes for Parts 1–3 (host only), about 45 minutes for Part 4 (needs a QNX 8.0 target), about 20 minutes for Part 5 (host only, uses committed real evidence), and about 30 minutes for Part 6 (designing and running a controlled experiment programme; running it needs the target).
 **You will learn:**
 
 - how QNX SLM's `session` and `stateless` dependencies decide what a restart takes down
@@ -8,10 +8,11 @@
 - how to write a native QNX service that SLM can wait for, using `name_attach()`
 - how to check a prediction on a real target without touching the system's own SLM instance
 - how to spot a discrepancy between prediction and evidence, and refine a model without over-generalising
+- how to design controlled follow-up experiments: one factor at a time, predictions recorded first, every run kept
 
 > **Status of this codelab:** Parts 1–3 and 5 were run while writing it; the outputs shown are real.
 > Part 4 was executed for E1 and E2 on a QNX 8.0 VirtualBox target created with the QNX Toolkit (Windows host);
-> the evidence is in `evidence/`. Other experiments in the plan have not been run yet.
+> the evidence is in `evidence/`. Part 6's commands were run on the host; its experiments (E3–E6) have not been run on a target yet.
 
 ## Part 0: Setup (host)
 
@@ -261,7 +262,7 @@ Three tempting conclusions are wrong here:
 3. "So `stop -s` does too." Nothing was observed about `stop -s`.
 
 Model v2 therefore changes only what the evidence supports: for `restart -s`, stateless dependents become
-**possible** with a condition that cites E2. `stop -s` keeps the v1 reading and is flagged for its own experiment (E8).
+**possible** with a condition that cites E2. `stop -s` keeps the v1 reading and is flagged for its own experiments (E6b, E6d).
 
 ```sh
 changeguard impact qnx/configs/baseline.xml cg_logger -s                          # v2: possible, Q-STATELESS-WITH-S
@@ -275,15 +276,82 @@ observations, the revised prediction and the limitations side by side.
 
 ### 5.6 Your turn
 
-Pick one of the experiments that have not been run yet (E8 `stop -s cg_logger`, E4 `restart -s cg_sensor`
-on a mixed session/stateless chain, or E10, its plain-restart pair). Write down the v1 and v2 predictions
-(`changeguard impact … --model 1` and without `--model`), run it (`qnx/scripts/run_experiments.sh E8`), and
-validate the bundle against both models. Whatever happens, record it: a result that confirms the model is as
-useful as one that refutes it.
+Part 6 turns this into a complete, controlled investigation.
+
+## Part 6: Design a controlled experiment programme
+
+A single surprising run proves little. This part shows how ChangeGuard structures follow-up experiments so that
+their results can be trusted: one factor at a time, predictions written down first, every run kept.
+
+### 6.1 Vary one factor at a time
+
+Every pair of conditions in [`qnx/experiments/plan.tsv`](../qnx/experiments/plan.tsv) differs in exactly one
+factor:
+
+| Factor | Pairs |
+|---|---|
+| Configuration | E1 vs E3, E2 vs E4 (baseline vs updated) |
+| The `-s` flag | E1 vs E2, E3 vs E4, E5a vs E5b |
+| Stop vs restart | E1 vs E6a, E2 vs E6b, E5a vs E6c, E5b vs E6d |
+
+[`qnx/configs/mixed.xml`](../qnx/configs/mixed.xml) is designed to answer one question: does propagation cross a
+stateless boundary? It puts each kind of chain behind the same target `cg_hub`. It also adds `cg_control`, which
+depends on nothing: if it ever changes PID, the experiment itself is disturbing the system.
+
+```sh
+changeguard check qnx/configs/mixed.xml
+changeguard impact qnx/configs/mixed.xml cg_hub            # sess_a, sess_b certain; the stateless chains possible
+changeguard impact qnx/configs/mixed.xml cg_hub -s --model 1   # v1: the stateless chains unaffected
+```
+
+### 6.2 Write the predictions down before running
+
+```sh
+changeguard experiments preregister     # adds entries only for conditions that have none; never rewrites one
+changeguard experiments matrix          # every condition: recorded prediction, observations so far
+```
+
+[`qnx/experiments/predictions.json`](../qnx/experiments/predictions.json) holds every model version's
+prediction for every condition, with a timestamp and the configuration's sha256. If the configuration changes
+afterwards, the matrix shows `config changed`. Conditions that already had runs when they were recorded are
+marked `recorded_after_runs`, as E1 and E2 are here.
+
+Also write down, before running, what you will conclude from each possible outcome. See the decision rules in
+[EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md#9-prediction-model-limitations-and-refinement). For example:
+if `stop -s` leaves the stateless dependents running, model v2 is confirmed and nothing changes; if it stops them,
+a v3 is proposed, and v3 must then pass a holdout configuration that played no part in deriving it.
+
+### 6.3 Run the conditions
+
+```sh
+export CG_TARGET=root@<target-ip>
+qnx/scripts/run_experiments.sh E3 E4    # updated configuration
+qnx/scripts/run_experiments.sh E5       # E5a and E5b
+qnx/scripts/run_experiments.sh E6       # E6a to E6d
+```
+
+Each run starts a fresh isolated slm, waits for a stable state, issues one command and waits for a stable state
+again. The summary at the end lists every run's exit status. A failed run is evidence too, so do not delete it.
+
+### 6.4 Read the matrix
+
+Import the bundles, then open **Runtime validation → Experiment matrix**:
+
+- **Cells:** what QNX did across the runs (e.g. *restarted 3/3*), coloured by how it compares with the recorded
+  prediction: confirmed, conditional observed, unexpected, inconclusive or not run.
+- **v1/v2 switch:** recolours the same observations against the original model.
+- **Pairwise comparisons:** list only the components whose behaviour changed between the two conditions.
+- **Condition detail:** shows the observed propagation over the real dependency graph, the event timeline of
+  one run (milliseconds after the command), repeatability, recovery time and the per-run verdicts.
+
+### 6.5 Refine, or not
+
+Change the model only when the evidence demands it, change only what it covers, and keep the old version
+callable. Then test the new version on configurations it was not derived from. A refinement that is validated on
+its own training evidence has not been validated.
 
 ## Next steps
 
-- Run the full plan (`qnx/scripts/run_experiments.sh` with no arguments) to also settle Q-DEFAULT-STATE (E5)
-  check the stop semantics (E7, E8, E9) and the mixed chains (E4, E10).
+- Run the optional conditions E7 (Q-DEFAULT-STATE) and E8 (Q-STOP-WORDING).
 - Add your own configuration pair to `examples/scenarios/` with a `scenario.json` describing the
   expected diagnostics and impact. It becomes a regression test and a scenario card in Tests & reports.

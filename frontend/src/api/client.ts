@@ -1,5 +1,5 @@
 import type {
-  AssistantAnswer, CheckInfo, ConfigDetail, ConfigSummary, EvidenceDetail, EvidenceListItem, FindingsResponse, GraphPayload, Health,
+  AssistantAnswer, CheckInfo, ConfigDetail, ConfigSummary, EvidenceDetail, EvidenceListItem, FindingsResponse, ExperimentsResponse, GraphPayload, Health,
   HistoryEntry, ImpactComparison, ImpactPrediction, Modification, PairAnalysis, ScenarioInfo, ScenarioResult,
   ModelId, StoredConfig, UncertaintyExplorer, WhatIfResult,
 } from "./types";
@@ -85,6 +85,7 @@ export const api = {
   getEvidence: (fp: string, model?: ModelId) =>
     request<EvidenceDetail>(`/api/evidence/${fp}${model ? `?model=${model}` : ""}`),
   findings: () => request<FindingsResponse>("/api/findings"),
+  experiments: () => request<ExperimentsResponse>("/api/experiments"),
   importEvidence: (json: string) =>
     request<{ fingerprint: string; experiment_id: string }>("/api/evidence", { method: "POST", body: json }),
   deleteEvidence: (fp: string) => request<void>(`/api/evidence/${fp}`, { method: "DELETE" }),

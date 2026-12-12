@@ -1,0 +1,2931 @@
+{
+  "current_model": "2",
+  "original_model": "1",
+  "summary": {
+    "conditions": 12,
+    "conditions_run": 2,
+    "runs": 6,
+    "preregistered": 12
+  },
+  "conditions": [
+    {
+      "id": "E1",
+      "group": "E1",
+      "config": "baseline.xml",
+      "target": "cg_logger",
+      "operation": "restart",
+      "ignore_stateless": false,
+      "repeats": 3,
+      "description": "Q-STATELESS: plain restart of a server with only stateless dependents",
+      "command": "slmctl \"restart cg_logger\"",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "status": "complete",
+      "runs": [
+        {
+          "experiment_id": "E1-r1-20261211T225501Z",
+          "fingerprint": "ce0fa9734bf469a245812759d3d9118d299d808468c3be44a98c45a0f4fbe83a",
+          "status": {
+            "1": "consistent",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 18,
+          "recovery_ms": 15,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        },
+        {
+          "experiment_id": "E1-r2-20261211T225501Z",
+          "fingerprint": "b0da0033308295d2248241666ae7b7c4c0d6ad5f3c6529265a481a82f9aed206",
+          "status": {
+            "1": "consistent",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 20,
+          "recovery_ms": 16,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        },
+        {
+          "experiment_id": "E1-r3-20261211T225501Z",
+          "fingerprint": "81a8562d45bf30fa4f786ff8b28ce70fca50f07ddd0a6fb5ffec50fc7798ede7",
+          "status": {
+            "1": "consistent",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 22,
+          "recovery_ms": 19,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        }
+      ],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [
+            {
+              "dependent": "cg_alert",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-NO-S"
+          ],
+          "observed": {
+            "not_restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "resolved_unaffected": 3
+            },
+            "2": {
+              "resolved_unaffected": 3
+            }
+          },
+          "classification": {
+            "1": "conditional_observed",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [
+            {
+              "dependent": "cg_alert",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            },
+            {
+              "dependent": "cg_display",
+              "prerequisite": "cg_alert",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-NO-S"
+          ],
+          "observed": {
+            "not_restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "resolved_unaffected": 3
+            },
+            "2": {
+              "resolved_unaffected": 3
+            }
+          },
+          "classification": {
+            "1": "conditional_observed",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "confirmed": 3
+            },
+            "2": {
+              "confirmed": 3
+            }
+          },
+          "classification": {
+            "1": "confirmed",
+            "2": "confirmed"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [
+            {
+              "dependent": "cg_processor",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-NO-S"
+          ],
+          "observed": {
+            "not_restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "resolved_unaffected": 3
+            },
+            "2": {
+              "resolved_unaffected": 3
+            }
+          },
+          "classification": {
+            "1": "conditional_observed",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [
+            {
+              "dependent": "cg_sensor",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-NO-S"
+          ],
+          "observed": {
+            "not_restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "resolved_unaffected": 3
+            },
+            "2": {
+              "resolved_unaffected": 3
+            }
+          },
+          "classification": {
+            "1": "conditional_observed",
+            "2": "conditional_observed"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": true,
+        "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": {
+        "n": 3,
+        "min": 15,
+        "median": 16,
+        "max": 19
+      },
+      "command_ms": {
+        "n": 3,
+        "min": 18,
+        "median": 20,
+        "max": 22
+      },
+      "timeline": {
+        "experiment_id": "E1-r1-20261211T225501Z",
+        "events": [
+          {
+            "offset_ms": 9,
+            "component": "cg_logger",
+            "event": "STOP",
+            "pid": 1880094,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 15,
+            "component": "cg_logger",
+            "event": "START",
+            "pid": 3342365,
+            "detail": "argv0=cg_logger server=-"
+          },
+          {
+            "offset_ms": 15,
+            "component": "cg_logger",
+            "event": "READY",
+            "pid": 3342365,
+            "detail": "/dev/name/local/cg_logger chid=1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E2",
+      "group": "E2",
+      "config": "baseline.xml",
+      "target": "cg_logger",
+      "operation": "restart",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Q-STATELESS control: same restart with -s (stateless ignored)",
+      "command": "slmctl \"restart -s cg_logger\"",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "status": "complete",
+      "runs": [
+        {
+          "experiment_id": "E2-r1-20261212T121025Z",
+          "fingerprint": "47760c8b798a403f853dba3e33a5ffb5b092b4bb3fe28e67131d0db9b8718c33",
+          "status": {
+            "1": "discrepancies",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 33,
+          "recovery_ms": 442,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        },
+        {
+          "experiment_id": "E2-r2-20261212T121025Z",
+          "fingerprint": "eea805ec34f00ae5e0a9c83362a8fefaf6f8d9d557ec862d29cd120bcddcae69",
+          "status": {
+            "1": "discrepancies",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 25,
+          "recovery_ms": 466,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        },
+        {
+          "experiment_id": "E2-r3-20261212T121025Z",
+          "fingerprint": "4294852f9bcf48702a6e3a2deff8d4ef5f01e7f9f7a68d401151d1819140ecc7",
+          "status": {
+            "1": "discrepancies",
+            "2": "consistent"
+          },
+          "exit_code": 0,
+          "command_ms": 31,
+          "recovery_ms": 455,
+          "stability": {
+            "pre": "stable",
+            "post": "stable"
+          },
+          "done": "exit=0",
+          "config_matches_plan": true,
+          "environment": {
+            "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+            "qnx_release": null,
+            "slm_build": null,
+            "changeguard_rev": null
+          }
+        }
+      ],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [
+            {
+              "dependent": "cg_alert",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-WITH-S"
+          ],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "unexpected": 3
+            },
+            "2": {
+              "resolved_affected": 3
+            }
+          },
+          "classification": {
+            "1": "unexpected",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [
+            {
+              "dependent": "cg_alert",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            },
+            {
+              "dependent": "cg_display",
+              "prerequisite": "cg_alert",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-WITH-S"
+          ],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "unexpected": 3
+            },
+            "2": {
+              "resolved_affected": 3
+            }
+          },
+          "classification": {
+            "1": "unexpected",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "confirmed": 3
+            },
+            "2": {
+              "confirmed": 3
+            }
+          },
+          "classification": {
+            "1": "confirmed",
+            "2": "confirmed"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [
+            {
+              "dependent": "cg_processor",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-WITH-S"
+          ],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "unexpected": 3
+            },
+            "2": {
+              "resolved_affected": 3
+            }
+          },
+          "classification": {
+            "1": "unexpected",
+            "2": "conditional_observed"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [
+            {
+              "dependent": "cg_sensor",
+              "prerequisite": "cg_logger",
+              "state": "stateless"
+            }
+          ],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [
+            "Q-STATELESS-WITH-S"
+          ],
+          "observed": {
+            "restarted": 3
+          },
+          "repeatable": true,
+          "verdicts": {
+            "1": {
+              "unexpected": 3
+            },
+            "2": {
+              "resolved_affected": 3
+            }
+          },
+          "classification": {
+            "1": "unexpected",
+            "2": "conditional_observed"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": true,
+        "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": {
+        "n": 3,
+        "min": 442,
+        "median": 455,
+        "max": 466
+      },
+      "command_ms": {
+        "n": 3,
+        "min": 25,
+        "median": 31,
+        "max": 33
+      },
+      "timeline": {
+        "experiment_id": "E2-r1-20261212T121025Z",
+        "events": [
+          {
+            "offset_ms": 14,
+            "component": "cg_alert",
+            "event": "STOP",
+            "pid": 13226015,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 14,
+            "component": "cg_display",
+            "event": "STOP",
+            "pid": 13226018,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 14,
+            "component": "cg_logger",
+            "event": "STOP",
+            "pid": 13008926,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 16,
+            "component": "cg_processor",
+            "event": "STOP",
+            "pid": 13185057,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 22,
+            "component": "cg_logger",
+            "event": "START",
+            "pid": 14471197,
+            "detail": "argv0=cg_logger server=-"
+          },
+          {
+            "offset_ms": 27,
+            "component": "cg_logger",
+            "event": "READY",
+            "pid": 14471197,
+            "detail": "/dev/name/local/cg_logger chid=1"
+          },
+          {
+            "offset_ms": 121,
+            "component": "cg_sensor",
+            "event": "STOP",
+            "pid": 13086752,
+            "detail": "signal=15"
+          },
+          {
+            "offset_ms": 126,
+            "component": "cg_sensor",
+            "event": "START",
+            "pid": 14573600,
+            "detail": "argv0=cg_sensor server=-"
+          },
+          {
+            "offset_ms": 126,
+            "component": "cg_sensor",
+            "event": "READY",
+            "pid": 14573600,
+            "detail": "/dev/name/local/cg_sensor chid=1"
+          },
+          {
+            "offset_ms": 127,
+            "component": "cg_sensor",
+            "event": "LOGGER_CONNECTED",
+            "pid": 14573600,
+            "detail": "cg_logger"
+          },
+          {
+            "offset_ms": 231,
+            "component": "cg_processor",
+            "event": "START",
+            "pid": 14663714,
+            "detail": "argv0=cg_processor server=cg_sensor"
+          },
+          {
+            "offset_ms": 232,
+            "component": "cg_processor",
+            "event": "READY",
+            "pid": 14663714,
+            "detail": "/dev/name/local/cg_processor chid=1"
+          },
+          {
+            "offset_ms": 232,
+            "component": "cg_processor",
+            "event": "SERVER_CONNECTED",
+            "pid": 14663714,
+            "detail": "cg_sensor"
+          },
+          {
+            "offset_ms": 232,
+            "component": "cg_processor",
+            "event": "LOGGER_CONNECTED",
+            "pid": 14663714,
+            "detail": "cg_logger"
+          },
+          {
+            "offset_ms": 335,
+            "component": "cg_alert",
+            "event": "START",
+            "pid": 14729247,
+            "detail": "argv0=cg_alert server=cg_processor"
+          },
+          {
+            "offset_ms": 335,
+            "component": "cg_alert",
+            "event": "READY",
+            "pid": 14729247,
+            "detail": "/dev/name/local/cg_alert chid=1"
+          },
+          {
+            "offset_ms": 335,
+            "component": "cg_alert",
+            "event": "SERVER_CONNECTED",
+            "pid": 14729247,
+            "detail": "cg_processor"
+          },
+          {
+            "offset_ms": 336,
+            "component": "cg_alert",
+            "event": "LOGGER_CONNECTED",
+            "pid": 14729247,
+            "detail": "cg_logger"
+          },
+          {
+            "offset_ms": 440,
+            "component": "cg_display",
+            "event": "START",
+            "pid": 14729249,
+            "detail": "argv0=cg_display server=cg_processor"
+          },
+          {
+            "offset_ms": 442,
+            "component": "cg_display",
+            "event": "READY",
+            "pid": 14729249,
+            "detail": "/dev/name/local/cg_display chid=1"
+          },
+          {
+            "offset_ms": 444,
+            "component": "cg_display",
+            "event": "SERVER_CONNECTED",
+            "pid": 14729249,
+            "detail": "cg_processor"
+          },
+          {
+            "offset_ms": 444,
+            "component": "cg_display",
+            "event": "LOGGER_CONNECTED",
+            "pid": 14729249,
+            "detail": "cg_logger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E3",
+      "group": "E3",
+      "config": "updated.xml",
+      "target": "cg_logger",
+      "operation": "restart",
+      "ignore_stateless": false,
+      "repeats": 3,
+      "description": "Updated config, plain restart: alert now holds a session with the logger (compare E1)",
+      "command": "slmctl \"restart cg_logger\"",
+      "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E4",
+      "group": "E4",
+      "config": "updated.xml",
+      "target": "cg_logger",
+      "operation": "restart",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Updated config, restart -s: does the E2 observation hold after the dependency change? (compare E2, E3)",
+      "command": "slmctl \"restart -s cg_logger\"",
+      "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E5a",
+      "group": "E5",
+      "config": "mixed.xml",
+      "target": "cg_hub",
+      "operation": "restart",
+      "ignore_stateless": false,
+      "repeats": 3,
+      "description": "Mixed chains, plain restart: does propagation cross a stateless boundary?",
+      "command": "slmctl \"restart cg_hub\"",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_control",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_hub",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_a",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_b",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_stl",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_a",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_sess",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sess_a",
+          "prerequisite": "cg_hub",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_b",
+          "prerequisite": "cg_sess_a",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_stl",
+          "prerequisite": "cg_sess_a",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_a",
+          "prerequisite": "cg_hub",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_sess",
+          "prerequisite": "cg_stl_a",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E5b",
+      "group": "E5",
+      "config": "mixed.xml",
+      "target": "cg_hub",
+      "operation": "restart",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Mixed chains, restart -s (compare E5a)",
+      "command": "slmctl \"restart -s cg_hub\"",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_control",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_hub",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_a",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_b",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_stl",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_a",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_sess",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sess_a",
+          "prerequisite": "cg_hub",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_b",
+          "prerequisite": "cg_sess_a",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_stl",
+          "prerequisite": "cg_sess_a",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_a",
+          "prerequisite": "cg_hub",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_sess",
+          "prerequisite": "cg_stl_a",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E6a",
+      "group": "E6",
+      "config": "baseline.xml",
+      "target": "cg_logger",
+      "operation": "stop",
+      "ignore_stateless": false,
+      "repeats": 3,
+      "description": "Stop vs restart: plain stop, counterpart of E1",
+      "command": "slmctl \"stop cg_logger\"",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E6b",
+      "group": "E6",
+      "config": "baseline.xml",
+      "target": "cg_logger",
+      "operation": "stop",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Q-STATELESS-STOP-S: stop -s, counterpart of E2",
+      "command": "slmctl \"stop -s cg_logger\"",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E6c",
+      "group": "E6",
+      "config": "mixed.xml",
+      "target": "cg_hub",
+      "operation": "stop",
+      "ignore_stateless": false,
+      "repeats": 3,
+      "description": "Stop vs restart on mixed chains: counterpart of E5a",
+      "command": "slmctl \"stop cg_hub\"",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_control",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_hub",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_a",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_b",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_stl",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_a",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_sess",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sess_a",
+          "prerequisite": "cg_hub",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_b",
+          "prerequisite": "cg_sess_a",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_stl",
+          "prerequisite": "cg_sess_a",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_a",
+          "prerequisite": "cg_hub",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_sess",
+          "prerequisite": "cg_stl_a",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E6d",
+      "group": "E6",
+      "config": "mixed.xml",
+      "target": "cg_hub",
+      "operation": "stop",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Stop -s on mixed chains: counterpart of E5b",
+      "command": "slmctl \"stop -s cg_hub\"",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_control",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_hub",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_a",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_b",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sess_stl",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_a",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_stl_sess",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sess_a",
+          "prerequisite": "cg_hub",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_b",
+          "prerequisite": "cg_sess_a",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_sess_stl",
+          "prerequisite": "cg_sess_a",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_a",
+          "prerequisite": "cg_hub",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_stl_sess",
+          "prerequisite": "cg_stl_a",
+          "state": "session"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E7",
+      "group": "E7",
+      "config": "probe-default-state.xml",
+      "target": "cg_processor",
+      "operation": "restart",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Optional, Q-DEFAULT-STATE: display -> processor has no state attribute",
+      "command": "slmctl \"restart -s cg_processor\"",
+      "config_sha256": "141d324fd1689bf0de8eef2fe9a9a534b92d82e8532c64e2a8fd357eb8d45607",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "preregistered": {
+            "1": "possible",
+            "2": "possible"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "unspecified"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "141d324fd1689bf0de8eef2fe9a9a534b92d82e8532c64e2a8fd357eb8d45607"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    },
+    {
+      "id": "E8",
+      "group": "E8",
+      "config": "baseline.xml",
+      "target": "cg_processor",
+      "operation": "stop",
+      "ignore_stateless": true,
+      "repeats": 3,
+      "description": "Optional, Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?",
+      "command": "slmctl \"stop -s cg_processor\"",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "status": "not_run",
+      "runs": [],
+      "components": [
+        {
+          "component": "cg_alert",
+          "path": [],
+          "predicted": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "preregistered": {
+            "1": "certain",
+            "2": "certain"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_display",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_logger",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_processor",
+          "path": [],
+          "predicted": {
+            "1": "target",
+            "2": "target"
+          },
+          "preregistered": {
+            "1": "target",
+            "2": "target"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        },
+        {
+          "component": "cg_sensor",
+          "path": [],
+          "predicted": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "preregistered": {
+            "1": "unaffected",
+            "2": "unaffected"
+          },
+          "question_ids": [],
+          "observed": {},
+          "repeatable": null,
+          "verdicts": {
+            "1": {},
+            "2": {}
+          },
+          "classification": {
+            "1": "not_run",
+            "2": "not_run"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "dependent": "cg_sensor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_sensor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_processor",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_processor",
+          "state": "session"
+        },
+        {
+          "dependent": "cg_alert",
+          "prerequisite": "cg_logger",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_processor",
+          "state": "stateless"
+        },
+        {
+          "dependent": "cg_display",
+          "prerequisite": "cg_alert",
+          "state": "stateless"
+        }
+      ],
+      "preregistered": {
+        "recorded_at": "2026-12-12T12:49:31+00:00",
+        "recorded_after_runs": false,
+        "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63"
+      },
+      "preregistered_matches_config": true,
+      "recovery_ms": null,
+      "command_ms": null,
+      "timeline": null
+    }
+  ],
+  "comparisons": [
+    {
+      "kind": "baseline_vs_updated",
+      "a": "E1",
+      "b": "E3",
+      "title": "Plain restart: baseline vs updated configuration",
+      "available": false,
+      "missing": [
+        "E3"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "baseline_vs_updated",
+      "a": "E2",
+      "b": "E4",
+      "title": "restart -s: baseline vs updated configuration",
+      "available": false,
+      "missing": [
+        "E4"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "plain_vs_s",
+      "a": "E1",
+      "b": "E2",
+      "title": "baseline.xml: restart vs restart -s",
+      "available": true,
+      "missing": [],
+      "rows": [
+        {
+          "component": "cg_alert",
+          "a": {
+            "not_restarted": 3
+          },
+          "b": {
+            "restarted": 3
+          },
+          "a_effect": "unaffected",
+          "b_effect": "affected",
+          "differs": true
+        },
+        {
+          "component": "cg_display",
+          "a": {
+            "not_restarted": 3
+          },
+          "b": {
+            "restarted": 3
+          },
+          "a_effect": "unaffected",
+          "b_effect": "affected",
+          "differs": true
+        },
+        {
+          "component": "cg_logger",
+          "a": {
+            "restarted": 3
+          },
+          "b": {
+            "restarted": 3
+          },
+          "a_effect": "affected",
+          "b_effect": "affected",
+          "differs": false
+        },
+        {
+          "component": "cg_processor",
+          "a": {
+            "not_restarted": 3
+          },
+          "b": {
+            "restarted": 3
+          },
+          "a_effect": "unaffected",
+          "b_effect": "affected",
+          "differs": true
+        },
+        {
+          "component": "cg_sensor",
+          "a": {
+            "not_restarted": 3
+          },
+          "b": {
+            "restarted": 3
+          },
+          "a_effect": "unaffected",
+          "b_effect": "affected",
+          "differs": true
+        }
+      ],
+      "differences": 4
+    },
+    {
+      "kind": "plain_vs_s",
+      "a": "E3",
+      "b": "E4",
+      "title": "updated.xml: restart vs restart -s",
+      "available": false,
+      "missing": [
+        "E3",
+        "E4"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "plain_vs_s",
+      "a": "E5a",
+      "b": "E5b",
+      "title": "mixed.xml: restart vs restart -s",
+      "available": false,
+      "missing": [
+        "E5a",
+        "E5b"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "stop_vs_restart",
+      "a": "E1",
+      "b": "E6a",
+      "title": "baseline.xml: restart vs stop",
+      "available": false,
+      "missing": [
+        "E6a"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "stop_vs_restart",
+      "a": "E2",
+      "b": "E6b",
+      "title": "baseline.xml: restart -s vs stop -s",
+      "available": false,
+      "missing": [
+        "E6b"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "stop_vs_restart",
+      "a": "E5a",
+      "b": "E6c",
+      "title": "mixed.xml: restart vs stop",
+      "available": false,
+      "missing": [
+        "E5a",
+        "E6c"
+      ],
+      "rows": [],
+      "differences": 0
+    },
+    {
+      "kind": "stop_vs_restart",
+      "a": "E5b",
+      "b": "E6d",
+      "title": "mixed.xml: restart -s vs stop -s",
+      "available": false,
+      "missing": [
+        "E5b",
+        "E6d"
+      ],
+      "rows": [],
+      "differences": 0
+    }
+  ],
+  "unplanned_runs": []
+}

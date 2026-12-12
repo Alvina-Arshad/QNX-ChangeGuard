@@ -83,7 +83,7 @@ MODEL_VERSIONS: dict[str, ModelVersion] = {m.version: m for m in [
         evidence=["E2"],
         scope="restart -s only. Other operations and flags are unchanged from v1.",
         not_extended_to="stop -s: no stop -s experiment has been run, so v2 keeps the v1 reading and flags "
-                        "it (Q-STATELESS-STOP-S, experiment E8).",
+                        "it (Q-STATELESS-STOP-S, experiments E6a-E6d).",
     ),
 ]}
 CURRENT_MODEL: ModelId = "2"

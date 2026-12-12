@@ -33,7 +33,7 @@ LIMITATIONS = [
     "The experiments say nothing about production safety, timing or real-time behaviour.",
     "This is a discrepancy between ChangeGuard's reading of the slmctl documentation and observed behaviour. "
     "It is not reported as a QNX defect: the documented wording of -s supports more than one reading.",
-    "The restart -s observation is not extended to stop -s. That needs its own experiment (E8).",
+    "The restart -s observation is not extended to stop -s. That needs its own experiments (E6b, E6d).",
 ]
 
 WHY_REFINED = (

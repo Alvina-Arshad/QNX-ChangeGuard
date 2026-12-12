@@ -42,47 +42,66 @@ The lifecycle log gives each observation a second source that is independent of 
 
 ## Experiment plan ([`qnx/experiments/plan.tsv`](../qnx/experiments/plan.tsv))
 
-Each experiment runs three times. The predictions below are ChangeGuard's static output
-(`changeguard impact … --model 1|2`). Model v1 is the original reading of `-s`; model v2 is the current
-model, revised after E2 (see [Experimental finding](#experimental-finding-restart--s-and-stateless-dependents)).
-Where the two differ, both are shown.
+Each condition runs three times.
 
-| Id | Config | Command | Certain | Possible (question) | Purpose |
-|---|---|---|---|---|---|
-| E1 | baseline | `restart cg_logger` | — | sensor, processor, alert, display (Q-STATELESS-NO-S) | The logger has only stateless dependents. **Run: 3×** |
-| E2 | baseline | `restart -s cg_logger` | — | v1: none (all four *unaffected*). v2: sensor, processor, alert, display (Q-STATELESS-WITH-S) | Control for E1. **Run: 3×, contradicted v1** |
-| E3 | updated | `restart -s cg_logger` | alert, display | v1: none. v2: sensor, processor (Q-STATELESS-WITH-S) | Repeats the E2 question on the updated configuration |
-| E4 | baseline | `restart -s cg_sensor` | processor, alert | v1: none. v2: display (Q-STATELESS-WITH-S) | Mixed session/stateless chain with `-s` |
-| E5 | probe | `restart -s cg_processor` | alert | display (Q-DEFAULT-STATE) | Settles Q-DEFAULT-STATE. display → processor has no `state` |
-| E6 | updated | `restart cg_logger` | alert, display | sensor, processor (Q-STATELESS-NO-S) | Session and stateless edges together |
-| E7 | baseline | `stop -s cg_processor` | alert | — (display flagged Q-STATELESS-STOP-S in v2) | Q-STOP-WORDING: prerequisite `cg_sensor` should keep running |
-| E8 | baseline | `stop -s cg_logger` | — | — (all four flagged Q-STATELESS-STOP-S in v2) | **Does the E2 observation hold for `stop -s`?** v2 deliberately does not assume so |
-| E9 | baseline | `stop cg_logger` | — | sensor, processor, alert, display (Q-STATELESS-NO-S) | Control for E8 (plain stop) |
-| E10 | baseline | `restart cg_sensor` | processor, alert | display (Q-STATELESS-NO-S) | Mixed chain without `-s`; pairs with E4 |
+- **Predictions** were recorded with `changeguard experiments preregister` in
+  [`qnx/experiments/predictions.json`](../qnx/experiments/predictions.json) **before** E3–E8 were run. E1 and E2
+  were recorded after their runs and are marked as such.
+- **Model versions:** v1 is the original reading of `-s`; v2 is the current model, revised after E2 (see
+  [Experimental finding](#experimental-finding-restart--s-and-stateless-dependents)).
+- **Hypotheses**, decision rules and threats to validity are in [EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md).
 
-E3, E4, E8, E9 and E10 have not been run yet. They are kept separate from E1/E2: each run gets its own
-experiment id and bundle, and nothing in E1/E2 is changed.
+| Id | Config | Command | Certain (v2) | Possible (v2) | Differs in v1 | Purpose |
+|---|---|---|---|---|---|---|
+| E1 | baseline | `restart cg_logger` | — | alert, display, processor, sensor | — | Q-STATELESS-NO-S. **Run 3×** |
+| E2 | baseline | `restart -s cg_logger` | — | alert, display, processor, sensor | v1: all four unaffected | Q-STATELESS-WITH-S. **Run 3×, contradicted v1** |
+| E3 | updated | `restart cg_logger` | alert, display | processor, sensor | — | Plain restart after the dependency change (compare E1) |
+| E4 | updated | `restart -s cg_logger` | alert, display | processor, sensor | v1: processor, sensor unaffected | Does E2 hold after the change? (compare E2, E3) |
+| E5a | mixed | `restart cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Mixed chains: does propagation cross a stateless boundary? |
+| E5b | mixed | `restart -s cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | v1: the three unaffected | Same with `-s` (compare E5a) |
+| E6a | baseline | `stop cg_logger` | — | alert, display, processor, sensor | — | Stop vs restart: counterpart of E1 |
+| E6b | baseline | `stop -s cg_logger` | — | — (all four unaffected, flagged Q-STATELESS-STOP-S) | — | **Does E2 hold for `stop -s`?** v2 deliberately does not assume so |
+| E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Counterpart of E5a |
+| E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | — | Counterpart of E5b |
+| E7 | probe | `restart -s cg_processor` | alert | display | — | Optional. Q-DEFAULT-STATE (display → processor has no `state`) |
+| E8 | baseline | `stop -s cg_processor` | alert | — | — | Optional. Q-STOP-WORDING: prerequisite `cg_sensor` should keep running |
 
-**Next run (Windows host, same procedure as E1/E2).** In a Command Prompt:
+`cg_control` (mixed.xml) has no dependency on anything and must keep running in every mixed run. It checks that
+the experiment itself does not disturb unrelated services.
+
+Plan ids were renumbered on 2026-12-12. Only E1 and E2 had been run, and they keep their ids and bundles. The
+old unrun ids map as follows: old E3, E6 → E4, E3; old E8, E9 → E6b, E6a; old E5, E7 → E7, E8. Old E4 and E10
+(session chain from `cg_sensor`) are covered by the mixed configuration.
+
+`run_experiments.sh` accepts a plan id (`E5a`) or a group id (`E5` runs E5a and E5b; `E6` runs E6a–E6d). Every
+run gets its own directory `<id>-r<n>-<UTC tag>`, so earlier results are never overwritten. The script ends with a
+summary that lists every run's DONE status, failed runs included. It no longer lets `ssh` read the plan from
+standard input. That bug made an earlier `run_experiments.sh E1 E2` run only E1.
+
+### Running E3–E6 on the Windows host
+
+These are the steps used for E1 and E2: Command Prompt, then the QNX environment, then Git Bash.
 
 ```bat
 C:\Users\<you>\qnx800\qnxsdp-env.bat
 "C:\Program Files\Git\bin\bash.exe"
 ```
 
-then in that bash:
-
 ```sh
 cd /c/Users/<you>/QNX-ChangeGuard
-git pull                                   # gets the updated plan (E8–E10)
+git pull                                   # plan, mixed.xml, new service names, script fixes
 export CG_TARGET=root@<target-ip>          # e.g. 192.168.56.101 for the Toolkit VirtualBox target
-qnx/scripts/run_experiments.sh E8 E9 E3 E4 E10
+qnx/scripts/run_experiments.sh E3 E4       # priority: updated configuration
+qnx/scripts/run_experiments.sh E5          # mixed chains, restart and restart -s
+qnx/scripts/run_experiments.sh E6          # stop and stop -s, baseline and mixed
 ls evidence/raw                            # one folder per run; DONE holds exit=<code>
 ```
 
-Copy the new `evidence/raw/<id>/` folders to the analysis host, then `changeguard evidence import-raw` and
-`changeguard evidence validate` each one. Every bundle records `uname`, the config sha256 and target cksum,
-every slmctl command with its exit code and output, and the services' timestamped lifecycle events.
+Copy the new `evidence/raw/<id>/` folders to the analysis host. Then:
+
+1. Run `changeguard evidence import-raw` on each folder, then `changeguard evidence validate` on each bundle.
+2. Run `changeguard experiments matrix`.
+3. Import the bundles in the UI (**Runtime validation → Experiment matrix**).
 
 ## Results so far
 
@@ -115,7 +134,7 @@ This is an engineering discovery about ChangeGuard's model, not a reported QNX d
 | Observed (E2, 3 runs) | `restart -s cg_logger` stopped and restarted all four stateless dependents (new PIDs, SIGTERM in the services' own logs). Control E1 (no `-s`): all four kept their PIDs. |
 | Verdict under v1 | *discrepancies*: 4 unexpected per run, 3/3 runs. Still reproducible: `changeguard evidence validate evidence/E2-r1-….json --model 1`. |
 | Revised prediction (model v2, 2026-12-12) | For **`restart -s`**, components that reach the target only through stateless edges are **possible**, with condition Q-STATELESS-WITH-S citing E2. Under v2 all E2 runs are *consistent* (4 resolved: affected). |
-| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S until E8 is run. Plain restart/stop, session edges and unspecified edges are unchanged. |
+| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S until E6b/E6d are run. Plain restart/stop, session edges and unspecified edges are unchanged. |
 | Why "possible" and not "certain" | One configuration on one virtual target cannot establish a rule, and the documentation's wording fits both readings. v2 stops the model from claiming a certainty it does not have. |
 
 In the UI: **Runtime validation → Experimental findings**, and the *Current model v2 / Original model v1*
