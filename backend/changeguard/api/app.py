@@ -153,9 +153,17 @@ def create_app(store: Store | None = None) -> FastAPI:
                               "Static analysis and runtime-evidence validation only; no command execution.",
                   docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.state.store = st
+    # Public demo mode (opt-in, for a hosted read-only demonstration): runtime evidence is preloaded from the
+    # repository's evidence/ bundles and cannot be added or deleted by visitors; the optional LLM is forced off.
+    public = os.environ.get("CHANGEGUARD_PUBLIC") == "1"
+    app.state.public = public
+    if public:
+        _seed_evidence(st)
     # Local tool hardening: refuse Host headers other than loopback names (blocks DNS-rebinding pages
     # from reading the API) and cap request bodies before they are read into memory.
     allowed = [h.strip() for h in os.environ.get("CHANGEGUARD_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    if public and os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+        allowed.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
     app.add_middleware(TrustedHostMiddleware,
                        allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver", *allowed])
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
@@ -192,7 +200,7 @@ def create_app(store: Store | None = None) -> FastAPI:
         return {"status": "ok", "version": __version__, "configs": len(st.list_configs()),
                 "runtime_experiments": sum(e["provenance"] == "runtime" for e in ev), "llm": llm.status(),
                 "demo_available": all((CONFIGS / f).exists() for f in DEMO.values()),
-                "remote_execution": False}
+                "remote_execution": False, "public_demo": public}
 
     @app.get("/api/references", tags=["meta"])
     def references():
@@ -323,6 +331,9 @@ def create_app(store: Store | None = None) -> FastAPI:
     # -------------------------------------------------------------- evidence
     @app.post("/api/evidence", tags=["evidence"], status_code=201)
     async def import_evidence(request: Request):
+        if public:
+            raise _err(403, "READ_ONLY_DEMO", "This public demo is read-only for runtime evidence: it shows the "
+                       "repository's real QNX bundles. Install ChangeGuard locally to import your own.")
         raw = await request.body()
         if len(raw) > 16 * 1024 * 1024:
             raise _err(413, "BUNDLE_TOO_LARGE", "Evidence bundle exceeds 16 MiB")
@@ -358,6 +369,8 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.delete("/api/evidence/{fp}", tags=["evidence"], status_code=204)
     def delete_evidence(fp: str):
+        if public:
+            raise _err(403, "READ_ONLY_DEMO", "Runtime evidence cannot be deleted in the public demo.")
         if not st.delete_evidence(fp):
             raise _err(404, "EVIDENCE_NOT_FOUND", fp)
         return Response(status_code=204)
@@ -473,6 +486,18 @@ def create_app(store: Store | None = None) -> FastAPI:
             return FileResponse(dist / "index.html")
 
     return app
+
+
+def _seed_evidence(st: Store) -> None:
+    """Load the repository's runtime evidence bundles (evidence/*.json) once, through the same checks as an import."""
+    if st.list_evidence():
+        return
+    for f in sorted((ROOT / "evidence").glob("*.json")):
+        bundle = load_bundle(f.read_bytes())
+        if bundle.provenance != "runtime":
+            continue
+        st.put_evidence(bundle)
+        st.put_config(bundle.config_xml.encode(), bundle.config_name, "evidence")
 
 
 def _cfg_summary(cfg: SlmConfig) -> dict:

@@ -1,0 +1,14 @@
+.git
+.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+backend/.data
+evidence/raw
+qnx/build
+*.db
+.env
+.env.*
+submission
+docs/images

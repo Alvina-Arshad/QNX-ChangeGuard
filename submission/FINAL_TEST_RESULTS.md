@@ -7,8 +7,8 @@ Development machine: macOS 26.6 on Apple M1, Python 3.11.8, Node 22. CI: GitHub-
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend (pytest): parser, diff, graph, impact models v1–v3, evidence import, validation, experiments matrix, findings, API, assistant, CLI, scenarios | `cd backend && pytest -q` | **163 passed**, 0 failed |
-| Frontend (Vitest): renderer, API client, page states, model history and holdout from the real evidence | `cd frontend && npm test` | **34 passed** in 3 files, 0 failed |
+| Backend (pytest): parser, diff, graph, impact models v1–v3, evidence import, validation, experiments matrix, findings, API, assistant, CLI, scenarios | `cd backend && pytest -q` | **169 passed**, 0 failed (163 before the public demo mode; +6 in `test_public_demo.py`) |
+| Frontend (Vitest): renderer, API client, page states, model history and holdout from the real evidence | `cd frontend && npm test` | **35 passed** in 3 files, 0 failed (+1 public demo case) |
 | TypeScript type check | `cd frontend && npx tsc -b` | **0 errors** |
 | Production build | `cd frontend && npm run build` | **built** |
 | GitHub Actions CI: backend, frontend, self-review (runs the repository's own Action) | pull request #2, commit `a4de14b` | **3 of 3 jobs passed** |
@@ -97,3 +97,10 @@ https://alvina-arshad.github.io/QNX-ChangeGuard/ was opened in a fresh browser p
 | QNX VM | VirtualBox host-only network, not reachable from outside the Windows laptop; no target credentials in the repository |
 | Licence | GitHub detects **Apache-2.0** (`LICENSE`) on the default branch `main`; `backend/pyproject.toml` and `frontend/package.json` declare Apache-2.0 |
 | Dependency licences | all permissive (MIT, BSD, Apache-2.0, ISC, PSF; MPL-2.0 for `certifi` and `lightningcss`; OFL-1.1 fonts), see `THIRD_PARTY.md` |
+
+## Public demo mode (added 2026-12-12, after the run above)
+
+- `docker build --platform linux/amd64 .` succeeded; the container started with `CHANGEGUARD_PUBLIC=1`.
+- `/api/health` reported `public_demo: true`, 42 runtime experiments, LLM unavailable; `/api/experiments` 42 runs, 14 conditions, 12 holdout.
+- `POST /api/evidence` returned 403; a request with an unknown `Host` header returned 400.
+- Chrome (1440×900) opened all 8 screens of the container: notice present on each, no page errors, no 5xx responses.

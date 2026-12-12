@@ -240,6 +240,7 @@ export interface Health {
   runtime_experiments: number;
   demo_available: boolean;
   remote_execution: boolean;
+  public_demo?: boolean;
   llm: { available: boolean; enabled_by_operator: boolean; sdk_installed: boolean; model: string | null };
 }
 

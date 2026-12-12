@@ -99,13 +99,14 @@ export function Shell({ children }: { children: ReactNode }) {
     <Ui.Provider value={ui}>
       <GuideProvider>
         {bare ? (
-          <div className="h-dvh overflow-y-auto bg-canvas">{children}</div>
+          <div className="h-dvh overflow-y-auto bg-canvas"><PublicDemoNotice />{children}</div>
         ) : (
           <div className="flex h-dvh overflow-hidden">
             <Sidebar collapsed={collapsed} mobileOpen={mobileNav} onToggle={toggleCollapsed} />
             {mobileNav && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMobileNav(false)} />}
             <div className="flex min-w-0 flex-1 flex-col" data-module={mod?.id}>
               <TopBar onMenu={() => setMobileNav(true)} />
+              <PublicDemoNotice />
               <main className="min-h-0 flex-1 overflow-auto" id="main">
                 <div className="ws">{children}</div>
               </main>
@@ -178,6 +179,19 @@ function Sidebar({ collapsed, mobileOpen, onToggle }: { collapsed: boolean; mobi
 
       <SidebarFooter narrow={narrow} onToggle={onToggle} />
     </aside>
+  );
+}
+
+/** Shown only when the server runs in the hosted, read-only public demo mode (reported by /api/health). */
+function PublicDemoNotice() {
+  const { health } = useWorkspace();
+  if (!health.data?.public_demo) return null;
+  return (
+    <div role="note" className="border-b border-line bg-surface px-4 py-1.5 text-center text-[12.5px] text-fg-muted">
+      <span className="font-medium text-warn">Public demo.</span> Runtime evidence is the repository's real QNX runs and
+      is read-only. Configurations you upload are visible to other visitors and lost when the server restarts: do not
+      upload confidential files. For private use, install ChangeGuard locally.
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -213,7 +214,9 @@ def build_parser() -> argparse.ArgumentParser:
         xp.set_defaults(func=func)
 
     s = sub.add_parser("serve", help="Run the web API (and built UI) on 127.0.0.1")
-    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
+    s.add_argument("--host", default="127.0.0.1",
+                   help="Bind address. Keep 127.0.0.1 for the local tool; 0.0.0.0 only for the hosted public demo")
     s.set_defaults(func=cmd_serve)
     return p
 
@@ -221,7 +224,11 @@ def build_parser() -> argparse.ArgumentParser:
 def cmd_serve(args) -> int:
     import uvicorn
 
-    uvicorn.run("changeguard.api.app:create_app", factory=True, host="127.0.0.1", port=args.port)
+    if args.host not in ("127.0.0.1", "localhost", "::1") and os.environ.get("CHANGEGUARD_PUBLIC") != "1":
+        print("changeguard: error: binding to a non-loopback address is only allowed in the read-only public "
+              "demo mode (CHANGEGUARD_PUBLIC=1)", file=sys.stderr)
+        return 2
+    uvicorn.run("changeguard.api.app:create_app", factory=True, host=args.host, port=args.port)
     return 0
 
 

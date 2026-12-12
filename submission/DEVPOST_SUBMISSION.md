@@ -111,7 +111,7 @@ ChangeGuard is a host-side developer tool for QNX SDP 8.0 with a web dashboard, 
   separate `slm -n /dev/slm-changeguard` instance. It executes one allowlisted `slmctl` operation, samples
   `slmctl -v` before and after until the subsystem is stable, and records raw output with timestamps and the
   configuration's SHA-256. A host script builds, deploys over SSH, runs the experiments and collects the results.
-- **Quality:** 163 backend tests (pytest), 34 frontend tests (Vitest) and GitHub Actions CI, which also runs the
+- **Quality:** 169 backend tests (pytest), 35 frontend tests (Vitest) and GitHub Actions CI, which also runs the
   Action against the repository's own configurations.
 
 ## QNX-specific technology
@@ -263,7 +263,7 @@ Toolchain: QNX SDP 8.0 installed with QNX Software Center on a Windows x86_64 ho
 
 1) Host tool. No QNX, account, API key or paid service needed:
    git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
-   sh scripts/setup.sh            # venv, install, dashboard build, 163 backend + 34 frontend tests, CLI smoke check
+   sh scripts/setup.sh            # venv, install, dashboard build, 169 backend + 35 frontend tests, CLI smoke check
    .venv/bin/changeguard serve    # open http://127.0.0.1:8000 and click "Start guided demo"
    The 42 real QNX runs are in evidence/: import them under Runtime validation, or run
    .venv/bin/changeguard evidence validate evidence/E2-r1-20261212T121025Z.json --model 1

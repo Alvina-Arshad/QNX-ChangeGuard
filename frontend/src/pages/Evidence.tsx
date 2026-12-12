@@ -34,6 +34,7 @@ export function EvidenceTab() {
   const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const runtime = (list.data ?? []).filter((e) => e.provenance === "runtime");
+  const readOnly = !!health.data?.public_demo;
   const current = (selected && runtime.some((e) => e.fingerprint === selected) ? selected : undefined) ?? runtime[0]?.fingerprint;
 
   const onFiles = async (files: FileList | null) => {
@@ -62,9 +63,13 @@ export function EvidenceTab() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[13px] text-fg-muted">Bundles recorded by <Mono>qnx/scripts/run_experiments.sh</Mono> on a QNX 8.0 target. Synthetic bundles are rejected.</p>
         <input ref={fileRef} type="file" accept=".json,application/json" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} aria-label="Evidence bundle files" />
-        <Button variant="primary" icon={<Upload className="size-3.5" />} onClick={() => fileRef.current?.click()} disabled={importing}>
-          {importing ? "Importing…" : "Import evidence bundle"}
-        </Button>
+        {readOnly ? (
+          <span className="text-[12.5px] text-fg-muted">Read-only in the public demo</span>
+        ) : (
+          <Button variant="primary" icon={<Upload className="size-3.5" />} onClick={() => fileRef.current?.click()} disabled={importing}>
+            {importing ? "Importing…" : "Import evidence bundle"}
+          </Button>
+        )}
       </div>
       {importErr && <Callout tone="bad" title="Import rejected"><pre className="whitespace-pre-wrap font-sans">{importErr}</pre></Callout>}
 
@@ -94,7 +99,7 @@ export function EvidenceTab() {
             </ul>
           </Card>
           <div className="min-h-0 min-w-0 overflow-auto rounded-xl" role="region" aria-label="Experiment detail" tabIndex={0}>
-            {current && <Detail fp={current} model={model} onModel={setModel} onDeleted={() => { setSelected(undefined); list.reload(); health.reload(); }} />}
+            {current && <Detail fp={current} model={model} onModel={setModel} readOnly={readOnly} onDeleted={() => { setSelected(undefined); list.reload(); health.reload(); }} />}
           </div>
         </div>
       )}
@@ -162,13 +167,13 @@ export function TermWindow({ title, children }: { title: string; children: React
   );
 }
 
-function Detail({ fp, model, onModel, onDeleted }: { fp: string; model: ModelId; onModel: (m: ModelId) => void; onDeleted: () => void }) {
+function Detail({ fp, model, onModel, onDeleted, readOnly }: { fp: string; model: ModelId; onModel: (m: ModelId) => void; onDeleted: () => void; readOnly?: boolean }) {
   const d = useAsync(() => api.getEvidence(fp, model), [fp, model]);
   if (d.loading && !d.data) return <Skeleton className="h-80" />;
   if (d.error) return <ErrorState error={d.error} onRetry={d.reload} />;
   if (!d.data) return null;
   const v = d.data.validation;
-  const del = async () => {
+  const delFn = readOnly ? undefined : async () => {
     if (!confirm(`Delete experiment ${d.data!.bundle.experiment_id} from the local evidence store?`)) return;
     await api.deleteEvidence(fp);
     onDeleted();
@@ -176,7 +181,7 @@ function Detail({ fp, model, onModel, onDeleted }: { fp: string; model: ModelId;
   return (
     <div className="space-y-[var(--d-gap)]">
       <div className="grid grid-cols-1 gap-[var(--d-gap)] 2xl:grid-cols-[380px_minmax(0,1fr)]">
-        <Provenance d={d.data} onDelete={del} />
+        <Provenance d={d.data} onDelete={delFn} />
         {"error" in v ? <ErrorState error={new Error(v.error)} /> : <Comparison v={v} model={model} onModel={onModel} />}
       </div>
       <Timeline b={d.data.bundle} />
@@ -186,11 +191,11 @@ function Detail({ fp, model, onModel, onDeleted }: { fp: string; model: ModelId;
   );
 }
 
-function Provenance({ d, onDelete }: { d: EvidenceDetail; onDelete: () => void }) {
+function Provenance({ d, onDelete }: { d: EvidenceDetail; onDelete?: () => void }) {
   const b = d.bundle;
   const env = b.environment;
   return (
-    <Card title="Evidence provenance" actions={<><ProvenanceBadge kind="runtime" /><Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} onClick={onDelete} title="Delete from local store" /></>}>
+    <Card title="Evidence provenance" actions={<><ProvenanceBadge kind="runtime" />{onDelete && <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} onClick={onDelete} title="Delete from local store" />}</>}>
       <KV items={[
         ["Experiment", <Mono key="e">{b.experiment_id}</Mono>],
         ["Operation", <Mono key="o">{b.command}</Mono>],

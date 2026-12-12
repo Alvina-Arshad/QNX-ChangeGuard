@@ -76,6 +76,9 @@ The host never connects to a target. Details: [docs/ARCHITECTURE.md](docs/ARCHIT
 | **A. Host tool** (5 minutes) | Python ≥ 3.11, Node ≥ 22.12. **No QNX, no account, no paid service** | The full dashboard, CLI and Action, with all real QNX evidence already in `evidence/` |
 | **B. Reproduce the experiments** | An x86_64 Linux/Windows host with QNX SDP 8.0 (free non-commercial licence) and a QNX 8.0 VM | New runtime bundles from your own target, imported into the same views |
 
+No install at all: a read-only public demo of the dashboard can be hosted from this repository's `Dockerfile`
+(see [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md)). It shows the same 42 real runs; evidence import is disabled there.
+
 Path A is below. Path B: [docs/QNX_SETUP.md](docs/QNX_SETUP.md) and the [codelab](docs/CODELAB.md).
 After starting the server, open **Runtime validation → Experiment matrix** to inspect the captured evidence;
 `changeguard evidence validate evidence/<id>.json` checks any bundle from the command line.
@@ -264,6 +267,7 @@ exactly this way, from a Windows x86_64 host with the QNX Toolkit VirtualBox tar
 - [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md): research questions, hypotheses, recorded predictions, results (development and holdout) and threats to validity
 - [Codelab](https://alvina-arshad.github.io/QNX-ChangeGuard/) ([source](docs/CODELAB.md)): tutorial, from SLM semantics to a holdout-validated model on QNX 8.0
 - [docs/DEMO.md](docs/DEMO.md): demonstration script (under 3 minutes)
+- [docs/PUBLIC_DEMO.md](docs/PUBLIC_DEMO.md): the opt-in, read-only hosted demo mode (Docker, Render free plan)
 - [docs/QNX_SETUP.md](docs/QNX_SETUP.md): obtaining SDP 8.0 and a QNX 8.0 virtual target
 - [PROJECT_STATUS.md](PROJECT_STATUS.md): what is done, what is verified, known limitations
 - [evidence/README.md](evidence/README.md): the 42 recorded runs

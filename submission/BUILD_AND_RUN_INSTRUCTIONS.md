@@ -55,8 +55,8 @@ changeguard serve
 ### Tests
 
 ```sh
-cd backend && ../.venv/bin/pytest -q      # 163 passed
-cd frontend && npm test                    # 34 passed
+cd backend && ../.venv/bin/pytest -q      # 169 passed
+cd frontend && npm test                    # 35 passed
 cd frontend && npm run build               # type check + production build
 ```
 

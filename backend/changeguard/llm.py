@@ -34,7 +34,8 @@ class LlmUnavailable(RuntimeError):
 
 
 def status() -> dict:
-    enabled = os.environ.get("CHANGEGUARD_LLM") == "anthropic"
+    # Never in the public demo: visitors' configuration content must not leave the server.
+    enabled = os.environ.get("CHANGEGUARD_LLM") == "anthropic" and os.environ.get("CHANGEGUARD_PUBLIC") != "1"
     try:
         import anthropic  # noqa: F401
         installed = True
