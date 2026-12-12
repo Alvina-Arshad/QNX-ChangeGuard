@@ -1,11 +1,13 @@
 # id	config	target	op	flags	repeats	description
 E1	baseline.xml	cg_logger	restart	plain	3	Q-STATELESS: plain restart of a server with only stateless dependents
 E2	baseline.xml	cg_logger	restart	-s	3	Q-STATELESS control: same restart with -s (stateless ignored)
-E3	updated.xml	cg_logger	restart	-s	3	Updated config: alert holds a session with the logger
-E4	baseline.xml	cg_sensor	restart	-s	3	Session chain: sensor -> processor -> alert
-E5	probe-default-state.xml	cg_processor	restart	-s	3	Q-DEFAULT-STATE: display -> processor has no state attribute
-E6	updated.xml	cg_logger	restart	plain	3	Updated config, plain restart (combines session and stateless edges)
-E7	baseline.xml	cg_processor	stop	-s	3	Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?
-E8	baseline.xml	cg_logger	stop	-s	3	Q-STATELESS-STOP-S: stop -s counterpart of E2; are the stateless dependents stopped?
-E9	baseline.xml	cg_logger	stop	plain	3	Control for E8: plain stop of the logger
-E10	baseline.xml	cg_sensor	restart	plain	3	Mixed chain without -s: processor and alert hold sessions, display is stateless (pair with E4)
+E3	updated.xml	cg_logger	restart	plain	3	Updated config, plain restart: alert now holds a session with the logger (compare E1)
+E4	updated.xml	cg_logger	restart	-s	3	Updated config, restart -s: does the E2 observation hold after the dependency change? (compare E2, E3)
+E5a	mixed.xml	cg_hub	restart	plain	3	Mixed chains, plain restart: does propagation cross a stateless boundary?
+E5b	mixed.xml	cg_hub	restart	-s	3	Mixed chains, restart -s (compare E5a)
+E6a	baseline.xml	cg_logger	stop	plain	3	Stop vs restart: plain stop, counterpart of E1
+E6b	baseline.xml	cg_logger	stop	-s	3	Q-STATELESS-STOP-S: stop -s, counterpart of E2
+E6c	mixed.xml	cg_hub	stop	plain	3	Stop vs restart on mixed chains: counterpart of E5a
+E6d	mixed.xml	cg_hub	stop	-s	3	Stop -s on mixed chains: counterpart of E5b
+E7	probe-default-state.xml	cg_processor	restart	-s	3	Optional, Q-DEFAULT-STATE: display -> processor has no state attribute
+E8	baseline.xml	cg_processor	stop	-s	3	Optional, Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?

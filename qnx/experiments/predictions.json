@@ -1,0 +1,660 @@
+{
+  "schema": "changeguard.predictions/v1",
+  "conditions": {
+    "E1": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": true,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "baseline.xml",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "operation": "restart",
+      "target": "cg_logger",
+      "ignore_stateless": false,
+      "command": "slmctl \"restart cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [],
+          "possible": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "possible",
+            "cg_display": "possible",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        },
+        "2": {
+          "certain": [],
+          "possible": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "possible",
+            "cg_display": "possible",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        }
+      }
+    },
+    "E2": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": true,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "baseline.xml",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "operation": "restart",
+      "target": "cg_logger",
+      "ignore_stateless": true,
+      "command": "slmctl \"restart -s cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [],
+          "possible": [],
+          "unaffected": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "unaffected",
+            "cg_display": "unaffected",
+            "cg_logger": "target",
+            "cg_processor": "unaffected",
+            "cg_sensor": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [],
+          "possible": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "possible",
+            "cg_display": "possible",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        }
+      }
+    },
+    "E3": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "updated.xml",
+      "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+      "operation": "restart",
+      "target": "cg_logger",
+      "ignore_stateless": false,
+      "command": "slmctl \"restart cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_alert",
+            "cg_display"
+          ],
+          "possible": [
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "certain",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_alert",
+            "cg_display"
+          ],
+          "possible": [
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "certain",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        }
+      }
+    },
+    "E4": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "updated.xml",
+      "config_sha256": "15bb1228f7b271030e134c6e9b6351ae49dffd17bd21ff9ecb008d7b47b216f7",
+      "operation": "restart",
+      "target": "cg_logger",
+      "ignore_stateless": true,
+      "command": "slmctl \"restart -s cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_alert",
+            "cg_display"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "certain",
+            "cg_logger": "target",
+            "cg_processor": "unaffected",
+            "cg_sensor": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_alert",
+            "cg_display"
+          ],
+          "possible": [
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "certain",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        }
+      }
+    },
+    "E5a": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "mixed.xml",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "operation": "restart",
+      "target": "cg_hub",
+      "ignore_stateless": false,
+      "command": "slmctl \"restart cg_hub\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "unaffected": [
+            "cg_control"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "possible",
+            "cg_stl_a": "possible",
+            "cg_stl_sess": "possible"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "unaffected": [
+            "cg_control"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "possible",
+            "cg_stl_a": "possible",
+            "cg_stl_sess": "possible"
+          }
+        }
+      }
+    },
+    "E5b": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "mixed.xml",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "operation": "restart",
+      "target": "cg_hub",
+      "ignore_stateless": true,
+      "command": "slmctl \"restart -s cg_hub\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_control",
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "unaffected",
+            "cg_stl_a": "unaffected",
+            "cg_stl_sess": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "unaffected": [
+            "cg_control"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "possible",
+            "cg_stl_a": "possible",
+            "cg_stl_sess": "possible"
+          }
+        }
+      }
+    },
+    "E6a": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "baseline.xml",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "operation": "stop",
+      "target": "cg_logger",
+      "ignore_stateless": false,
+      "command": "slmctl \"stop cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [],
+          "possible": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "possible",
+            "cg_display": "possible",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        },
+        "2": {
+          "certain": [],
+          "possible": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "unaffected": [],
+          "outcomes": {
+            "cg_alert": "possible",
+            "cg_display": "possible",
+            "cg_logger": "target",
+            "cg_processor": "possible",
+            "cg_sensor": "possible"
+          }
+        }
+      }
+    },
+    "E6b": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "baseline.xml",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "operation": "stop",
+      "target": "cg_logger",
+      "ignore_stateless": true,
+      "command": "slmctl \"stop -s cg_logger\"",
+      "models": {
+        "1": {
+          "certain": [],
+          "possible": [],
+          "unaffected": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "unaffected",
+            "cg_display": "unaffected",
+            "cg_logger": "target",
+            "cg_processor": "unaffected",
+            "cg_sensor": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [],
+          "possible": [],
+          "unaffected": [
+            "cg_alert",
+            "cg_display",
+            "cg_processor",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "unaffected",
+            "cg_display": "unaffected",
+            "cg_logger": "target",
+            "cg_processor": "unaffected",
+            "cg_sensor": "unaffected"
+          }
+        }
+      }
+    },
+    "E6c": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "mixed.xml",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "operation": "stop",
+      "target": "cg_hub",
+      "ignore_stateless": false,
+      "command": "slmctl \"stop cg_hub\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "unaffected": [
+            "cg_control"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "possible",
+            "cg_stl_a": "possible",
+            "cg_stl_sess": "possible"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "unaffected": [
+            "cg_control"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "possible",
+            "cg_stl_a": "possible",
+            "cg_stl_sess": "possible"
+          }
+        }
+      }
+    },
+    "E6d": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "mixed.xml",
+      "config_sha256": "de5bea6ebc8973a0ff1e8821a507a62aaaadb8758b461731c9878314e89993dc",
+      "operation": "stop",
+      "target": "cg_hub",
+      "ignore_stateless": true,
+      "command": "slmctl \"stop -s cg_hub\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_control",
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "unaffected",
+            "cg_stl_a": "unaffected",
+            "cg_stl_sess": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_sess_a",
+            "cg_sess_b"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_control",
+            "cg_sess_stl",
+            "cg_stl_a",
+            "cg_stl_sess"
+          ],
+          "outcomes": {
+            "cg_control": "unaffected",
+            "cg_hub": "target",
+            "cg_sess_a": "certain",
+            "cg_sess_b": "certain",
+            "cg_sess_stl": "unaffected",
+            "cg_stl_a": "unaffected",
+            "cg_stl_sess": "unaffected"
+          }
+        }
+      }
+    },
+    "E7": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "probe-default-state.xml",
+      "config_sha256": "141d324fd1689bf0de8eef2fe9a9a534b92d82e8532c64e2a8fd357eb8d45607",
+      "operation": "restart",
+      "target": "cg_processor",
+      "ignore_stateless": true,
+      "command": "slmctl \"restart -s cg_processor\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_alert"
+          ],
+          "possible": [
+            "cg_display"
+          ],
+          "unaffected": [
+            "cg_logger",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "possible",
+            "cg_logger": "unaffected",
+            "cg_processor": "target",
+            "cg_sensor": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_alert"
+          ],
+          "possible": [
+            "cg_display"
+          ],
+          "unaffected": [
+            "cg_logger",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "possible",
+            "cg_logger": "unaffected",
+            "cg_processor": "target",
+            "cg_sensor": "unaffected"
+          }
+        }
+      }
+    },
+    "E8": {
+      "recorded_at": "2026-12-12T12:49:31+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2"
+      ],
+      "config": "baseline.xml",
+      "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+      "operation": "stop",
+      "target": "cg_processor",
+      "ignore_stateless": true,
+      "command": "slmctl \"stop -s cg_processor\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_alert"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_display",
+            "cg_logger",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "unaffected",
+            "cg_logger": "unaffected",
+            "cg_processor": "target",
+            "cg_sensor": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_alert"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_display",
+            "cg_logger",
+            "cg_sensor"
+          ],
+          "outcomes": {
+            "cg_alert": "certain",
+            "cg_display": "unaffected",
+            "cg_logger": "unaffected",
+            "cg_processor": "target",
+            "cg_sensor": "unaffected"
+          }
+        }
+      }
+    }
+  }
+}
