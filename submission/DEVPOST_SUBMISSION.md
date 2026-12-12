@@ -53,6 +53,7 @@ REST API
 | Field | Value |
 |---|---|
 | Repository ("Try it out") | https://github.com/Alvina-Arshad/QNX-ChangeGuard |
+| Live demo (read-only, free plan: first load can take about a minute) | https://qnx-changeguard.onrender.com |
 | Codelab / tutorial URL | https://alvina-arshad.github.io/QNX-ChangeGuard/ |
 | Release | https://github.com/Alvina-Arshad/QNX-ChangeGuard/releases (latest) |
 | Video | *your YouTube link* |

@@ -16,6 +16,16 @@ The tool used throughout is **QNX ChangeGuard**, an open-source host tool (Apach
 <https://github.com/Alvina-Arshad/QNX-ChangeGuard>. Every output and result in this tutorial was produced by
 running the commands shown. Where something has not been verified, the text says so.
 
+<p class="cta">
+  <a class="btn primary" href="#learning-objectives">Start codelab</a>
+  <a class="btn" href="https://qnx-changeguard.onrender.com">Open live application</a>
+  <a class="btn" href="https://github.com/Alvina-Arshad/QNX-ChangeGuard">View GitHub repository</a>
+</p>
+
+*The live application is a read-only public demo of ChangeGuard on a free hosting plan: the first visit after a
+pause can take about a minute to load. It shows the same 42 real runs; evidence import is disabled there, and
+anything you upload is visible to other visitors. For your own configurations, install it locally (Part 3).*
+
 > **You can follow this page without running anything.** Parts 1–5 and 10–12 need only a Mac, Linux or Windows
 > machine with Python 3.11. Part 6 needs a QNX 8.0 target. Its real results are committed to the repository, so
 > Parts 7–9 work without one.
@@ -133,6 +143,27 @@ dependencies when stopping") would have nothing to do. The documentation therefo
 
 Hold that thought. Part 7 settles it for one target, with evidence.
 
+**Preview: what our tested target did.** The diagram below shows a mixed configuration
+([`mixed.xml`](https://github.com/Alvina-Arshad/QNX-ChangeGuard/blob/main/qnx/configs/mixed.xml)) and the outcome of
+restarting `cg_hub` with and without `-s`. Switch between the two commands to compare.
+
+<div class="dep-demo" id="dep-demo" markdown="1">
+
+*Observed on our tested QNX 8.0 target (one VirtualBox VM, `slm` TAGID `QNXOS_800-135`), experiments E5a and E5b,
+3 runs each with identical outcomes. This illustrates observed behaviour on that target, not documented or
+universal QNX behaviour.*
+
+| Component | Edge to its prerequisite | `restart cg_hub` (E5a) | `restart -s cg_hub` (E5b) |
+|---|---|---|---|
+| `cg_sess_a` | session → `cg_hub` | restarted | restarted |
+| `cg_sess_b` | session → `cg_sess_a` | restarted | restarted |
+| `cg_sess_stl` | stateless → `cg_sess_a` | kept running | restarted |
+| `cg_stl_a` | stateless → `cg_hub` | kept running | restarted |
+| `cg_stl_sess` | session → `cg_stl_a` | kept running | restarted |
+| `cg_control` | none (control) | kept running | kept running |
+
+</div>
+
 ## Part 3: Install ChangeGuard
 
 > 🖥️ **Host only**: no QNX needed.
@@ -187,7 +218,8 @@ The line to notice is `cg_logger: certain 0 → 2`. After this change, restartin
 down `cg_alert` and `cg_display`, the alarm path. A diff of the XML shows one changed word; the review explains
 its consequence.
 
-In the UI, select **Load demonstration pair**, then open **Overview** and **Configuration review**:
+In the UI (your local install, or the [live application](https://qnx-changeguard.onrender.com) without installing
+anything), select **Load demonstration pair**, then open **Overview** and **Configuration review**:
 
 ![Overview of the demonstration change](images/01-overview.png)
 
@@ -233,12 +265,12 @@ In `baseline.xml` all four other services depend on `cg_logger` only through `st
 If you chose reading 2, you predicted that all four restart. Part 7.1 shows what the real target did.
 </details>
 
-The **Service architecture** screen shows the same prediction on the dependency graph. Solid red borders will
+The **Service architecture** screen ([live application](https://qnx-changeguard.onrender.com/architecture)) shows the same prediction on the dependency graph. Solid red borders will
 stop; dashed borders may stop; each affected service lists its dependency path:
 
 ![Service architecture with a simulated restart of cg_logger](images/03-service-architecture.png)
 
-The **Impact simulator** lets you change one dependency hypothetically and see the blast radius change, without
+The **Impact simulator** ([live application](https://qnx-changeguard.onrender.com/simulator)) lets you change one dependency hypothetically and see the blast radius change, without
 modifying the stored configuration.
 
 ## Part 6: Run a real experiment on QNX 8.0
@@ -273,6 +305,22 @@ true readiness signal. Each service also writes its own lifecycle log (`START`, 
 source ~/qnx800/qnxsdp-env.sh            # Windows: C:\Users\<you>\qnx800\qnxsdp-env.bat, then Git Bash
 export CG_TARGET=root@192.168.56.101     # your target's address
 qnx/scripts/run_experiments.sh E1 E2     # builds with qcc, deploys, runs 3 repetitions of each
+```
+
+On a **Windows** host (the setup used for every result in this tutorial), open **Command Prompt**, load the SDP
+environment and start Git Bash *from that same window*, so that `qcc` and `make` stay on the `PATH`:
+
+```bat
+C:\Users\<you>\qnx800\qnxsdp-env.bat
+"C:\Program Files\Git\bin\bash.exe"
+```
+
+Then, in Git Bash:
+
+```sh
+cd /c/Users/<you>/QNX-ChangeGuard
+export CG_TARGET=root@192.168.56.101     # the VM's host-only address
+qnx/scripts/run_experiments.sh E1 E2
 ```
 
 For each run the target script:
@@ -438,7 +486,8 @@ v3 made no wrong firm prediction on a configuration it had never seen; v2 would 
 again, and v1 for both `-s` conditions. Two caveats belong next to that result. v3 left vision and gripper as
 *possible* in every condition (24 component-runs), so it was never wrong partly because it did not commit
 there; R1 did commit and was right 96 of 96 times. And this is still one target with one `slm` build.
-In the app: **Runtime validation → Experiment matrix → Model evolution**, and the E9 conditions.
+In the app: **Runtime validation → Experiment matrix → Model evolution**, and the E9 conditions
+([open in the live application](https://qnx-changeguard.onrender.com/validation?tab=experiments)).
 <!-- /HOLDOUT-RESULTS -->
 
 ## Part 10: CI/CD integration

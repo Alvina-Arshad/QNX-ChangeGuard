@@ -41,7 +41,7 @@ a:hover { color: var(--accent); }
 .fill { display: block; height: 100%; width: 0; background: #2dd4bf; transition: width .2s; }
 .gh { color: var(--nav-fg); font-size: 13.5px; text-decoration: none; border: 1px solid #2b3a55; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
 .gh:hover { color: #fff; border-color: #44587a; }
-body:not(.js) .gh { margin-left: auto; }
+body:not(.js) .gh.live { margin-left: auto; }
 
 /* Layout */
 .layout { display: block; }
@@ -180,6 +180,47 @@ details.solution > summary { color: var(--accent-strong); }
 .complete-row label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; color: var(--fg); }
 .complete-row input { accent-color: var(--accent); width: 16px; height: 16px; }
 
+/* Call to action */
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 10px; }
+.cta .btn { text-decoration: none; }
+.cta + p { font-size: 13.5px; color: var(--muted); }
+.gh.live { background: var(--accent); border-color: var(--accent); color: #fff; }
+.gh.live:hover { background: var(--accent-strong); color: #fff; }
+
+/* Part 2 dependency diagram */
+.dep-demo { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 18px; background: var(--sunken); }
+.dd-badge { display: inline-block; font-size: 12.5px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 3px 10px; border-radius: 99px; margin-bottom: 12px; }
+.dd-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.dd-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font: inherit; }
+.dd-btn code { border: 0; background: none; padding: 0; font-size: 13px; }
+.dd-btn small { font-size: 12px; color: var(--muted); }
+.dd-btn[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.dd-figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.dd-figure svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.dd-edge { stroke: var(--muted); stroke-width: 1.8; }
+.dd-edge.stateless { stroke-dasharray: 6 5; }
+.dd-head { fill: var(--muted); }
+.dd-elabel { font: 11px var(--font); fill: var(--muted); }
+.dd-node rect { fill: var(--surface); stroke: var(--ok); stroke-width: 1.8; transition: fill .2s, stroke .2s; }
+.dd-node .dd-name { font: 600 13px var(--mono); fill: var(--fg); }
+.dd-node .dd-state { font: 11px var(--font); fill: var(--ok); }
+.dd-node[data-state="restarted"] rect { fill: var(--bad-soft); stroke: var(--bad); }
+.dd-node[data-state="restarted"] .dd-state { fill: var(--bad); }
+.dd-node.target rect { stroke-width: 2.6; }
+.dd-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin: 10px 2px 4px; }
+.dd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 10px; border-radius: 3px; border: 1.8px solid; display: inline-block; }
+.sw.restarted { border-color: var(--bad); background: var(--bad-soft); }
+.sw.running { border-color: var(--ok); background: var(--surface); }
+.ln { width: 22px; border-top: 2px solid var(--muted); display: inline-block; }
+.ln.stateless { border-top-style: dashed; }
+.dd-hint { display: none; font-size: 12.5px; color: var(--muted); margin: 6px 2px 0; }
+@media (max-width: 600px) { .dd-hint { display: block; } }
+.dd-caption { margin: 8px 2px 10px; font-size: 14.5px; }
+.dd-note { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.dd-table { background: var(--surface); }
+.dd-table table { margin: 10px 16px 14px; font-size: 13.5px; }
+
 /* Responsive */
 @media (max-width: 960px) {
   .menu { display: inline-flex; }
@@ -194,7 +235,8 @@ details.solution > summary { color: var(--accent-strong); }
   h2 { font-size: 21px; }
 }
 @media (max-width: 560px) {
-  .gh, .brand-sub { display: none; }
+  .gh:not(.live), .brand-sub { display: none; }
+  .gh.live { padding: 5px 10px; }
   .topbar-progress .label { display: none; }
   .js .pager { flex-direction: column; }
   .pager a.next { text-align: left; }

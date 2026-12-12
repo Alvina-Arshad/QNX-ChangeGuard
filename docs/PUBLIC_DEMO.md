@@ -1,5 +1,7 @@
 # Hosted public demo
 
+Live at **<https://qnx-changeguard.onrender.com>** (Render free plan, built from `main`).
+
 ChangeGuard is a local developer tool. By default `changeguard serve` binds to `127.0.0.1`. The hosted demo is a
 separate, opt-in mode so that people can try the dashboard without installing anything.
 

@@ -127,7 +127,7 @@
   }
 
   // ---- 3. Code blocks: language tag and copy button.
-  var LANG = { sh: "Shell", text: "Output", xml: "XML", c: "C", yaml: "YAML" };
+  var LANG = { sh: "Shell", text: "Output", xml: "XML", c: "C", yaml: "YAML", bat: "Command Prompt" };
   Array.prototype.forEach.call(content.querySelectorAll("div.highlighter-rouge"), function (block) {
     var m = /language-(\w+)/.exec(block.className);
     var lang = m ? m[1] : "";
@@ -154,6 +154,130 @@
     block.insertBefore(bar, block.firstChild);
     block.classList.add("has-head");
   });
+  function buildDemo(host) {
+    var N = {
+      cg_hub: [320, 46, "cg_hub", "target"], cg_sess_a: [180, 140, "cg_sess_a"], cg_stl_a: [460, 140, "cg_stl_a"],
+      cg_sess_b: [95, 238, "cg_sess_b"], cg_sess_stl: [265, 238, "cg_sess_stl"], cg_stl_sess: [460, 238, "cg_stl_sess"],
+      cg_control: [590, 46, "cg_control"]
+    };
+    var E = [["cg_sess_a", "cg_hub", "session"], ["cg_sess_b", "cg_sess_a", "session"], ["cg_sess_stl", "cg_sess_a", "stateless"],
+             ["cg_stl_a", "cg_hub", "stateless"], ["cg_stl_sess", "cg_stl_a", "session"]];
+    var RUNS = {
+      plain: { id: "E5a", cmd: 'slmctl "restart cg_hub"', down: ["cg_sess_a", "cg_sess_b"],
+        text: "Only the session chain restarted: cg_sess_a and cg_sess_b. Propagation stopped at both stateless edges: cg_sess_stl, cg_stl_a and cg_stl_sess (behind cg_stl_a) kept running, as did the control." },
+      s: { id: "E5b", cmd: 'slmctl "restart -s cg_hub"', down: ["cg_sess_a", "cg_sess_b", "cg_sess_stl", "cg_stl_a", "cg_stl_sess"],
+        text: "With -s, the stateless edges propagated too: all five dependents restarted, including cg_stl_sess behind a stateless edge. Only the control, with no dependency, kept running." }
+    };
+    var svgNS = "http://www.w3.org/2000/svg";
+    var wrap = document.createElement("div");
+    wrap.className = "dd";
+    var toggle = document.createElement("div");
+    toggle.className = "dd-toggle";
+    toggle.setAttribute("role", "radiogroup");
+    toggle.setAttribute("aria-label", "Command");
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 680 290");
+    svg.setAttribute("role", "img");
+    var defs = document.createElementNS(svgNS, "defs");
+    defs.innerHTML = '<marker id="dd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dd-head"/></marker>';
+    svg.appendChild(defs);
+    E.forEach(function (e) {
+      var a = N[e[0]], b = N[e[1]];
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
+      var ux = dx / len, uy = dy / len;
+      var line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", a[0] + ux * 30); line.setAttribute("y1", a[1] + uy * 24);
+      line.setAttribute("x2", b[0] - ux * 30); line.setAttribute("y2", b[1] - uy * 24);
+      line.setAttribute("class", "dd-edge " + e[2]);
+      line.setAttribute("marker-end", "url(#dd-arrow)");
+      svg.appendChild(line);
+      var t = document.createElementNS(svgNS, "text");
+      t.setAttribute("x", (a[0] + b[0]) / 2 + (dx > 0 ? -8 : 8));
+      t.setAttribute("y", (a[1] + b[1]) / 2 - 4);
+      t.setAttribute("text-anchor", dx > 0 ? "end" : "start");
+      t.setAttribute("class", "dd-elabel");
+      t.textContent = e[2];
+      svg.appendChild(t);
+    });
+    var nodes = {};
+    Object.keys(N).forEach(function (k) {
+      var n = N[k];
+      var g = document.createElementNS(svgNS, "g");
+      g.setAttribute("class", "dd-node" + (n[3] ? " target" : ""));
+      var r = document.createElementNS(svgNS, "rect");
+      r.setAttribute("x", n[0] - 62); r.setAttribute("y", n[1] - 22); r.setAttribute("width", 124); r.setAttribute("height", 44); r.setAttribute("rx", 9);
+      var t = document.createElementNS(svgNS, "text");
+      t.setAttribute("x", n[0]); t.setAttribute("y", n[1] - 3); t.setAttribute("text-anchor", "middle"); t.setAttribute("class", "dd-name");
+      t.textContent = n[2];
+      var st = document.createElementNS(svgNS, "text");
+      st.setAttribute("x", n[0]); st.setAttribute("y", n[1] + 13); st.setAttribute("text-anchor", "middle"); st.setAttribute("class", "dd-state");
+      g.appendChild(r); g.appendChild(t); g.appendChild(st);
+      svg.appendChild(g);
+      nodes[k] = { g: g, st: st };
+    });
+    var legend = document.createElement("div");
+    legend.className = "dd-legend";
+    legend.innerHTML = '<span><i class="sw restarted"></i>restarted</span><span><i class="sw running"></i>kept running</span>' +
+      '<span><i class="ln session"></i>session</span><span><i class="ln stateless"></i>stateless</span>' +
+      "<span>Arrows point from a dependent to its prerequisite.</span>";
+    var caption = document.createElement("p");
+    caption.className = "dd-caption";
+    caption.setAttribute("aria-live", "polite");
+    var buttons = {};
+    ["plain", "s"].forEach(function (key) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.className = "dd-btn";
+      b.innerHTML = "<code></code><small></small>";
+      b.querySelector("code").textContent = RUNS[key].cmd;
+      b.querySelector("small").textContent = RUNS[key].id + " · 3 runs";
+      b.addEventListener("click", function () { set(key); });
+      toggle.appendChild(b);
+      buttons[key] = b;
+    });
+    function set(key) {
+      var run = RUNS[key];
+      Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute("aria-checked", String(k === key)); });
+      Object.keys(nodes).forEach(function (k) {
+        var down = k === "cg_hub" || run.down.indexOf(k) >= 0;
+        nodes[k].g.setAttribute("data-state", down ? "restarted" : "running");
+        nodes[k].st.textContent = k === "cg_hub" ? "restarted (target)" : down ? "restarted" : "kept running";
+      });
+      svg.setAttribute("aria-label", run.cmd + ": " + run.text);
+      caption.innerHTML = "<strong>" + run.id + " observed:</strong> ";
+      caption.appendChild(document.createTextNode(run.text));
+    }
+    var note = host.querySelector("p");
+    var table = host.querySelector("table");
+    wrap.appendChild(toggle);
+    var figure = document.createElement("div");
+    figure.className = "dd-figure";
+    figure.appendChild(svg);
+    wrap.appendChild(figure);
+    var hint = document.createElement("p");
+    hint.className = "dd-hint";
+    hint.textContent = "Scroll the diagram sideways to see every service, or open the table below.";
+    wrap.appendChild(hint);
+    wrap.appendChild(legend);
+    wrap.appendChild(caption);
+    host.innerHTML = "";
+    var badge = document.createElement("div");
+    badge.className = "dd-badge";
+    badge.textContent = "Observed on our tested QNX 8.0 target · not universal QNX behaviour";
+    host.appendChild(badge);
+    host.appendChild(wrap);
+    if (note) { note.className = "dd-note"; host.appendChild(note); }
+    if (table) {
+      var d = document.createElement("details");
+      d.className = "dd-table";
+      d.innerHTML = "<summary>Observed results as a table</summary>";
+      d.appendChild(table);
+      host.appendChild(d);
+    }
+    set("plain");
+  }
+
   function copy(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
     return new Promise(function (resolve, reject) {
@@ -279,6 +403,10 @@
     if (first) first.parentNode.insertBefore(score, first);
     score.textContent = "Choose an answer for each question, then check it. Nothing is sent anywhere.";
   }
+
+  // ---- 5b. Part 2 diagram: observed outcomes of E5a / E5b on mixed.xml (evidence/E5a-*, evidence/E5b-*).
+  var demo = document.getElementById("dep-demo");
+  if (demo) buildDemo(demo);
 
   // ---- 6. External links open in a new tab.
   Array.prototype.forEach.call(content.querySelectorAll("a[href^='http']"), function (a) {
