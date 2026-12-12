@@ -7,7 +7,16 @@ Last updated: **2026-12-12**. Submission deadline: 2026-12-15 20:00 CET.
 The host application is complete and verified on macOS (Apple M1): analysis engine, API, dashboard,
 CLI, GitHub Action, reports and assistant. The QNX runtime part (native services, isolated SLM
 experiment, evidence import, validation) has now produced **real runtime evidence**: experiment E1
-and E2 each ran 3 times on a QNX 8.0 virtual target. E3–E6 have not been run.
+and E2 each ran 3 times on a QNX 8.0 virtual target. E3–E10 have not been run.
+
+**Model refined from evidence (2026-12-12).** E2 contradicted the original prediction model (v1) for
+`restart -s`. Model v2 is now the default: with `restart -s`, stateless dependents are *possible*
+(question Q-STATELESS-WITH-S), not certainly unaffected. v1 stays selectable everywhere (API `model=1`,
+CLI `--model 1`, Evidence switch), so the original discrepancy remains reproducible from the unchanged
+bundles. `stop -s` is deliberately not changed (no `stop -s` evidence; flagged Q-STATELESS-STOP-S,
+planned as E8/E9). The **Experimental findings** tab in Runtime validation shows documented semantics,
+the v1 prediction, the observed PIDs and lifecycle events, the v2 prediction, both model versions, the raw
+`slmctl` output and the limitations. This is an engineering discovery about our model, not a reported QNX defect.
 
 E1 (`restart cg_logger`, no `-s`, baseline.xml, config sha256 `71e62054e80d…`) was run **3 times** on
 2026-12-11 (22:55 UTC) on a QNX Toolkit VirtualBox target (QNX 8.0.0 x86_64, SDP 8.0 Build 141, Windows 11 host).
@@ -22,10 +31,11 @@ target, and contradicted the static model. All three runs: `slmctl … restart -
 components got new PIDs. Within about 20 ms of the command, SIGTERM reached `cg_logger`, `cg_alert`, `cg_display` and
 `cg_processor`; `cg_sensor` was stopped about 100 ms later, after the new `cg_logger` had started; then sensor,
 processor, alert and display started in dependency order (last start about 0.45 s after the command). ChangeGuard
-rates every E2 run *DISCREPANCIES*: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
+rates every E2 run *DISCREPANCIES* under model v1: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
 Taken together, E1 and E2 show the opposite of the model's reading of `-s` for this configuration on this target:
-without `-s` the stateless dependents were left running; with `-s` they were restarted. The static model has
-**not** been changed; the discrepancy is shown as found.
+without `-s` the stateless dependents were left running; with `-s` they were restarted. These verdicts are
+against the original model (v1), which is preserved; model v2 (2026-12-12) treats restart -s stateless
+dependents as *possible* (see docs/EXPERIMENTS.md, Experimental finding).
 
 ## Milestones
 
@@ -35,8 +45,8 @@ without `-s` the stateless dependents were left running; with `-s` they were res
 | M1 | Secure SLM parser and semantic diff | ✅ done, tested |
 | M2 | Dependency graph and restart-impact prediction (certain/possible, both `-s` modes) | ✅ done, tested |
 | M3 | CLI and GitHub Action with configurable gates | ✅ done, tested locally; action simulated from a non-editable install (not yet run on GitHub) |
-| M4 | Native QNX services, isolated SLM experiment, host driver | ✅ compiled with qcc and run on QNX 8.0 (Toolkit VirtualBox target, Windows host): E1 × 3, E2 × 3. E3–E6 not run yet |
-| M5 | Evidence import and prediction validation | ✅ done; tested with synthetic bundles and with 6 real bundles (E1 × 3 consistent, E2 × 3 with discrepancies; imported, validated, shown in the UI) |
+| M4 | Native QNX services, isolated SLM experiment, host driver | ✅ compiled with qcc and run on QNX 8.0 (Toolkit VirtualBox target, Windows host): E1 × 3, E2 × 3. E3–E10 not run yet |
+| M5 | Evidence import and prediction validation | ✅ done; tested with synthetic bundles and with 6 real bundles (E1 × 3 consistent, E2 × 3 with discrepancies under model v1, consistent under v2; imported, validated, shown in the UI with an Experimental findings view) |
 | M6 | FastAPI backend (25 documented operations in OpenAPI) | ✅ done, tested |
 | M7 | Dashboard, redesigned: welcome + 7 workspace screens, 4 themes, command palette, guided demo | ✅ done, tested, verified in Chrome (light, dark, hybrid; 390–1920 px) |
 | M8 | Deterministic assistant, optional LLM | ✅ deterministic path tested; **LLM path tested only with a fake client** |
@@ -46,9 +56,9 @@ without `-s` the stateless dependents were left running; with `-s` they were res
 
 | Check | Result |
 |---|---|
-| Backend `pytest -q` (Python 3.11.8, project venv) | **127 passed**, 1 third-party deprecation warning (Starlette test client) |
+| Backend `pytest -q` (Python 3.11.8, project venv) | **142 passed**, 1 third-party deprecation warning (Starlette test client) |
 | Clean checkout (only the files Git would commit, copied to an empty folder) + `sh scripts/setup.sh` with Python 3.13.7 and Node 22 | install, **127 backend tests passed**, 21 frontend tests passed (the 2 newest tests were added after the copy), production build, CLI smoke check: **exit 0** |
-| Frontend `npm test` (Vitest, jsdom) | **26 passed** (3 files): pages render only API data, welcome, Overview headline/summary/checklist from a real analysis fixture with a single configuration selector, Overview drawers (gates, changes, history), review checklist (≤ 3 items), advisory status, industry examples, pending states, offline error, redirects, themes, density, command palette |
+| Frontend `npm test` (Vitest, jsdom) | **28 passed** (3 files): Experimental findings view (empty state and real E1/E2 data), pages render only API data, welcome, Overview headline/summary/checklist from a real analysis fixture with a single configuration selector, Overview drawers (gates, changes, history), review checklist (≤ 3 items), advisory status, industry examples, pending states, offline error, redirects, themes, density, command palette |
 | Frontend `npm run build` (`tsc -b` + Vite 8) | succeeded |
 | Interaction check (headless Chrome, production build, live API; re-run after the layout revision) | **23/23**: welcome, guided demo (7 steps), palette, shortcuts, what-if, sidebar, theme persistence, assistant (rule-based label, diagram, sources), all **14** scenarios pass, pair dialog, medical/automotive industry examples opened from the dialog and the palette, robotics pair **uploaded through the file inputs**, e-stop priority change shown in the review, node selection in the architecture canvas, HTML and Markdown report downloads (200), synthetic and malformed evidence bundles **rejected** with "Runtime validation pending" still shown, assistant quotes the cited `<SLM:depend>` lines |
 | Frontend vs backend numbers | Overview "Services" and "Certain restart impact" equal the values computed from `POST /api/analyze` for the medical and automotive pairs (checked by script) |
@@ -160,14 +170,11 @@ SLM, plus an e-stop priority downgrade only visible at field level). Each opens 
 
 ## Remaining tasks
 
-1. **Run the QNX experiments** (needs an x86_64 Linux or Windows host with SDP 8.0; see `docs/QNX_SETUP.md`):
-   - build with `make -C qnx/services`
-   - run `qnx/scripts/run_experiments.sh E1 E2` first, then the full plan
-   - fix whatever the first real run exposes
-   - import the bundles, and record the outcomes and any script changes here
-2. Push to a public GitHub repository (needs your approval) and confirm the CI workflow and the
-   composite action run green on GitHub.
-3. Record the demo video (`docs/DEMO.md`). Use variant B only if real evidence exists.
+1. Optional further QNX experiments (same Windows host): `qnx/scripts/run_experiments.sh E8 E9 E3 E4 E10`
+   (stop -s vs stop, updated.xml mixed chain, a session-edge restart). Import and record them here.
+2. Confirm the CI workflow and composite action run green on GitHub (CI runs on `main` and pull requests;
+   the `dev` branch is pushed but CI has not run).
+3. Record the demo video (`docs/DEMO.md`).
 4. Optional: live-test the LLM rephrasing with `CHANGEGUARD_LLM=anthropic` and a key you provide
    (paid API; only with your approval).
 5. Optional: re-check the Devpost rules page in a browser. It returned HTTP 403 to automated fetching,
@@ -188,10 +195,11 @@ target, and contradicted the static model. All three runs: `slmctl … restart -
 components got new PIDs. Within about 20 ms of the command, SIGTERM reached `cg_logger`, `cg_alert`, `cg_display` and
 `cg_processor`; `cg_sensor` was stopped about 100 ms later, after the new `cg_logger` had started; then sensor,
 processor, alert and display started in dependency order (last start about 0.45 s after the command). ChangeGuard
-rates every E2 run *DISCREPANCIES*: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
+rates every E2 run *DISCREPANCIES* under model v1: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
 Taken together, E1 and E2 show the opposite of the model's reading of `-s` for this configuration on this target:
-without `-s` the stateless dependents were left running; with `-s` they were restarted. The static model has
-**not** been changed; the discrepancy is shown as found.
+without `-s` the stateless dependents were left running; with `-s` they were restarted. These verdicts are
+against the original model (v1), which is preserved; model v2 (2026-12-12) treats restart -s stateless
+dependents as *possible* (see docs/EXPERIMENTS.md, Experimental finding).
 
 Bundles: `evidence/E1-r{1,2,3}-20261211T225501Z.json` and `evidence/E2-r{1,2,3}-20261212T121025Z.json`, raw target output in `evidence/raw/`.
 
@@ -201,7 +209,8 @@ Bundles: `evidence/E1-r{1,2,3}-20261211T225501Z.json` and `evidence/E2-r{1,2,3}-
   *does not propagate*, and E2 (3 runs) contradicted the model's `-s` reading (stateless dependents were
   restarted), both for configuration `71e62054e80d` on one virtual target only. This is not a
   general statement about QNX or SLM, and it says nothing about production safety or timing.
-  E3–E6 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING and Q-PREFIX remain unresolved.
+  E3–E10 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING, Q-PREFIX and Q-STATELESS-STOP-S remain
+  unresolved. Model v2's `restart -s` change rests on E2 alone (one configuration, one target, 3 runs).
   Q-ISOLATED-INSTANCE: `slm -n /dev/slm-changeguard` worked, but the Toolkit image has no system
   `slm`, so coexistence with a running `/dev/slm` was not tested. Q-EXIT-CODES: `slmctl restart`
   returned 0 three times; failure exit codes are still unobserved.

@@ -1,5 +1,32 @@
-{"title": "Restart impact increase",
+{
+ "title": "Restart impact increase",
  "description": "store now holds a session with bus and worker holds a session with store. Restarting store now also restarts worker and ui.",
- "expect": {"updated_errors": [], "checks_triggered": ["impact-increase", "dependency-change"],
-   "impact": {"target": "store", "ignore_stateless": true,
-     "categories": {"worker": "newly_affected", "ui": "newly_affected", "bus": "unaffected"}}}}
+ "expect": {
+  "updated_errors": [],
+  "checks_triggered": [
+   "impact-increase",
+   "dependency-change"
+  ],
+  "impact": {
+   "target": "store",
+   "ignore_stateless": true,
+   "categories": {
+    "worker": "escalated",
+    "ui": "escalated",
+    "bus": "unaffected"
+   }
+  },
+  "model_v1": {
+   "impact": {
+    "target": "store",
+    "ignore_stateless": true,
+    "categories": {
+     "worker": "newly_affected",
+     "ui": "newly_affected",
+     "bus": "unaffected"
+    }
+   }
+  },
+  "model_note": "Expectations above follow prediction model v2 (restart -s: stateless dependents are 'possible', revised after experiment E2). model_v1 keeps the original expectations, checked against model v1 so the original reading stays reproducible."
+ }
+}

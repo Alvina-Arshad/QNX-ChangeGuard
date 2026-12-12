@@ -6,3 +6,6 @@ E4	baseline.xml	cg_sensor	restart	-s	3	Session chain: sensor -> processor -> ale
 E5	probe-default-state.xml	cg_processor	restart	-s	3	Q-DEFAULT-STATE: display -> processor has no state attribute
 E6	updated.xml	cg_logger	restart	plain	3	Updated config, plain restart (combines session and stateless edges)
 E7	baseline.xml	cg_processor	stop	-s	3	Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?
+E8	baseline.xml	cg_logger	stop	-s	3	Q-STATELESS-STOP-S: stop -s counterpart of E2; are the stateless dependents stopped?
+E9	baseline.xml	cg_logger	stop	plain	3	Control for E8: plain stop of the logger
+E10	baseline.xml	cg_sensor	restart	plain	3	Mixed chain without -s: processor and alert hold sessions, display is stateless (pair with E4)

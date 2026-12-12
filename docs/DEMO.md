@@ -10,8 +10,8 @@ CHANGEGUARD_DB=/tmp/cg-demo.db changeguard serve
 
 Use a fresh database, a 1440×900 browser window, and start on http://127.0.0.1:8000.
 
-If real runtime bundles exist, import them before recording and use **variant B** for scene 6.
-Otherwise use **variant A**. Never show bundles that did not come from a QNX target.
+Import the real bundles from `evidence/*.json` (Runtime validation → Import) before recording, so the
+Verify scene shows the Experimental findings tab. Never show bundles that did not come from a QNX target.
 
 | Time | Scene | Action | Narration (suggested) |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Otherwise use **variant A**. Never show bundles that did not come from a QNX tar
 | 0:55–1:20 | Dependency graph | **Service architecture**: select `cg_logger`, click *Simulate restart*, then switch to *Baseline* | "Solid edges are session, dashed are stateless. The pink path is the reason each component is affected." |
 | 1:20–1:35 | What-if | **Impact simulator**: add the edit `cg_alert → cg_logger` set to stateless | "Hypothetical edits run on a copy, so you can find the minimal fix." |
 | 1:35–1:55 | Honest uncertainty | **Runtime validation → Uncertainty explorer** | "The docs don't settle everything. Does a plain restart stop stateless dependents? What is the default state? ChangeGuard marks these as conditional and doesn't guess." |
-| 1:55–2:20 | Verify | **Variant A:** Runtime validation showing *Runtime validation pending* and the commands. **Variant B:** an imported bundle with the comparison table and timeline | **A:** "The answer comes from a real QNX 8.0 target: native C services and an isolated slm instance that never touches the system's own SLM. No experiment has been imported yet, so ChangeGuard says so instead of inventing a result." **B:** "This is a real run on QNX 8.0: PIDs before and after, the services' own lifecycle events, and a verdict per component, scoped to this configuration." |
+| 1:55–2:20 | Verify and learn | **Runtime validation → Experimental findings** (real E1/E2 evidence is in `evidence/`) | "This is real QNX 8.0: native C services under an isolated slm instance. The original model said `restart -s cg_logger` leaves stateless dependents running. In three runs QNX restarted all four. ChangeGuard flagged its own prediction as wrong, kept that version reproducible, and revised only this case, scoped to one configuration on one target. An engineering discovery, not a QNX bug report." Optional: flip **Original model v1 / Current model v2** on the E2 run. |
 | 2:20–2:35 | Explain | **Engineering assistant**: click *Why is cg_display affected when cg_logger restarts?* | "Answers are rule-based, draw the dependency path and cite the QNX documentation, configuration lines and experiments. An LLM is optional and needs explicit consent." |
 | 2:35–2:45 | Prevent | **Tests & reports**: *Quality gates & CI* (GitHub Actions snippet), then the *Engineering report* preview | "The same engine runs as a CLI and a GitHub Action, so risky SLM changes are caught in the pull request." |
 

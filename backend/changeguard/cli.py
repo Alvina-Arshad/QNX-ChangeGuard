@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from .analysis import ALL_CHECKS, DEFAULT_FAIL_ON, analyze_pair
-from .impact import predict
+from .impact import CURRENT_MODEL, MODEL_VERSIONS, predict
 from .render import impact_text, pair_markdown, pair_text
 from .slm import parse_config
 
@@ -56,7 +56,7 @@ def cmd_review(args) -> int:
 
 def cmd_impact(args) -> int:
     cfg = _load(args.config)
-    pred = predict(cfg, args.component, args.operation, args.ignore_stateless)
+    pred = predict(cfg, args.component, args.operation, args.ignore_stateless, args.model)
     _emit(pred.model_dump_json(indent=2) + "\n" if args.format == "json" else impact_text(pred), args.output)
     return 0
 
@@ -75,11 +75,12 @@ def cmd_evidence_validate(args) -> int:
     from .evidence import load_bundle
     from .validation import validate
 
-    v = validate(load_bundle(Path(args.bundle).read_text(encoding="utf-8")))
+    v = validate(load_bundle(Path(args.bundle).read_text(encoding="utf-8")), args.model)
     if args.format == "json":
         _emit(v.model_dump_json(indent=2) + "\n", args.output)
     else:
-        lines = [f"{v.provenance.upper()} experiment {v.experiment_id}: {v.command}: {v.status.upper()}",
+        lines = [f"{v.provenance.upper()} experiment {v.experiment_id}: {v.command}: {v.status.upper()} "
+                 f"(prediction model v{v.model_version})",
                  f"  config sha256={v.config_sha256[:12]} stability={v.stability}", ""]
         for c in v.components:
             lines.append(f"  {c.verdict:20} {c.component:14} predicted={c.predicted:10} observed={c.observed}")
@@ -120,6 +121,8 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("component")
     i.add_argument("--operation", choices=["restart", "stop"], default="restart")
     i.add_argument("-s", "--ignore-stateless", action="store_true")
+    i.add_argument("--model", choices=sorted(MODEL_VERSIONS), default=CURRENT_MODEL,
+                   help="Prediction model version (1 = original reading of -s, 2 = revised after experiment E2)")
     i.add_argument("--format", choices=["text", "json"], default="text")
     i.add_argument("-o", "--output")
     i.set_defaults(func=cmd_impact)
@@ -132,6 +135,8 @@ def build_parser() -> argparse.ArgumentParser:
     ei.set_defaults(func=cmd_evidence_import)
     ev = esub.add_parser("validate", help="Compare a bundle's observations with the static prediction")
     ev.add_argument("bundle")
+    ev.add_argument("--model", choices=sorted(MODEL_VERSIONS), default=CURRENT_MODEL,
+                    help="Prediction model version to validate against (1 = original, 2 = current)")
     ev.add_argument("--format", choices=["text", "json"], default="text")
     ev.add_argument("-o", "--output")
     ev.set_defaults(func=cmd_evidence_validate)

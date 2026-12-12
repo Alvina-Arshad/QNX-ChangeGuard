@@ -49,8 +49,9 @@ def test_session_chain_is_certain(baseline):
 
 
 def test_ignore_stateless_removes_possible(baseline):
-    p = predict(baseline, "cg_logger", ignore_stateless=True)
-    assert p.certain == [] and p.possible == []
+    # Original reading (model v1), kept reproducible. Model v2 is covered in test_model_versions.py.
+    p = predict(baseline, "cg_logger", ignore_stateless=True, model="1")
+    assert p.certain == [] and p.possible == [] and p.model_version == "1"
     assert p.command == 'slmctl "restart -s cg_logger"'
     p = predict(baseline, "cg_logger")
     assert p.certain == [] and p.possible == ["cg_alert", "cg_display", "cg_processor", "cg_sensor"]
@@ -94,7 +95,7 @@ def test_compare_demo(baseline, updated):
     cats = {d.name: d.category for d in c.deltas}
     assert cats["cg_alert"] == "escalated" and cats["cg_display"] == "escalated"
     assert cats["cg_processor"] == "still_affected"
-    c = compare(baseline, updated, "cg_logger", ignore_stateless=True)
+    c = compare(baseline, updated, "cg_logger", ignore_stateless=True, model="1")
     cats = {d.name: d.category for d in c.deltas}
     assert cats == {"cg_alert": "newly_affected", "cg_display": "newly_affected", "cg_logger": "still_affected",
                     "cg_processor": "unaffected", "cg_sensor": "unaffected"}

@@ -25,6 +25,14 @@ with the exact condition that would make them affected. Runtime experiments
 
 Editing a configuration file does not restart anything: these are predictions
 for an explicit ``slmctl`` operation against a running slm instance.
+
+Model versions (see ``MODEL_VERSIONS``) keep every reading reproducible:
+
+v1  Original reading of ``-s``: with ``-s``, stateless dependents are certainly unaffected.
+v2  Revised after experiment E2 (real QNX 8.0 target, baseline.xml): ``restart -s`` stopped and
+    restarted the stateless dependents, contradicting v1. For ``restart -s`` stateless dependents are
+    now ``possible`` (question Q-STATELESS-WITH-S). ``stop -s`` keeps the v1 reading: there is no
+    ``stop -s`` evidence yet, so the observation is not extended to it (Q-STATELESS-STOP-S).
 """
 
 from __future__ import annotations
@@ -39,6 +47,47 @@ from .slm.model import SlmConfig
 
 Operation = Literal["restart", "stop"]
 Outcome = Literal["target", "certain", "possible", "unaffected"]
+ModelId = Literal["1", "2"]
+
+
+class ModelVersion(BaseModel):
+    version: str
+    label: str
+    introduced: str
+    stateless_with_s: str
+    summary: str
+    reason: str
+    evidence: list[str] = Field(default_factory=list)
+    scope: str
+    not_extended_to: str | None = None
+
+
+MODEL_VERSIONS: dict[str, ModelVersion] = {m.version: m for m in [
+    ModelVersion(
+        version="1", label="v1: original reading of -s", introduced="2026-12-11",
+        stateless_with_s="unaffected (certain), for stop -s and restart -s",
+        summary="Reads 'slmctl -s: ignore any stateless dependencies when stopping components' as "
+                "'leave stateless dependents alone'. With -s, a stateless edge never propagates.",
+        reason="Initial interpretation of the slmctl reference before any runtime evidence existed.",
+        scope="All configurations (static reading of the documentation).",
+    ),
+    ModelVersion(
+        version="2", label="v2: restart -s revised from evidence", introduced="2026-12-12",
+        stateless_with_s="restart -s: possible (Q-STATELESS-WITH-S). stop -s: unaffected, as in v1.",
+        summary="For restart -s, components that reach the target only through stateless edges are "
+                "'possible' instead of 'unaffected', so the model no longer claims certainty it does not have.",
+        reason="Experiment E2 (3 runs, QNX 8.0.0 x86_64 VirtualBox target, baseline.xml sha256 71e62054e80d) "
+               "observed slmctl \"restart -s cg_logger\" stopping and restarting all four stateless "
+               "dependents, which v1 predicted would keep running. One configuration on one target is not "
+               "enough to make 'affected' certain, so v2 marks the outcome as conditional and cites the evidence.",
+        evidence=["E2"],
+        scope="restart -s only. Other operations and flags are unchanged from v1.",
+        not_extended_to="stop -s: no stop -s experiment has been run, so v2 keeps the v1 reading and flags "
+                        "it (Q-STATELESS-STOP-S, experiment E8).",
+    ),
+]}
+CURRENT_MODEL: ModelId = "2"
+ORIGINAL_MODEL: ModelId = "1"
 
 ASSUMPTIONS = [
     "All components are assumed to be running (started by slm) before the operation.",
@@ -69,6 +118,7 @@ class ComponentImpact(BaseModel):
 
 class ImpactPrediction(BaseModel):
     provenance: Literal["static"] = "static"
+    model_version: str = CURRENT_MODEL
     config_sha256: str
     config_source: str
     operation: Operation
@@ -87,16 +137,25 @@ def slmctl_command(operation: Operation, target: str, ignore_stateless: bool) ->
     return f'slmctl "{operation}{flag} {target}"'
 
 
-def _propagates(state: str, ignore_stateless: bool, upper: bool) -> bool:
+def _stateless_with_s_possible(operation: Operation, model: str) -> bool:
+    """v2: restart -s may stop stateless dependents (E2). stop -s is deliberately unchanged."""
+    return model != "1" and operation == "restart"
+
+
+def _propagates(state: str, ignore_stateless: bool, upper: bool, operation: Operation = "restart",
+                model: str = CURRENT_MODEL) -> bool:
     if state == "session":
         return True
     if state == "stateless":
-        return upper and not ignore_stateless
+        if not ignore_stateless:
+            return upper
+        return upper and _stateless_with_s_possible(operation, model)
     # unspecified
     return upper
 
 
-def _reach(g, target: str, ignore_stateless: bool, upper: bool) -> dict[str, list[PathEdge]]:
+def _reach(g, target: str, ignore_stateless: bool, upper: bool, operation: Operation = "restart",
+           model: str = CURRENT_MODEL) -> dict[str, list[PathEdge]]:
     """BFS from target over reverse edges (prerequisite -> dependents). Returns shortest path per node."""
     paths: dict[str, list[PathEdge]] = {target: []}
     queue = deque([target])
@@ -106,13 +165,15 @@ def _reach(g, target: str, ignore_stateless: bool, upper: bool) -> dict[str, lis
             if dependent in paths or g.nodes[dependent].get("missing"):
                 continue
             state = g.edges[dependent, cur]["state"]
-            if _propagates(state, ignore_stateless, upper):
+            if _propagates(state, ignore_stateless, upper, operation, model):
                 paths[dependent] = paths[cur] + [PathEdge(dependent=dependent, prerequisite=cur, state=state)]
                 queue.append(dependent)
     return paths
 
 
 Q_STATELESS = "Q-STATELESS-NO-S"
+Q_STATELESS_S = "Q-STATELESS-WITH-S"
+Q_STATELESS_STOP_S = "Q-STATELESS-STOP-S"
 Q_DEFAULT = "Q-DEFAULT-STATE"
 
 
@@ -126,6 +187,12 @@ def _conditions(path: list[PathEdge], ignore_stateless: bool) -> tuple[list[str]
                 f"({e.dependent} → {e.prerequisite} is stateless)."
             )
             qids.append(Q_STATELESS)
+        elif e.state == "stateless":
+            conds.append(
+                f"Only if restart -s stops stateless dependents, as observed in experiment E2 for one "
+                f"configuration on one QNX 8.0 target ({e.dependent} → {e.prerequisite} is stateless)."
+            )
+            qids.append(Q_STATELESS_S)
         elif e.state == "unspecified":
             conds.append(
                 f"Only if a depend without a state attribute behaves as session "
@@ -135,12 +202,19 @@ def _conditions(path: list[PathEdge], ignore_stateless: bool) -> tuple[list[str]
     return conds, sorted(set(qids))
 
 
-def predict(cfg: SlmConfig, target: str, operation: Operation = "restart", ignore_stateless: bool = False) -> ImpactPrediction:
+def predict(cfg: SlmConfig, target: str, operation: Operation = "restart", ignore_stateless: bool = False,
+            model: str = CURRENT_MODEL) -> ImpactPrediction:
+    if model not in MODEL_VERSIONS:
+        raise ValueError(f"Unknown prediction model version {model!r}")
     if target not in cfg.components:
         raise KeyError(f"Component '{target}' is not defined in {cfg.source}")
     g = build_graph(cfg)
-    lower = _reach(g, target, ignore_stateless, upper=False)
-    upper = _reach(g, target, ignore_stateless, upper=True)
+    lower = _reach(g, target, ignore_stateless, upper=False, operation=operation, model=model)
+    upper = _reach(g, target, ignore_stateless, upper=True, operation=operation, model=model)
+    # stop -s under v2: show where the restart -s observation would apply, without applying it.
+    flagged: set[str] = set()
+    if model != "1" and operation == "stop" and ignore_stateless:
+        flagged = set(_reach(g, target, True, upper=True, operation="restart", model=model)) - set(upper)
 
     impacts: list[ComponentImpact] = []
     for name in sorted(cfg.components):
@@ -162,9 +236,14 @@ def predict(cfg: SlmConfig, target: str, operation: Operation = "restart", ignor
             impacts.append(ComponentImpact(name=name, outcome="possible", path=path,
                                            conditions=conds, question_ids=qids, notes=notes))
         else:
-            impacts.append(ComponentImpact(name=name, outcome="unaffected", notes=notes))
+            if name in flagged:
+                notes.append("restart -s stopped stateless dependents in experiment E2; that observation is not "
+                             "extended to stop -s without stop -s evidence (Q-STATELESS-STOP-S).")
+            impacts.append(ComponentImpact(name=name, outcome="unaffected", notes=notes,
+                                           question_ids=[Q_STATELESS_STOP_S] if name in flagged else []))
 
     return ImpactPrediction(
+        model_version=model,
         config_sha256=cfg.sha256,
         config_source=cfg.source,
         operation=operation,
@@ -209,9 +288,9 @@ class ImpactComparison(BaseModel):
 
 
 def compare(base: SlmConfig, upd: SlmConfig, target: str, operation: Operation = "restart",
-            ignore_stateless: bool = False) -> ImpactComparison:
-    bp = predict(base, target, operation, ignore_stateless) if target in base.components else None
-    up = predict(upd, target, operation, ignore_stateless) if target in upd.components else None
+            ignore_stateless: bool = False, model: str = CURRENT_MODEL) -> ImpactComparison:
+    bp = predict(base, target, operation, ignore_stateless, model) if target in base.components else None
+    up = predict(upd, target, operation, ignore_stateless, model) if target in upd.components else None
     note = None
     if bp is None and up is None:
         raise KeyError(f"Component '{target}' is defined in neither configuration")

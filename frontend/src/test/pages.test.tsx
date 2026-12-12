@@ -5,6 +5,7 @@ import { AppProviders, AppRoutes } from "../App";
 import { ONBOARDED_KEY, Shell } from "../components/Shell";
 import { DENSITY_KEY, THEME_KEY } from "../theme/theme";
 import DEMO from "./fixtures/demo-analysis.json";
+import FINDINGS from "./fixtures/findings-e2.json";
 
 // Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
 // demo pair, saved as a fixture); anything not listed is a 404.
@@ -63,6 +64,32 @@ beforeEach(() => {
   vi.stubGlobal("fetch", mockFetch());
 });
 afterEach(() => vi.unstubAllGlobals());
+
+describe("experimental findings", () => {
+  it("shows an empty state when no runtime evidence contradicts the original model", async () => {
+    routes["/api/findings"] = { ...FINDINGS, findings: [] };
+    renderAt("/validation?tab=findings");
+    expect(await screen.findByText("No experimental findings yet")).toBeInTheDocument();
+    expect(screen.queryByText(/Engineering discovery/)).toBeNull();
+  });
+
+  it("renders the E2 finding from API data: original vs revised model, evidence and limitations", async () => {
+    routes["/api/findings"] = FINDINGS;
+    renderAt("/validation?tab=findings");
+    expect(await screen.findByText("Engineering discovery")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /original model said .*restart -s cg_logger.* QNX restarted them/i })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Finding sections" });
+    for (const s of ["Documented semantics", "Original prediction", "What QNX did", "Revised prediction", "Model versions", "Raw evidence", "Limitations"]) {
+      expect(nav).toHaveTextContent(s);
+    }
+    expect(screen.getAllByText("3/3 runs")).toHaveLength(2);
+    expect(screen.getByText(/v1: original reading of -s/)).toBeInTheDocument();
+    expect(screen.getByText(/v2: restart -s revised from evidence/)).toBeInTheDocument();
+    expect(screen.getAllByText(/not reported as a QNX defect/).length).toBeGreaterThanOrEqual(2); // header + limitations
+    expect(screen.getAllByText(/E2-r1-20261212T121025Z/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: /slmctl active -v before and after/ })).toHaveTextContent("cg_logger");
+  });
+});
 
 describe("pages render only what the API returns", () => {
   it("first use shows the welcome screen", async () => {

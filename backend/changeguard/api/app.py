@@ -24,7 +24,8 @@ from ..analysis import ALL_CHECKS, DEFAULT_FAIL_ON, analyze_pair
 from ..evidence import EvidenceError, load_bundle
 from ..explain import SUGGESTIONS, Context, answer
 from ..graph import find_cycles, graph_payload
-from ..impact import compare, predict
+from ..findings import findings as experimental_findings
+from ..impact import CURRENT_MODEL, MODEL_VERSIONS, compare, predict
 from ..references import all_references
 from ..report import build_sections, to_html, to_markdown
 from ..slm.model import Dependency, SlmConfig
@@ -107,6 +108,7 @@ class ImpactRequest(BaseModel):
     target: str
     operation: Literal["restart", "stop"] = "restart"
     ignore_stateless: bool = False
+    model: Literal["1", "2"] = CURRENT_MODEL
 
 
 class CompareRequest(BaseModel):
@@ -115,6 +117,7 @@ class CompareRequest(BaseModel):
     target: str
     operation: Literal["restart", "stop"] = "restart"
     ignore_stateless: bool = False
+    model: Literal["1", "2"] = CURRENT_MODEL
 
 
 class Modification(BaseModel):
@@ -268,14 +271,15 @@ def create_app(store: Store | None = None) -> FastAPI:
         require_parsed(cfg)
         if body.target not in cfg.components:
             raise _err(404, "COMPONENT_NOT_FOUND", f"{body.target} is not defined in {cfg.source}")
-        return predict(cfg, body.target, body.operation, body.ignore_stateless).model_dump(mode="json")
+        return predict(cfg, body.target, body.operation, body.ignore_stateless, body.model).model_dump(mode="json")
 
     @app.post("/api/impact/compare", tags=["impact"])
     def impact_compare(body: CompareRequest):
         base, upd = cfg_or_404(body.baseline), cfg_or_404(body.updated)
         require_parsed(base), require_parsed(upd)
         try:
-            return compare(base, upd, body.target, body.operation, body.ignore_stateless).model_dump(mode="json")
+            return compare(base, upd, body.target, body.operation, body.ignore_stateless,
+                           body.model).model_dump(mode="json")
         except KeyError as exc:
             raise _err(404, "COMPONENT_NOT_FOUND", str(exc)) from None
 
@@ -309,7 +313,7 @@ def create_app(store: Store | None = None) -> FastAPI:
         if body.target not in orig.components:
             raise _err(404, "COMPONENT_NOT_FOUND", f"{body.target} is not defined in {orig.source}")
         cycles = find_cycles(hyp)
-        cmp = compare(orig, hyp, body.target, body.operation, body.ignore_stateless)
+        cmp = compare(orig, hyp, body.target, body.operation, body.ignore_stateless, body.model)
         return {"provenance": "hypothetical", "applied": applied, "cycles": cycles,
                 "original": cmp.baseline.model_dump(mode="json"), "hypothetical": cmp.updated.model_dump(mode="json"),
                 "deltas": [d.model_dump(mode="json") for d in cmp.deltas], "graph": graph_payload(hyp)}
@@ -339,12 +343,13 @@ def create_app(store: Store | None = None) -> FastAPI:
                 for e in st.list_evidence()]
 
     @app.get("/api/evidence/{fp}", tags=["evidence"])
-    def get_evidence(fp: str):
+    def get_evidence(fp: str, model: Literal["1", "2"] = Query(CURRENT_MODEL,
+                     description="Prediction model version to validate against (1 = original, 2 = current)")):
         b = st.get_evidence(fp)
         if b is None:
             raise _err(404, "EVIDENCE_NOT_FOUND", fp)
         try:
-            v = validate(b).model_dump(mode="json")
+            v = validate(b, model).model_dump(mode="json")
         except ValueError as exc:
             v = {"error": str(exc)}
         return {"bundle": b.model_dump(mode="json", by_alias=True), "validation": v, "fingerprint": fp}
@@ -354,6 +359,16 @@ def create_app(store: Store | None = None) -> FastAPI:
         if not st.delete_evidence(fp):
             raise _err(404, "EVIDENCE_NOT_FOUND", fp)
         return Response(status_code=204)
+
+    @app.get("/api/models", tags=["evidence"])
+    def models():
+        """Prediction model versions. v1 is kept so earlier results stay reproducible."""
+        return {"current": CURRENT_MODEL, "models": [m.model_dump() for m in MODEL_VERSIONS.values()]}
+
+    @app.get("/api/findings", tags=["evidence"])
+    def findings():
+        """Runtime experiments where the original model (v1) produced discrepancies, compared with the current model."""
+        return experimental_findings(st.all_evidence())
 
     # -------------------------------------------------------------- uncertainty / assistant
     @app.get("/api/uncertainty", tags=["uncertainty"])

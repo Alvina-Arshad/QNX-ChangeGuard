@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from .analysis import ALL_CHECKS, analyze_pair
 from .evidence import import_raw
-from .impact import compare, predict
+from .impact import CURRENT_MODEL, ORIGINAL_MODEL, compare, predict
 from .slm import parse_config
 from .synthetic import write_synthetic_raw
 from .validation import validate
@@ -92,19 +92,22 @@ def run_configuration(sdir: Path) -> ScenarioResult:
 
     detail: dict = {"issues": [i.model_dump(mode="json") for i in upd.issues], "summary": a.diff.summary,
                     "checks": [{"id": c.id, "triggered": c.triggered, "detail": c.detail} for c in a.checks]}
-    if "impact" in exp:
-        imp = exp["impact"]
-        cmp = compare(base, upd, imp["target"], ignore_stateless=imp["ignore_stateless"])
-        cats = {d.name: d.category for d in cmp.deltas}
-        for name, cat in imp["categories"].items():
-            checks.append(_exp(f"{cmp.command}: {name}", cat, cats.get(name)))
-        detail["impact"] = {"command": cmp.command, "categories": cats}
-    if "prediction" in exp:
-        pr = exp["prediction"]
-        cfg = upd if pr["config"] == "updated" else base
-        p = predict(cfg, pr["target"], ignore_stateless=pr["ignore_stateless"])
-        checks.append(_exp(f"{p.command}: possible", pr["possible"], p.possible))
-        checks.append(_exp(f"{p.command}: certain", pr["certain"], p.certain))
+    # Current model first; "model_v1" keeps the original expectations, checked against model v1.
+    for model, block, tag in ((CURRENT_MODEL, exp, ""), (ORIGINAL_MODEL, exp.get("model_v1", {}), " [model v1]")):
+        if "impact" in block:
+            imp = block["impact"]
+            cmp = compare(base, upd, imp["target"], ignore_stateless=imp["ignore_stateless"], model=model)
+            cats = {d.name: d.category for d in cmp.deltas}
+            for name, cat in imp["categories"].items():
+                checks.append(_exp(f"{cmp.command}: {name}{tag}", cat, cats.get(name)))
+            if not tag:
+                detail["impact"] = {"command": cmp.command, "categories": cats, "model_version": model}
+        if "prediction" in block:
+            pr = block["prediction"]
+            cfg = upd if pr["config"] == "updated" else base
+            p = predict(cfg, pr["target"], ignore_stateless=pr["ignore_stateless"], model=model)
+            checks.append(_exp(f"{p.command}: possible{tag}", pr["possible"], p.possible))
+            checks.append(_exp(f"{p.command}: certain{tag}", pr["certain"], p.certain))
     return ScenarioResult(id=sdir.name, kind="configuration", title=spec["title"], description=spec["description"],
                           passed=all(c.passed for c in checks), expectations=checks, baseline_xml=bxml,
                           updated_xml=uxml, detail=detail)

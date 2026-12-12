@@ -167,6 +167,7 @@ export interface ComponentImpact {
 
 export interface ImpactPrediction {
   provenance: "static";
+  model_version: string;
   config_sha256: string;
   config_source: string;
   operation: "restart" | "stop";
@@ -339,6 +340,7 @@ export interface QuestionResolution {
 export interface ValidationResult {
   experiment_id: string;
   bundle_fingerprint: string;
+  model_version: string;
   provenance: string;
   config_sha256: string;
   command: string;
@@ -354,6 +356,88 @@ export interface EvidenceDetail {
   bundle: EvidenceBundle;
   validation: ValidationResult | { error: string };
   fingerprint: string;
+}
+
+// ---------------------------------------------------------------- model versions / findings
+
+export type ModelId = "1" | "2";
+
+export interface ModelVersion {
+  version: string;
+  label: string;
+  introduced: string;
+  stateless_with_s: string;
+  summary: string;
+  reason: string;
+  evidence: string[];
+  scope: string;
+  not_extended_to: string | null;
+}
+
+export interface FindingRun {
+  experiment_id: string;
+  fingerprint: string;
+  imported_at: string;
+  operation: { command: string; exit_code: number | null; start_ms: number | null; end_ms: number | null };
+  stability: Record<string, string | null>;
+  original: { status: string; counts: Record<string, number> };
+  revised: { status: string; counts: Record<string, number> };
+  components: { component: string; pre_pid: number | null; post_pid: number | null; observed: string;
+    events: { offset_ms: number | null; event: string; pid: number; detail: string }[] }[];
+  slmctl_active: Record<string, string>;
+  raw_files: string[];
+  raw_location: string;
+}
+
+export interface FindingComponent {
+  component: string;
+  path: PathEdge[];
+  original_outcome: string;
+  revised_outcome: string;
+  revised_conditions: string[];
+  question_ids: string[];
+  observed: Record<string, number>;
+  original_verdicts: Record<string, number>;
+  revised_verdicts: Record<string, number>;
+  changed: boolean;
+}
+
+export interface FindingControl {
+  series: string;
+  command: string;
+  runs: number;
+  original_statuses: string[];
+  revised_statuses: string[];
+  observed: Record<string, string[]>;
+}
+
+export interface Finding {
+  id: string;
+  series: string;
+  title: string;
+  command: string;
+  operation: string;
+  target: string;
+  ignore_stateless: boolean;
+  config: { name: string; sha256: string; target_cksum: string | null };
+  environment: Record<string, string | null>;
+  runs: FindingRun[];
+  components: FindingComponent[];
+  unexpected_under_original: string[];
+  original_model: ModelVersion;
+  revised_model: ModelVersion;
+  documented: DocFact[];
+  questions: { id: string; question: string; status: string }[];
+  controls: FindingControl[];
+  why_refined: string;
+  limitations: string[];
+}
+
+export interface FindingsResponse {
+  current_model: string;
+  original_model: string;
+  models: ModelVersion[];
+  findings: Finding[];
 }
 
 // ---------------------------------------------------------------- uncertainty

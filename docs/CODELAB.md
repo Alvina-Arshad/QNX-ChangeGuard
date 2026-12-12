@@ -1,16 +1,17 @@
 # Codelab: Predict, then prove: SLM restart behaviour on QNX 8.0
 
-**Duration:** about 30 minutes for Parts 1–3 (host only), plus about 45 minutes for Part 4 (needs a QNX 8.0 target).
+**Duration:** about 30 minutes for Parts 1–3 (host only), about 45 minutes for Part 4 (needs a QNX 8.0 target), and about 20 minutes for Part 5 (host only, uses committed real evidence).
 **You will learn:**
 
 - how QNX SLM's `session` and `stateless` dependencies decide what a restart takes down
 - how to review a configuration change for restart impact before deploying it
 - how to write a native QNX service that SLM can wait for, using `name_attach()`
 - how to check a prediction on a real target without touching the system's own SLM instance
+- how to spot a discrepancy between prediction and evidence, and refine a model without over-generalising
 
-> **Status of this codelab:** Parts 1–3 were run while writing it; the outputs shown are real.
-> Part 4 uses scripts that are implemented but have **not yet been run on a QNX 8.0 target**.
-> Its outputs are therefore described, not shown.
+> **Status of this codelab:** Parts 1–3 and 5 were run while writing it; the outputs shown are real.
+> Part 4 was executed for E1 and E2 on a QNX 8.0 VirtualBox target created with the QNX Toolkit (Windows host);
+> the evidence is in `evidence/`. Other experiments in the plan have not been run yet.
 
 ## Part 0: Setup (host)
 
@@ -64,8 +65,15 @@ changeguard check examples/scenarios/06-external-entity/updated.xml      # exit 
 changeguard impact qnx/configs/baseline.xml cg_logger -s
 ```
 
-With `-s`, all four other services are predicted unaffected, because every edge into
-`cg_logger` is stateless. Now drop `-s`:
+With `-s`, the current model (v2) lists all four other services as **possible**, tagged
+`Q-STATELESS-WITH-S`. That was not always the case: the original model (v1) predicted them unaffected,
+and a real QNX run proved it wrong. Part 5 walks through that discovery. To see the original reading:
+
+```sh
+changeguard impact qnx/configs/baseline.xml cg_logger -s --model 1     # all four: unaffected
+```
+
+Now drop `-s`:
 
 ```sh
 changeguard impact qnx/configs/baseline.xml cg_logger
@@ -187,9 +195,95 @@ listing the experiments and the configuration hash it was observed on.
 - A consistent run does not establish production safety or real-time behaviour.
 - If both sources disagree, treat it as a finding worth investigating, not as noise.
 
+## Part 5: Exercise: when the evidence disagrees with the model
+
+This part uses the real evidence committed in [`evidence/`](../evidence/). You do not need a QNX target for it.
+It follows one discovery from start to finish: understand the documentation, predict, run a controlled
+experiment, spot the discrepancy, refine the model.
+
+### 5.1 Read the documented semantics
+
+The `slmctl` reference says: `-s` = "ignore any stateless dependencies when stopping components".
+The `slm` reference says a `stateless` dependent is unaffected when its prerequisite stops or restarts.
+
+**Question for you:** what should `slmctl "restart -s cg_logger"` do to `cg_sensor`, which depends on
+the logger through a `stateless` edge? Write your answer down before continuing.
+
+### 5.2 Formulate the prediction
+
+ChangeGuard's first model (v1) read the wording as "leave stateless dependents alone":
+
+```sh
+changeguard impact qnx/configs/baseline.xml cg_logger -s --model 1
+```
+
+Prediction: only `cg_logger` restarts; `cg_sensor`, `cg_processor`, `cg_alert` and `cg_display` keep running.
+A prediction is only useful if it can be wrong, so note what would falsify it: a new PID for any of the four.
+
+### 5.3 Run a controlled experiment
+
+The experiment (E2) and its control (E1, the same restart without `-s`) were run three times each on a
+QNX 8.0 VirtualBox target (Part 4 shows how). The control matters: it shows that the setup can observe
+"kept running" when that is what happens.
+
+```sh
+changeguard evidence validate evidence/E1-r1-20261211T225501Z.json --model 1   # consistent
+```
+
+### 5.4 Identify the discrepancy
+
+```sh
+changeguard evidence validate evidence/E2-r1-20261212T121025Z.json --model 1
+```
+
+```text
+RUNTIME experiment E2-r1-20261212T121025Z: slmctl "restart -s cg_logger": DISCREPANCIES (prediction model v1)
+  config sha256=71e62054e80d stability={'pre': 'stable', 'post': 'stable'}
+
+  unexpected           cg_alert       predicted=unaffected observed=restarted
+                        slmctl: PID 13226015 before, 14729247 after.
+                        lifecycle: STOP (signal=15) then START with PID 14729247.
+  …
+```
+
+Two independent sources agree: slm's own `active -v` output shows new PIDs, and each service logged
+`STOP signal=15` followed by a new `START`. All three runs show the same thing. Before blaming the model,
+rule out the experiment: same configuration (sha256 `71e62054e80d…` on host and target), exact command
+(`slmctl -n /dev/slm-changeguard restart -s cg_logger`, exit 0), stable before and after.
+
+### 5.5 Refine the model, carefully
+
+Three tempting conclusions are wrong here:
+
+1. "QNX has a bug." The wording of `-s` also fits "ignore the *stateless* marking". This is a discrepancy
+   with *our reading*, not a demonstrated defect.
+2. "`-s` always restarts stateless dependents." One configuration on one target does not make a rule.
+3. "So `stop -s` does too." Nothing was observed about `stop -s`.
+
+Model v2 therefore changes only what the evidence supports: for `restart -s`, stateless dependents become
+**possible** with a condition that cites E2. `stop -s` keeps the v1 reading and is flagged for its own experiment (E8).
+
+```sh
+changeguard impact qnx/configs/baseline.xml cg_logger -s                          # v2: possible, Q-STATELESS-WITH-S
+changeguard impact qnx/configs/baseline.xml cg_logger -s --operation stop         # unchanged, flagged Q-STATELESS-STOP-S
+changeguard evidence validate evidence/E2-r1-20261212T121025Z.json               # v2: consistent, resolved: affected
+```
+
+The original model stays available (`--model 1`), so the discrepancy remains reproducible.
+In the UI, open **Runtime validation → Experimental findings** to see the original prediction, the
+observations, the revised prediction and the limitations side by side.
+
+### 5.6 Your turn
+
+Pick one of the experiments that have not been run yet (E8 `stop -s cg_logger`, E4 `restart -s cg_sensor`
+on a mixed session/stateless chain, or E10, its plain-restart pair). Write down the v1 and v2 predictions
+(`changeguard impact … --model 1` and without `--model`), run it (`qnx/scripts/run_experiments.sh E8`), and
+validate the bundle against both models. Whatever happens, record it: a result that confirms the model is as
+useful as one that refutes it.
+
 ## Next steps
 
 - Run the full plan (`qnx/scripts/run_experiments.sh` with no arguments) to also settle Q-DEFAULT-STATE (E5)
-  and check the stop semantics (E7).
+  check the stop semantics (E7, E8, E9) and the mixed chains (E4, E10).
 - Add your own configuration pair to `examples/scenarios/` with a `scenario.json` describing the
   expected diagnostics and impact. It becomes a regression test and a scenario card in Tests & reports.

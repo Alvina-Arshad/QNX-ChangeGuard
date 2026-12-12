@@ -5,7 +5,7 @@ import json
 import pytest
 
 from changeguard.analysis import ALL_CHECKS, analyze_pair
-from changeguard.impact import compare, predict
+from changeguard.impact import CURRENT_MODEL, ORIGINAL_MODEL, compare, predict
 
 from conftest import SCENARIOS, load
 
@@ -33,18 +33,20 @@ def test_scenario(sdir):
     assert set(exp.get("checks_triggered", [])) <= triggered
     assert not (set(exp.get("checks_not_triggered", [])) & triggered)
 
-    if "impact" in exp:
-        imp = exp["impact"]
-        c = compare(base, upd, imp["target"], ignore_stateless=imp["ignore_stateless"])
-        cats = {d.name: d.category for d in c.deltas}
-        for name, cat in imp["categories"].items():
-            assert cats[name] == cat, (name, cats)
+    # Current model, then the preserved original expectations against model v1.
+    for model, block in ((CURRENT_MODEL, exp), (ORIGINAL_MODEL, exp.get("model_v1", {}))):
+        if "impact" in block:
+            imp = block["impact"]
+            c = compare(base, upd, imp["target"], ignore_stateless=imp["ignore_stateless"], model=model)
+            cats = {d.name: d.category for d in c.deltas}
+            for name, cat in imp["categories"].items():
+                assert cats[name] == cat, (model, name, cats)
 
-    if "prediction" in exp:
-        pr = exp["prediction"]
-        cfg = upd if pr["config"] == "updated" else base
-        p = predict(cfg, pr["target"], ignore_stateless=pr["ignore_stateless"])
-        assert p.possible == pr["possible"] and p.certain == pr["certain"]
+        if "prediction" in block:
+            pr = block["prediction"]
+            cfg = upd if pr["config"] == "updated" else base
+            p = predict(cfg, pr["target"], ignore_stateless=pr["ignore_stateless"], model=model)
+            assert p.possible == pr["possible"] and p.certain == pr["certain"], (model, p.possible, p.certain)
 
 
 @pytest.mark.parametrize("sdir", SCENARIO_DIRS, ids=lambda p: p.name)

@@ -9,18 +9,22 @@ ChangeGuard is a host-side developer tool for **QNX SDP 8.0** that reviews chang
 - shows what changed and why it matters
 - predicts which components a `slmctl stop|restart [-s]` would take down, with the dependency path for each
 - validates those predictions against evidence captured on a real QNX 8.0 target
+- identifies where the evidence contradicts the model, and keeps every model version reproducible
 - explains every result with citations to the QNX documentation, the configuration lines and the experiments
 
 It runs as a web dashboard, as a CLI and as a GitHub Action.
 
 QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: Apache-2.0.
 
-> **Runtime status: real QNX evidence captured (2026-12-11/12).** On a QNX 8.0 virtual target,
-> `restart cg_logger` (E1, 3 runs) left the four services that depend on the logger statelessly (directly or via each other) running, as ChangeGuard allowed
-> (*consistent*). `restart -s cg_logger` (E2, 3 runs) restarted all four, which the model predicted
-> would stay up: ChangeGuard reports these as *unexpected*. This covers one configuration on one target;
-> E3–E6 have not been run. ChangeGuard never simulates runtime results.
-> See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Runtime status: real QNX evidence captured (2026-12-11/12), and it corrected the model.**
+> On a QNX 8.0 virtual target, `restart cg_logger` (E1, 3 runs) left the four services that depend on the
+> logger statelessly running, as predicted. `restart -s cg_logger` (E2, 3 runs) restarted all four, which
+> the original model (v1) said would keep running: 4 *unexpected* per run. Model v2 now treats those
+> components as *possible* for `restart -s`, citing E2; v1 stays available so the discrepancy is
+> reproducible. This is a discrepancy with ChangeGuard's reading of the documentation on one configuration
+> and one target, not a reported QNX defect. ChangeGuard never simulates runtime results.
+> See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md#experimental-finding-restart--s-and-stateless-dependents)
+> and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Why
 
@@ -36,6 +40,8 @@ leaves some cases open: what `restart` *without* `-s` does to stateless dependen
   instance and native QNX services.
 - **It compares** what was observed with what was predicted, component by component.
   The comparison is scoped to the configuration that was tested.
+- **It learns from evidence, visibly.** When a real run contradicts a prediction, the discrepancy is kept,
+  the model is refined only as far as the evidence supports, and both versions stay inspectable.
 - **It enforces** the reviewed result in CI.
 
 ## Features
@@ -47,7 +53,7 @@ leaves some cases open: what `restart` *without* `-s` does to stateless dependen
 | **Configuration review** | Pull-request-style review: searchable component list, each change with significance and *why it matters*, links to the supporting dependency path, a structured field-by-field view or the raw side-by-side XML, and new / fixed / persisting diagnostics |
 | **Service architecture** | Large React Flow canvas (dotted grid, automatic layout, zoom, pan, fullscreen, minimap for larger graphs). Session, stateless and unspecified edges; component inspector; *Simulate restart/stop* with animated propagation paths; baseline, updated or side by side |
 | **Impact simulator** | Restart target, documented `slmctl` operation and `-s`, hypothetical dependency edits on an in-memory copy, before/after counts, newly affected / no longer affected lists, and the assumptions and open questions behind conditional predictions |
-| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. Says *Runtime validation pending* until real evidence is imported |
+| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. *Experimental findings*: where real evidence contradicted the original model: original prediction, observations, revised prediction, model versions, raw evidence and limitations. Each run can be validated against the current or the original model. Says *Runtime validation pending* until real evidence is imported |
 | **Engineering assistant** | Rule-based, cited answers with a supporting dependency-path diagram: why a component is affected, why a change matters, what caused a violation, what to investigate, where the documentation is uncertain. Optional LLM rephrasing requires operator opt-in and per-request consent, and is labelled as generative AI |
 | **Tests & reports** | 3 industry examples, 8 engine scenarios and 3 validation self-tests as runnable cards with expected vs actual results; quality gates evaluated live; CLI and GitHub Actions snippets with copy buttons; report preview and HTML/Markdown download |
 
@@ -157,7 +163,7 @@ target (QEMU, VMware or VirtualBox) reachable over SSH.
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 export CG_TARGET=root@<target-ip>      # mkqnximage --getip
-qnx/scripts/run_experiments.sh         # builds with qcc, deploys, runs E1–E7, writes evidence/*.json
+qnx/scripts/run_experiments.sh         # builds with qcc, deploys, runs E1–E10, writes evidence/*.json
 ```
 
 Then import the bundles in **Runtime validation**. Details:

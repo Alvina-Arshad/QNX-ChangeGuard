@@ -71,7 +71,10 @@ def test_impact_compare_graph(client, demo):
     assert client.post("/api/impact", json={"config": b, "target": "zz"}).status_code == 404
     c = client.post("/api/impact/compare", json={"baseline": b, "updated": u, "target": "cg_logger",
                                                  "ignore_stateless": True}).json()
-    assert {d["name"]: d["category"] for d in c["deltas"]}["cg_alert"] == "newly_affected"
+    assert {d["name"]: d["category"] for d in c["deltas"]}["cg_alert"] == "escalated"  # model v2
+    c = client.post("/api/impact/compare", json={"baseline": b, "updated": u, "target": "cg_logger",
+                                                 "ignore_stateless": True, "model": "1"}).json()
+    assert {d["name"]: d["category"] for d in c["deltas"]}["cg_alert"] == "newly_affected"  # original model
     g = client.get(f"/api/configs/{u}/graph").json()
     assert len(g["nodes"]) == 5 and g["acyclic"]
 
@@ -130,7 +133,7 @@ def test_evidence_lifecycle(client, tmp_path):
 def test_uncertainty_pending(client, demo):
     b, _ = demo
     u = client.get("/api/uncertainty", params={"config": b}).json()
-    assert u["runtime_experiments"] == 0 and len(u["unresolved"]) == 6 and u["conditional"]
+    assert u["runtime_experiments"] == 0 and len(u["unresolved"]) == 8 and u["conditional"]  # 6 + Q-STATELESS-WITH-S, Q-STATELESS-STOP-S
 
 
 def test_assistant(client, demo):

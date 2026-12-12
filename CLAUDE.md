@@ -90,6 +90,10 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 ## Implementation notes
 - `slm/safe_xml.py`: expat with namespaces OFF (the undeclared `SLM:` prefix breaks ElementTree), defusedxml exceptions.
 - `impact.py`: lower bound (certain) / upper bound (possible) to represent the documented ambiguities. Do not collapse them.
+- Model versions (`impact.MODEL_VERSIONS`): v1 = original reading (`-s` leaves stateless dependents), kept callable so its E2
+  discrepancy stays reproducible; v2 (current) = `restart -s` stateless dependents *possible* (Q-STATELESS-WITH-S, from E2).
+  `stop -s` is unchanged until it has its own evidence (Q-STATELESS-STOP-S, E8/E9). Never edit evidence bundles to fit a model.
+  `findings.py` builds the Experimental findings view (`GET /api/findings`) from stored bundles under both versions.
 - Scenario expectations live in `examples/scenarios/*/scenario.json` and are enforced by `tests/test_scenarios.py`.
 - Frontend: render only API data; every page needs loading/error/empty states. Write effects with block bodies:
   current Chrome returns a Promise from `scrollIntoView`, and an expression-bodied effect then crashes React.
@@ -101,6 +105,6 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - The API accepts only loopback Host headers and bodies ≤ 16 MiB (tests use host `testserver`).
 
 ## Milestone status (2026-12-11)
-M0–M3 ✅ · M4 ✅ compiled with qcc, E1 ×3 and E2 ×3 run on a QNX 8.0 Toolkit VirtualBox target (E3–E6 not yet) · M5 ✅ (synthetic + 6 real bundles) · M6 ✅ ·
+M0–M3 ✅ · M4 ✅ compiled with qcc, E1 ×3 and E2 ×3 run on a QNX 8.0 Toolkit VirtualBox target (E3–E10 not yet) · M5 ✅ (synthetic + 6 real bundles) · M6 ✅ ·
 M7 ✅ (redesigned: welcome + 7 screens, 4 themes, verified in Chrome) · M8 ✅ deterministic (LLM only fake-client tested) · M9 ✅ docs. Technical + readiness audit done (clean-checkout install verified; 3 industry examples).
-Runtime evidence (`evidence/`, baseline.xml only): E1 ×3 plain restart left stateless dependents running; E2 ×3 `restart -s` restarted them, contradicting the model's `-s` reading (model unchanged, discrepancy shown). PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.
+Runtime evidence (`evidence/`, baseline.xml only): E1 ×3 plain restart left stateless dependents running; E2 ×3 `restart -s` restarted them, contradicting model v1's `-s` reading; model v2 (default) treats restart -s stateless dependents as possible, v1 kept reproducible. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.
