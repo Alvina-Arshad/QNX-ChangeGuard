@@ -109,6 +109,6 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - The API accepts only loopback Host headers and bodies ≤ 16 MiB (tests use host `testserver`).
 
 ## Milestone status (2026-12-11)
-M0–M3 ✅ · M4 ✅ compiled with qcc, E1 ×3 and E2 ×3 run on a QNX 8.0 Toolkit VirtualBox target (E3–E8 prepared and predicted, not yet run) · M5 ✅ (synthetic + 6 real bundles) · M6 ✅ ·
+M0–M3 ✅ · M4 ✅ compiled with qcc, E1–E6d ×3 each (30 runs) on a QNX 8.0 Toolkit VirtualBox target (E7, E8 not run) · M5 ✅ (synthetic + 30 real bundles) · M6 ✅ ·
 M7 ✅ (redesigned: welcome + 7 screens, 4 themes, verified in Chrome) · M8 ✅ deterministic (LLM only fake-client tested) · M9 ✅ docs. Technical + readiness audit done (clean-checkout install verified; 3 industry examples).
 Runtime evidence (`evidence/`, baseline.xml only): E1 ×3 plain restart left stateless dependents running; E2 ×3 `restart -s` restarted them, contradicting model v1's `-s` reading; model v2 (default) treats restart -s stateless dependents as possible, v1 kept reproducible. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.

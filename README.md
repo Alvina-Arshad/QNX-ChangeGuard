@@ -21,8 +21,12 @@ QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: A
 > logger statelessly running, as predicted. `restart -s cg_logger` (E2, 3 runs) restarted all four, which
 > the original model (v1) said would keep running: 4 *unexpected* per run. Model v2 now treats those
 > components as *possible* for `restart -s`, citing E2; v1 stays available so the discrepancy is
-> reproducible. This is a discrepancy with ChangeGuard's reading of the documentation on one configuration
-> and one target, not a reported QNX defect. ChangeGuard never simulates runtime results.
+> reproducible. A follow-up programme (E3–E6d, 24 runs on three configurations, predictions recorded first)
+> confirmed v2 for every restart condition and plain `stop`, and contradicted it for `stop -s`, which stopped
+> stateless dependents too (E6b, E6d). A model v3 for `stop -s` is proposed, not implemented; it must first pass
+> a holdout configuration. These are discrepancies with ChangeGuard's reading of the documentation on one
+> target, not reported QNX defects. ChangeGuard never simulates runtime results. Full write-up:
+> [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md).
 > See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md#experimental-finding-restart--s-and-stateless-dependents)
 > and [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
@@ -215,7 +219,7 @@ qnx/configs/           demo SLM configurations (synthetic medical-equipment subs
 qnx/scripts/           on-target experiment, cleanup, host driver
 qnx/experiments/       experiment plan
 examples/scenarios/    Test scenarios (synthetic)
-evidence/              captured runtime bundles (real only; empty until an experiment is run)
+evidence/              captured runtime bundles (real only: 30 runs of E1–E6d, raw target output in raw/)
 docs/                  setup, architecture, experiments, codelab, demo
 ```
 

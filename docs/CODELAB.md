@@ -12,7 +12,8 @@
 
 > **Status of this codelab:** Parts 1–3 and 5 were run while writing it; the outputs shown are real.
 > Part 4 was executed for E1 and E2 on a QNX 8.0 VirtualBox target created with the QNX Toolkit (Windows host);
-> the evidence is in `evidence/`. Part 6's commands were run on the host; its experiments (E3–E6) have not been run on a target yet.
+> the evidence is in `evidence/`. Part 6's experiments (E3–E6d) were run 3 times each on the same target, after their
+> predictions had been recorded; section 6.6 shows the actual results.
 
 ## Part 0: Setup (host)
 
@@ -349,6 +350,29 @@ Import the bundles, then open **Runtime validation → Experiment matrix**:
 Change the model only when the evidence demands it, change only what it covers, and keep the old version
 callable. Then test the new version on configurations it was not derived from. A refinement that is validated on
 its own training evidence has not been validated.
+
+### 6.6 What actually happened (one target, 30 runs)
+
+| Condition | Affected 3/3 | Kept running 3/3 | v2 verdict |
+|---|---|---|---|
+| E3 updated, restart | logger, alert, display | sensor, processor | consistent |
+| E4 updated, restart -s | all five | — | consistent |
+| E5a mixed, restart | hub, sess_a, sess_b | sess_stl, stl_a, stl_sess, control | consistent |
+| E5b mixed, restart -s | all except control | control | consistent |
+| E6a / E6c, stop | same components as E1 / E5a | same as E1 / E5a | consistent |
+| E6b / E6d, stop -s | same components as E2 / E5b | same as E2 / E5b | **discrepancies** |
+
+Three lessons:
+
+- **The model held where it had evidence.** Model v2 was revised after E2 for `restart -s` only, and it predicted
+  E4 and E5b correctly on configurations it had never seen.
+- **The model failed where it had chosen not to extrapolate.** v2 left `stop -s` unchanged on purpose, and
+  E6b/E6d showed `stop -s` behaving like `restart -s`. Holding back was still right: the change is now backed
+  by its own evidence, not by an assumption.
+- **The decision rules decide, not the result.** Because the rules were written before the runs, the
+  outcome proposes a v3 for `stop -s`. That v3 must then pass a holdout configuration before it is accepted.
+
+Try it: open **Runtime validation → Experiment matrix**, switch between v1 and v2, and open E6b.
 
 ## Next steps
 

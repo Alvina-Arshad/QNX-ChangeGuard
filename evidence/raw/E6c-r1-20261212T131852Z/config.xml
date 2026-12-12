@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<!--
+  QNX ChangeGuard demonstration subsystem: MIXED dependency chains (experiments E5 and E6).
+  Synthetic services only. Runs under an isolated slm instance:
+      slm -n /dev/slm-changeguard ... mixed.xml
+  The restart/stop target is cg_hub. Every other component reaches cg_hub through a
+  different kind of dependency chain (arrows point from dependent to prerequisite):
+
+      cg_sess_a    -session->   cg_hub                        direct session
+      cg_sess_b    -session->   cg_sess_a  -session->   cg_hub  transitive session
+      cg_sess_stl  -stateless-> cg_sess_a  -session->   cg_hub  stateless edge behind a session edge
+      cg_stl_a     -stateless-> cg_hub                        direct stateless
+      cg_stl_sess  -session->   cg_stl_a   -stateless-> cg_hub  session edge behind a stateless edge
+      cg_control   (no dependency)                            independent control
+
+  Each dependent polls its prerequisite with MsgSend (-s), so a lost connection is also
+  visible in the services' own lifecycle logs. There is no log sink in this subsystem (-L none).
+  Readiness is the documented waitfor wait="pathname" on /dev/name/local/<name>.
+-->
+<SLM:system>
+
+  <SLM:component name="cg_hub">
+    <SLM:command>/data/changeguard/bin/cg_hub</SLM:command>
+    <SLM:args>-n cg_hub -r 10 -L none</SLM:args>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_hub</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_sess_a">
+    <SLM:command>/data/changeguard/bin/cg_sess_a</SLM:command>
+    <SLM:args>-n cg_sess_a -s cg_hub -L none</SLM:args>
+    <SLM:priority>11r</SLM:priority>
+    <SLM:depend state="session">cg_hub</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_sess_a</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_sess_b">
+    <SLM:command>/data/changeguard/bin/cg_sess_b</SLM:command>
+    <SLM:args>-n cg_sess_b -s cg_sess_a -L none</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:depend state="session">cg_sess_a</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_sess_b</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_sess_stl">
+    <SLM:command>/data/changeguard/bin/cg_sess_stl</SLM:command>
+    <SLM:args>-n cg_sess_stl -s cg_sess_a -L none</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:depend state="stateless">cg_sess_a</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_sess_stl</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_stl_a">
+    <SLM:command>/data/changeguard/bin/cg_stl_a</SLM:command>
+    <SLM:args>-n cg_stl_a -s cg_hub -L none</SLM:args>
+    <SLM:priority>11r</SLM:priority>
+    <SLM:depend state="stateless">cg_hub</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_stl_a</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_stl_sess">
+    <SLM:command>/data/changeguard/bin/cg_stl_sess</SLM:command>
+    <SLM:args>-n cg_stl_sess -s cg_stl_a -L none</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:depend state="session">cg_stl_a</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_stl_sess</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_control">
+    <SLM:command>/data/changeguard/bin/cg_control</SLM:command>
+    <SLM:args>-n cg_control -r 5 -L none</SLM:args>
+    <SLM:priority>10o</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_control</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:module name="changeguard_mixed">
+    <SLM:member>cg_*</SLM:member>
+  </SLM:module>
+
+</SLM:system>

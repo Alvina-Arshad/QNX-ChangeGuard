@@ -1,0 +1,34 @@
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+   16387 slogger2 -U 21:21 
+   28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg 
+   49157 devc-con -e 
+   57351 ksh ksh 
+   65544 ksh ksh 
+   73737 ksh ksh 
+   81930 ksh ksh 
+   86022 fsevmgr 
+   90123 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low 
+  155660 random -U 22:22 -s /data/var/random/rnd-seed 
+  167949 pipe -U 24:24 
+  180238 devc-pty -U 37:37 
+  184335 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores 
+  188432 io-sock -m phy -m pci -m usb -d vtnet_pci 
+  249876 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks 
+  274449 /system/bin/sshd -f /system/etc/ssh/sshd_config 
+  278546 qconn 
+  282643 mqueue 
+  307222 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci 
+40714242 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R 
+40726549 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R 
+40726551 sh -c sh 
+40730648 /bin/sh /data/changeguard/bin/cg_experiment.sh -c mixed.xml -t cg_hub -o restart -s -i E5b-r2-20261212T131517Z 
+41181209 slm -n /dev/slm-changeguard -V /data/changeguard/configs/mixed.xml 
+41197595 cg_control -n cg_control -r 5 -L none 
+42819610 cg_hub -n cg_hub -r 10 -L none 
+42962975 cg_sess_a -n cg_sess_a -s cg_hub -L none 
+42967070 cg_stl_a -n cg_stl_a -s cg_hub -L none 
+43089949 cg_sess_b -n cg_sess_b -s cg_sess_a -L none 
+43089952 cg_sess_stl -n cg_sess_stl -s cg_sess_a -L none 
+43089953 cg_stl_sess -n cg_stl_sess -s cg_stl_a -L none 
+44347420 pidin arg 

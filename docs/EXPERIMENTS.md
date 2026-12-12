@@ -55,14 +55,14 @@ Each condition runs three times.
 |---|---|---|---|---|---|---|
 | E1 | baseline | `restart cg_logger` | — | alert, display, processor, sensor | — | Q-STATELESS-NO-S. **Run 3×** |
 | E2 | baseline | `restart -s cg_logger` | — | alert, display, processor, sensor | v1: all four unaffected | Q-STATELESS-WITH-S. **Run 3×, contradicted v1** |
-| E3 | updated | `restart cg_logger` | alert, display | processor, sensor | — | Plain restart after the dependency change (compare E1) |
-| E4 | updated | `restart -s cg_logger` | alert, display | processor, sensor | v1: processor, sensor unaffected | Does E2 hold after the change? (compare E2, E3) |
-| E5a | mixed | `restart cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Mixed chains: does propagation cross a stateless boundary? |
-| E5b | mixed | `restart -s cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | v1: the three unaffected | Same with `-s` (compare E5a) |
-| E6a | baseline | `stop cg_logger` | — | alert, display, processor, sensor | — | Stop vs restart: counterpart of E1 |
-| E6b | baseline | `stop -s cg_logger` | — | — (all four unaffected, flagged Q-STATELESS-STOP-S) | — | **Does E2 hold for `stop -s`?** v2 deliberately does not assume so |
-| E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Counterpart of E5a |
-| E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | — | Counterpart of E5b |
+| E3 | updated | `restart cg_logger` | alert, display | processor, sensor | — | Plain restart after the dependency change (compare E1). **Run 3×** |
+| E4 | updated | `restart -s cg_logger` | alert, display | processor, sensor | v1: processor, sensor unaffected | Does E2 hold after the change? (compare E2, E3). **Run 3×, contradicted v1** |
+| E5a | mixed | `restart cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Mixed chains: does propagation cross a stateless boundary? **Run 3×** |
+| E5b | mixed | `restart -s cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | v1: the three unaffected | Same with `-s` (compare E5a). **Run 3×, contradicted v1** |
+| E6a | baseline | `stop cg_logger` | — | alert, display, processor, sensor | — | Stop vs restart: counterpart of E1. **Run 3×** |
+| E6b | baseline | `stop -s cg_logger` | — | — (all four unaffected, flagged Q-STATELESS-STOP-S) | — | **Does E2 hold for `stop -s`?** v2 deliberately does not assume so. **Run 3×, contradicted v1 and v2** |
+| E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | Counterpart of E5a. **Run 3×** |
+| E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | — | Counterpart of E5b. **Run 3×, contradicted v1 and v2** |
 | E7 | probe | `restart -s cg_processor` | alert | display | — | Optional. Q-DEFAULT-STATE (display → processor has no `state`) |
 | E8 | baseline | `stop -s cg_processor` | alert | — | — | Optional. Q-STOP-WORDING: prerequisite `cg_sensor` should keep running |
 
@@ -123,6 +123,24 @@ Taken together, E1 and E2 show the opposite of the model's reading of `-s` for t
 without `-s` the stateless dependents were left running; with `-s` they were restarted. These verdicts are
 against the original model (v1), which is preserved; the refinement is described in the next section.
 
+**E3–E6d** (2026-12-12, 13:11–13:19 UTC, 3 runs each, all exit 0, every component repeatable 3/3, same target):
+
+| Id | Affected (3/3) | Kept running (3/3) | v1 | v2 |
+|---|---|---|---|---|
+| E3 | logger, alert, display | sensor, processor | consistent | consistent |
+| E4 | all five | — | discrepancies | consistent |
+| E5a | hub, sess_a, sess_b | sess_stl, stl_a, stl_sess, control | consistent | consistent |
+| E5b | hub, sess_a, sess_b, sess_stl, stl_a, stl_sess | control | discrepancies | consistent |
+| E6a | logger (stopped) | the other four | consistent | consistent |
+| E6b | all five (stopped) | — | discrepancies | **discrepancies** |
+| E6c | hub, sess_a, sess_b (stopped) | the rest | consistent | consistent |
+| E6d | all except control (stopped) | control | discrepancies | **discrepancies** |
+
+On this target, session edges were always followed; stateless edges were followed only with `-s`, by `stop` and
+`restart` alike; `stop` affected exactly the components the matching `restart` did. Model v2 is therefore wrong
+for `stop -s` on these configurations. The proposed v3 and its holdout test are described in
+[EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md) section 9; v3 is not implemented yet.
+
 ## Experimental finding: restart -s and stateless dependents
 
 This is an engineering discovery about ChangeGuard's model, not a reported QNX defect.
@@ -134,11 +152,11 @@ This is an engineering discovery about ChangeGuard's model, not a reported QNX d
 | Observed (E2, 3 runs) | `restart -s cg_logger` stopped and restarted all four stateless dependents (new PIDs, SIGTERM in the services' own logs). Control E1 (no `-s`): all four kept their PIDs. |
 | Verdict under v1 | *discrepancies*: 4 unexpected per run, 3/3 runs. Still reproducible: `changeguard evidence validate evidence/E2-r1-….json --model 1`. |
 | Revised prediction (model v2, 2026-12-12) | For **`restart -s`**, components that reach the target only through stateless edges are **possible**, with condition Q-STATELESS-WITH-S citing E2. Under v2 all E2 runs are *consistent* (4 resolved: affected). |
-| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S until E6b/E6d are run. Plain restart/stop, session edges and unspecified edges are unchanged. |
-| Why "possible" and not "certain" | One configuration on one virtual target cannot establish a rule, and the documentation's wording fits both readings. v2 stops the model from claiming a certainty it does not have. |
+| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S. **E6b and E6d (3 runs each) then stopped those components**, so v2 is contradicted for `stop -s`; a v3 is proposed, not implemented. Plain restart/stop, session edges and unspecified edges are unchanged. |
+| Why "possible" and not "certain" | When v2 was made, one configuration on one virtual target could not establish a rule, and the documentation's wording fits both readings. E4 and E5b have since shown the same on two more configurations, still on one target, so v2 keeps *possible*. |
 
 In the UI: **Runtime validation → Experimental findings**, and the *Current model v2 / Original model v1*
-switch in *Predicted vs observed*. The six bundles are unchanged; only the model they are validated
+switch in *Predicted vs observed*. The bundles are unchanged; only the model they are validated
 against differs.
 
 ## Procedure (`qnx/scripts/cg_experiment.sh`, one run)

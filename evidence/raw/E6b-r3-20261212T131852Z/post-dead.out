@@ -1,0 +1,5 @@
+cg_logger     /data/changeguard/bin/cg_logger     INACTIVE  DEAD         
+cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD         
+cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD         
+cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD         
+cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD         

@@ -1,0 +1,7 @@
+cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  32903195
+cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  32907293
+cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  33030177
+cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  33034272
+cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  32907294
+cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  33034274
+cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  32907290

@@ -6,10 +6,11 @@ to refine the model only where evidence requires it.
 
 **Status (2026-12-12).**
 
-- **Run:** E1 and E2, 3 runs each.
-- **Not run yet:** E3–E6 (and the optional E7, E8). Their hypotheses and predictions were recorded before they ran
-  and are stated below. Their result sections say *pending*. Nothing in this document is a result unless it says
-  which runs it comes from.
+- **Run:** all ten core conditions, E1 to E6d, 3 runs each (30 runs), on one QNX 8.0 target. Every run exited 0
+  and was stable before and after the command.
+- **When:** E1 and E2 on 2026-12-11/12. E3 to E6 on 2026-12-12, 13:11–13:19 UTC, from ChangeGuard revision
+  `d8dcf33`, after their predictions had been recorded and pushed.
+- **Not run:** the optional E7 and E8.
 
 Unexpected behaviour is reported as a discrepancy between ChangeGuard's reading of the documentation and what
 one target did. It is **not** a QNX defect report. No finding here is extended beyond the tested configuration,
@@ -103,14 +104,14 @@ Recorded predictions (model v2; v1 is shown where it differs). "—" means none.
 |---|---|---|---|---|---|---|---|
 | E1 | baseline | `restart cg_logger` | — | alert, display, processor, sensor | same | — | **3 runs**: only the logger restarted |
 | E2 | baseline | `restart -s cg_logger` | — | alert, display, processor, sensor | — | — | **3 runs**: all five restarted |
-| E3 | updated | `restart cg_logger` | alert, display | processor, sensor | same | — | pending |
-| E4 | updated | `restart -s cg_logger` | alert, display | processor, sensor | — | — | pending |
-| E5a | mixed | `restart cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | same | control | pending |
-| E5b | mixed | `restart -s cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | control | pending |
-| E6a | baseline | `stop cg_logger` | — | alert, display, processor, sensor | same | — | pending |
-| E6b | baseline | `stop -s cg_logger` | — | — | same | alert, display, processor, sensor | pending |
-| E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | same | control | pending |
-| E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | same | control, sess_stl, stl_a, stl_sess | pending |
+| E3 | updated | `restart cg_logger` | alert, display | processor, sensor | same | — | **3 runs**: logger, alert, display restarted; sensor, processor kept running |
+| E4 | updated | `restart -s cg_logger` | alert, display | processor, sensor | — | — | **3 runs**: all five restarted |
+| E5a | mixed | `restart cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | same | control | **3 runs**: hub, sess_a, sess_b restarted; sess_stl, stl_a, stl_sess and control kept running |
+| E5b | mixed | `restart -s cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | — | control | **3 runs**: all six restarted; control kept running |
+| E6a | baseline | `stop cg_logger` | — | alert, display, processor, sensor | same | — | **3 runs**: only the logger stopped |
+| E6b | baseline | `stop -s cg_logger` | — | — | same | alert, display, processor, sensor | **3 runs**: all five stopped. **Contradicts v1 and v2** |
+| E6c | mixed | `stop cg_hub` | sess_a, sess_b | sess_stl, stl_a, stl_sess | same | control | **3 runs**: hub, sess_a, sess_b stopped; the rest kept running |
+| E6d | mixed | `stop -s cg_hub` | sess_a, sess_b | — | same | control, sess_stl, stl_a, stl_sess | **3 runs**: all six stopped; control kept running. **Contradicts v1 and v2** |
 | E7 | probe-default-state | `restart -s cg_processor` | alert | display | same | logger, sensor | optional, pending |
 | E8 | baseline | `stop -s cg_processor` | alert | — | same | display, logger, sensor | optional, pending |
 
@@ -133,34 +134,92 @@ Environment: QNX 8.0.0 x86_64 (`vbox-qnx800-x86_64`, QNX Toolkit VirtualBox targ
 In E1 the dependents noticed the logger restart at application level: `LOGGER_LOST`, then they reconnected.
 That is what a stateless dependency leaves to the client.
 
-### 6.2 Results: E3 to E6
+### 6.2 Actual results: E3 to E6
 
-Pending. They have not been run. Fill this in from `changeguard experiments matrix` once the bundles are imported.
-No outcome is assumed here.
+Same target and slm build as E1/E2. Every condition has 3 runs, and every component behaved identically in all
+3 runs of its condition (repeatable 3/3). Configurations: `updated.xml`, and `mixed.xml` (`de5bea6ebc89`).
+
+| Id | Affected 3/3 (restarted or stopped) | Kept running 3/3 | v1 | v2 | slmctl command, median (min–max) | Recovery (last READY) |
+|---|---|---|---|---|---|---|
+| E3 | logger, alert, display | sensor, processor | consistent | consistent | 20 ms (18–21) | 441 ms (429–456) |
+| E4 | logger, alert, display, sensor, processor | — | **discrepancies** | consistent | 20 ms (19–20) | 684 ms (665–710) |
+| E5a | hub, sess_a, sess_b | sess_stl, stl_a, stl_sess, control | consistent | consistent | 21 ms (20–22) | 455 ms (449–456) |
+| E5b | hub, sess_a, sess_b, sess_stl, stl_a, stl_sess | control | **discrepancies** | consistent | 23 ms (23–23) | 232 ms (229–242) |
+| E6a | logger | sensor, processor, alert, display | consistent | consistent | 20 ms (19–21) | n/a (stop) |
+| E6b | logger, sensor, processor, alert, display | — | **discrepancies** | **discrepancies** | 23 ms (20–27) | n/a |
+| E6c | hub, sess_a, sess_b | sess_stl, stl_a, stl_sess, control | consistent | consistent | 19 ms (19–21) | n/a |
+| E6d | hub, sess_a, sess_b, sess_stl, stl_a, stl_sess | control | **discrepancies** | **discrepancies** | 22 ms (20–43) | n/a |
+
+Lifecycle order in run 1 (ms after the command):
+
+- **E3:** display STOP +10, alert +113, logger +214. Then logger START +222, alert +322, display +440.
+- **E4:** display STOP +12, alert +114, then logger, processor and sensor +218–219. Starts in dependency order:
+  logger +222, sensor +336, processor +438, alert +548, display +663.
+- **E5a:** sess_b STOP +11, sess_a +112, hub +215. Then hub START +218, sess_a +332, sess_b +453. sess_stl and
+  stl_a logged `SERVER_LOST` and reconnected without being restarted.
+- **E5b:** all six STOP between +9 and +16. Starts in three layers: hub +19; sess_a and stl_a +122–124; then
+  sess_b, sess_stl and stl_sess +234–242.
+- **E6a:** logger STOP +12 only. **E6b:** alert, display, logger +14, processor +16, sensor +118.
+  **E6c:** sess_b +11, sess_a +113, hub +217. **E6d:** sess_b, sess_stl, stl_sess +10; sess_a +14; stl_a +15;
+  hub +16. No START follows in any stop condition.
+
+**Hypotheses** (for these configurations on this target):
+
+| Hypothesis | Result |
+|---|---|
+| H1 session edges propagate | **Held** in every run |
+| H2 no stateless propagation without `-s` | **Held** (E1, E3, E5a, E6a, E6c). This includes `cg_sess_stl`, which kept running although its prerequisite `cg_sess_a` was itself restarted |
+| H3 `restart -s` stops stateless dependents | **Held** (E2, E4, E5b) |
+| H4 the stateless edge is the boundary | **Held**: without `-s`, nothing behind a stateless edge was touched (`cg_stl_sess` kept running). With `-s`, propagation continued through the stateless edge and the session edge behind it (`cg_stl_sess` restarted) |
+| H5 `stop -s` behaves like `restart -s` | **Held** (E6b, E6d). Model v2's `stop -s` prediction is therefore **refuted** for these configurations |
+| H6 control untouched | **Held**: `cg_control` kept its PID in all 12 mixed runs |
 
 ## 7. Comparison tables
 
 `changeguard experiments matrix` and the **Experiment matrix** tab compute these from the bundles. Each pair
 differs in one factor.
 
-| Pair | Factor | Status |
+| Pair | Factor | Components whose behaviour differs |
 |---|---|---|
-| E1 vs E2 | `-s` (baseline) | 4 differences: sensor, processor, alert, display kept running → restarted |
-| E1 vs E3, E2 vs E4 | configuration | pending |
-| E3 vs E4, E5a vs E5b | `-s` | pending |
-| E1 vs E6a, E2 vs E6b, E5a vs E6c, E5b vs E6d | stop vs restart | pending |
+| E1 vs E2 | `-s`, baseline | 4: sensor, processor, alert, display kept running → restarted |
+| E3 vs E4 | `-s`, updated | 2: sensor, processor kept running → restarted |
+| E5a vs E5b | `-s`, mixed | 3: sess_stl, stl_a, stl_sess kept running → restarted |
+| E1 vs E3 | configuration, plain restart | 2: alert, display kept running → restarted (their edges became session) |
+| E2 vs E4 | configuration, `restart -s` | 0: everything restarted in both |
+| E1 vs E6a, E2 vs E6b, E5a vs E6c, E5b vs E6d | stop vs restart | 0 in each pair: stop affected exactly the components restart affected, and left them stopped |
 
 E6a and E6b are compared with E1 and E2, which ran in earlier sessions (2026-12-11 and 2026-12-12). This
 comparison therefore spans sessions (see section 10). To compare within one session, run
 `qnx/scripts/run_experiments.sh E1 E2 E6`. New E1 and E2 runs get new ids and do not replace the originals.
 
-## 8. Interpretation (E1, E2 only)
+## 8. Interpretation
 
-- **RQ1:** for `baseline.xml` on this target, a plain restart left all stateless dependents running.
-- **RQ2:** `restart -s` stopped and restarted all of them, in dependency order. This is the opposite of
-  model v1's reading of `-s`. One plausible explanation is "ignore the stateless marking, treat the edge like any
-  other dependency". The documentation does not confirm that reading, and these runs do not prove it.
-- **RQ3–RQ5:** open until E3–E6 are run.
+Across three configurations, two operations and 30 runs on this target, one rule describes every observation:
+
+- **Session edges** are always followed.
+- **Without `-s`,** a stateless edge is not followed, even when the prerequisite is itself restarted as a
+  dependent (`cg_sess_stl` in E5a). The client only sees a lost connection and reconnects.
+- **With `-s`,** for `stop` and `restart` alike, a stateless edge is followed like a session edge, and propagation
+  continues past it.
+- **`stop`** affects the same components as the corresponding `restart`.
+
+This fits the reading "`-s`: ignore the *stateless marking* and treat the edge like any other dependency". It is
+the opposite of the reading model v1 was built on. The documentation states neither. The data shows what this slm
+build did with these configurations. It does not establish what slm guarantees, and it is not a defect report.
+
+**Per research question:**
+
+- **RQ1** (plain restart): no. Stateless-only dependents kept running in E1, E3 and E5a.
+- **RQ2** (`restart -s`): yes, in all three configurations (E2, E4, E5b).
+- **RQ3** (changed structure): the E1/E2 pattern held on updated.xml. The only difference is that alert and
+  display, whose edges became session, now restart under plain restart as well (E1 vs E3).
+- **RQ4** (beyond the boundary): without `-s`, propagation stops at a stateless edge in both orders. With `-s`
+  it continues in both orders (E5a, E5b).
+- **RQ5** (stop): yes. `stop` and `stop -s` affected exactly the components `restart` and `restart -s` did.
+
+**Timing:** without `-s`, session dependents were stopped one layer at a time, about 100 ms apart. With `-s` they
+were all signalled within a few milliseconds. These are VM timings, recorded for observation only. They are not
+performance or real-time figures.
 
 ## 9. Prediction-model limitations and refinement
 
@@ -181,6 +240,20 @@ real results, and only as follows.
 | H5 rejected (dependents keep running) | No change. Model v2's `stop -s` reading is confirmed for these configurations. |
 | H1 or H6 fails | Treat it as a defect in the experiment or the model, not as a refinement. Stop and investigate. |
 | Runs disagree within one condition | No change. Report the condition as inconclusive. |
+
+**Outcome (decision rules applied after the results):**
+
+- **H3 held** (E4, E5b). `restart -s` stateless dependents stay *possible*, now citing three configurations
+  (E2, E4, E5b). They are not made *certain*.
+- **H5 held** (E6b, E6d). This triggers the proposed **model v3**: `stop -s` stateless dependents become
+  *possible* (Q-STATELESS-STOP-S, observed). v3 is **not implemented yet**. It needs approval, and then it must
+  pass the holdout below.
+- **H1 and H6 held**, so no defect was found in the experiment, and no condition had runs that disagreed.
+- **H2** was not covered by a decision rule, so Q-STATELESS-NO-S stays *possible*. One target and one slm build
+  are not enough to make "unaffected" certain.
+
+Until v3 exists, the current model v2 is **known to be wrong** for `stop -s` on these configurations. The
+Experimental findings view marks E6b and E6d as *open*, and the matrix marks them *unexpected*.
 
 **Holdout.** If E3–E6 lead to a model v3, v3 must be tested on a configuration that played no part in deriving
 it. The proposal:
