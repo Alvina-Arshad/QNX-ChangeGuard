@@ -1,40 +1,48 @@
 # Submission checklist
 
 Deadline: **15 December 2026, 20:00 CET**. Rules: https://qnx.devpost.com/rules
-Category: **Developer Tooling & Host Tools**. Participation: individual.
+Category: **Developer Tooling & Host Tools** · individual entry.
 
-## Required by the rules
+✅ = done and verified · ⏳ = pending · ➖ = optional
 
-| # | Item | Status |
-|---|---|---|
-| 1 | A host-based developer tool that specifically supports QNX 8.0 | ✅ ChangeGuard (SLM analysis + runtime validation on QNX 8.0) |
-| 2 | Meaningful, verifiable QNX-specific functionality | ✅ see `QNX_TECHNOLOGY_EVIDENCE.md` |
-| 3 | Public open-source repository with a recognised licence | ✅ https://github.com/Alvina-Arshad/QNX-ChangeGuard, Apache-2.0. Default branch must contain the final code: ☐ merge `dev` → `main` (needs approval) |
-| 4 | Installation and testing instructions | ✅ README *For judges* and *Quick start*, `docs/QNX_SETUP.md` |
-| 5 | Public YouTube demo video, under 3 minutes | ☐ record with `DEMO_VIDEO_SCRIPT.md`, upload as **Public** (not Unlisted unless the rules allow it), check the length is < 3:00 |
-| 6 | English submission materials | ✅ |
-| 7 | Devpost form completed and submitted | ☐ paste `DEVPOST_SUBMISSION.md`, add screenshots and links |
-
-## Optional: Best Codelab/Tutorial
+## Rules requirements
 
 | Item | Status |
 |---|---|
-| Codelab written (`docs/CODELAB.md`) | ✅ |
-| Published on GitHub Pages | ☐ needs approval, then verify the public URL in a private browser window |
-| Tutorial URL in the Devpost form | ☐ |
+| Host-based developer tool specifically supporting QNX 8.0 | ✅ |
+| Meaningful, verifiable QNX-specific functionality | ✅ see `QNX_TECHNOLOGY_EVIDENCE.md` |
+| Public open-source repository with a recognised licence | ✅ https://github.com/Alvina-Arshad/QNX-ChangeGuard, public, Apache-2.0 detected by GitHub, default branch `main` |
+| Installation and testing instructions | ✅ README, `BUILD_AND_RUN_INSTRUCTIONS.md`; clean clone verified |
+| Final documentation merged into `main` | ⏳ pull request #2 (CI passed), waiting for your approval |
+| Public YouTube demo, under 3 minutes | ⏳ record with `DEMO_VIDEO_SCRIPT.md`, upload as **Public** with `YOUTUBE_DESCRIPTION.md` |
+| English submission materials | ✅ |
+| Devpost form completed and submitted | ⏳ paste from `DEVPOST_SUBMISSION.md` |
+
+## Best Codelab/Tutorial (optional prize)
+
+| Item | Status |
+|---|---|
+| Codelab written | ✅ `docs/CODELAB.md` |
+| Published, no login needed | ✅ https://alvina-arshad.github.io/QNX-ChangeGuard/. The newest version, with part labels and troubleshooting, goes live when PR #2 is merged |
+| URL entered in Devpost | ⏳ |
+
+## Devpost form, field by field
+
+| Field | Source | Status |
+|---|---|---|
+| Project name | `DEVPOST_SUBMISSION.md` (44 characters) | ⏳ |
+| Elevator pitch | `DEVPOST_SUBMISSION.md` (178 characters) | ⏳ |
+| About the project | `DEVPOST_SUBMISSION.md` → *Project story* | ⏳ |
+| Built with | 25 tags in `DEVPOST_SUBMISSION.md` | ⏳ |
+| Try it out links | repository + codelab | ⏳ |
+| Image gallery | `screenshots/`, order in `screenshots/README.md` | ⏳ |
+| Video link | YouTube URL | ⏳ |
+| Codelab URL and description | `CODELAB_SUBMISSION.md` | ⏳ |
 
 ## Before pressing Submit
 
-- ✅ Holdout results filled in (E9a–E9d, 12 runs).
-- ☐ CI passes on the pull request / `main`.
-- ☐ The repository and codelab links open without logging in.
-- ☐ The video link plays in a private window.
-- ☐ The gallery contains the screenshots in the order given in `SCREENSHOT_GUIDE.md`.
-- ☐ "Built with" tags entered.
-- ☐ Nothing in the text claims a QNX bug, production safety, real-time guarantees or an accuracy percentage.
-
-## Manual steps only you can do
-
-1. Record and upload the video (YouTube, Public).
-2. Fill in and submit the Devpost form.
-3. Approve: merge `dev` into `main`, create the release, and publish GitHub Pages.
+- ⏳ The video plays in a private browser window and is under 3:00.
+- ⏳ The repository and codelab links open without logging in. Both were verified on 2026-12-12; check once more.
+- ⏳ Nothing in the text claims a QNX bug, production safety, real-time guarantees or an accuracy percentage
+  (the provided texts don't).
+- ➖ E7 and E8 experiments: not required, and listed as not run.
