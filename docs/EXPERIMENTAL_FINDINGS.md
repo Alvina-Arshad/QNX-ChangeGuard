@@ -246,14 +246,15 @@ real results, and only as follows.
 - **H3 held** (E4, E5b). `restart -s` stateless dependents stay *possible*, now citing three configurations
   (E2, E4, E5b). They are not made *certain*.
 - **H5 held** (E6b, E6d). This triggers the proposed **model v3**: `stop -s` stateless dependents become
-  *possible* (Q-STATELESS-STOP-S, observed). v3 is **not implemented yet**. It needs approval, and then it must
-  pass the holdout below.
+  *possible* (Q-STATELESS-STOP-S, observed). v3 was approved and **implemented** on 2026-12-12 (now the current model).
+  It must pass the holdout below.
 - **H1 and H6 held**, so no defect was found in the experiment, and no condition had runs that disagreed.
 - **H2** was not covered by a decision rule, so Q-STATELESS-NO-S stays *possible*. One target and one slm build
   are not enough to make "unaffected" certain.
 
-Until v3 exists, the current model v2 is **known to be wrong** for `stop -s` on these configurations. The
-Experimental findings view marks E6b and E6d as *open*, and the matrix marks them *unexpected*.
+Model v2 is **known to be wrong** for `stop -s` on these configurations. Under v3 the Experimental findings view
+marks E6b and E6d as explained by v3 (v1 and v2 contradicted), and the matrix shows them as *resolved* under v3
+and *unexpected* under v1 and v2.
 
 **Holdout.** If E3–E6 lead to a model v3, v3 must be tested on a configuration that played no part in deriving
 it. The proposal:

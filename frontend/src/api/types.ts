@@ -372,6 +372,8 @@ export interface ModelVersion {
   evidence: string[];
   scope: string;
   not_extended_to: string | null;
+  derived_from?: string[];
+  holdout?: string[];
 }
 
 export interface FindingRun {
@@ -382,6 +384,7 @@ export interface FindingRun {
   stability: Record<string, string | null>;
   original: { status: string; counts: Record<string, number> };
   revised: { status: string; counts: Record<string, number> };
+  by_model?: Record<string, string>;
   components: { component: string; pre_pid: number | null; post_pid: number | null; observed: string;
     events: { offset_ms: number | null; event: string; pid: number; detail: string }[] }[];
   slmctl_active: Record<string, string>;
@@ -431,6 +434,9 @@ export interface Finding {
   controls: FindingControl[];
   why_refined: string;
   addressed_by_current_model: boolean;
+  explained_by?: string | null;
+  contradicted_models?: string[];
+  statuses_by_model?: Record<string, string[]>;
   limitations: string[];
 }
 
@@ -567,7 +573,16 @@ export interface ConditionComponent {
   repeatable: boolean | null;
   verdicts: Record<string, Record<string, number>>;
   classification: Record<string, Classification>;
+  rule_expected?: "target" | "affected" | "unaffected" | null;
+  rule?: Record<string, number>;
 }
+
+export interface ModelAccuracy {
+  exact_correct: number; exact_wrong: number; exact_total: number;
+  conditional_affected: number; conditional_unaffected: number; inconclusive: number;
+}
+export interface RuleAccuracy { correct: number; wrong: number; no_expectation: number }
+export type AccuracyBlock = Record<string, ModelAccuracy> & { rule: RuleAccuracy };
 
 export interface TimelineEvent { offset_ms: number; component: string; event: string; pid: number; detail: string }
 
@@ -586,8 +601,11 @@ export interface Condition {
   runs: ConditionRun[];
   components: ConditionComponent[];
   edges: PathEdge[];
-  preregistered: { recorded_at: string; recorded_after_runs: boolean; config_sha256: string } | null;
+  role?: "development" | "holdout";
+  preregistered: { recorded_at: string; recorded_after_runs: boolean; config_sha256: string; model_versions?: string[] } | null;
   preregistered_matches_config: boolean;
+  preregistered_matches_model?: Record<string, boolean | null>;
+  accuracy?: AccuracyBlock | null;
   recovery_ms: Stats | null;
   command_ms: Stats | null;
   timeline: { experiment_id: string; events: TimelineEvent[] } | null;
@@ -607,7 +625,10 @@ export interface Comparison {
 export interface ExperimentsResponse {
   current_model: string;
   original_model: string;
-  summary: { conditions: number; conditions_run: number; runs: number; preregistered: number };
+  summary: { conditions: number; conditions_run: number; runs: number; preregistered: number; configurations?: number; holdout_runs?: number };
+  models?: ModelVersion[];
+  observed_rule?: { id: string; statement: string; derived_from: string[] };
+  accuracy?: { development: AccuracyBlock | null; holdout: AccuracyBlock | null };
   conditions: Condition[];
   comparisons: Comparison[];
   unplanned_runs: string[];

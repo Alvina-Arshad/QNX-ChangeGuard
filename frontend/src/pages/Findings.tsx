@@ -9,7 +9,8 @@ import { TermWindow } from "./Evidence";
 
 /**
  * Experimental findings: runtime experiments in which the ORIGINAL prediction model (v1) was contradicted,
- * shown next to the revised model (v2). Everything is computed by the API from stored runtime bundles.
+ * shown next to the version that first explained them and every version in between. Everything is computed by
+ * the API from stored runtime bundles.
  */
 export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) => void }) {
   const f = useAsync(() => api.findings(), []);
@@ -28,8 +29,11 @@ export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) =>
       {f.data.findings.length > 1 && (
         <nav aria-label="Findings" className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
           <div className="text-[13px] text-fg-muted">
-            {f.data.findings.length} experiments contradicted the original model (v1);{" "}
-            {f.data.findings.filter((x) => !x.addressed_by_current_model).length} also contradict the current model (v{f.data.current_model}).
+            {f.data.findings.length} experiments contradicted the original model (v1).{" "}
+            {f.data.findings.filter((x) => (x.contradicted_models ?? []).length > 1).length} of them also contradicted a later version.{" "}
+            {f.data.findings.filter((x) => !x.addressed_by_current_model).length
+              ? <>{f.data.findings.filter((x) => !x.addressed_by_current_model).length} still contradict the current model (v{f.data.current_model}).</>
+              : <>The current model (v{f.data.current_model}) is consistent with all of them; it was derived from these runs, so that is expected, not a validation.</>}
           </div>
           <ul className="mt-2 grid grid-cols-1 gap-1.5 md:grid-cols-2 xl:grid-cols-3">
             {f.data.findings.map((x) => (
@@ -37,14 +41,14 @@ export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) =>
                 <a href={`#${x.id}-title`} className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[12.5px] hover:bg-muted">
                   <span className="font-mono font-semibold text-fg">{x.series}</span>
                   <span className="truncate font-mono text-fg-muted">{x.command.replace(/^slmctl /, "").replace(/"/g, "")}</span>
-                  <Badge tone={x.addressed_by_current_model ? "ok" : "bad"} className="ml-auto">{x.addressed_by_current_model ? "explained by v2" : "open"}</Badge>
+                  <Badge tone={x.addressed_by_current_model ? "ok" : "bad"} className="ml-auto">{x.addressed_by_current_model ? `explained by v${x.explained_by ?? f.data!.current_model}` : "open"}</Badge>
                 </a>
               </li>
             ))}
           </ul>
         </nav>
       )}
-      {f.data.findings.map((x) => <FindingView key={x.id} f={x} onOpenRun={onOpenRun} />)}
+      {f.data.findings.map((x) => <FindingView key={x.id} f={x} models={f.data!.models} current={f.data!.current_model} onOpenRun={onOpenRun} />)}
     </div>
   );
 }
@@ -59,13 +63,18 @@ const SECTIONS = [
   ["limits", "Limitations"],
 ] as const;
 
-function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => void }) {
+function FindingView({ f, models, current, onOpenRun }: { f: Finding; models: ModelVersion[]; current: string; onOpenRun: (fp: string) => void }) {
   const n = f.runs.length;
   const origBad = f.runs.filter((r) => r.original.status === "discrepancies").length;
   const revOk = f.runs.filter((r) => r.revised.status === "consistent").length;
   const control = f.controls[0];
   const open = !f.addressed_by_current_model;
   const verb = f.operation === "stop" ? "stopped" : "restarted";
+  const revised = f.revised_model.version;
+  const between = (f.contradicted_models ?? []).filter((v) => v !== "1");
+  const okUnder = (v: string) => f.statuses_by_model?.[v]
+    ? f.statuses_by_model[v].filter((s) => s === "consistent").length
+    : f.runs.filter((r) => r.revised.status === "consistent").length;
   return (
     <article aria-labelledby={`${f.id}-title`} className="space-y-[var(--d-gap)]">
       <section className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
@@ -74,6 +83,7 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
               <Badge tone="violet">Engineering discovery</Badge>
               {open && <Badge tone="bad">Current model also contradicted</Badge>}
+              {between.map((v) => <Badge key={v} tone="warn">v{v} also contradicted</Badge>)}
               <span>Experiment {f.series} · {n} runs · configuration <Mono>{f.config.name}</Mono> <span className="font-mono">{short(f.config.sha256, 12)}</span></span>
             </div>
             <h2 id={`${f.id}-title`} className="mt-2 text-[18px] font-semibold text-fg">
@@ -87,10 +97,11 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
         </div>
         <div className="mt-4 grid grid-cols-1 overflow-hidden rounded-lg border border-line sm:grid-cols-3">
           <Stat label="Original model (v1)" value={`${origBad}/${n} runs`} tone="bad" hint={`${f.unexpected_under_original.length} unexpected per run`} />
-          <Stat label={open ? "Current model (v2)" : "Revised model (v2)"} value={`${revOk}/${n} runs`} tone={open ? "bad" : "ok"}
-            hint={open ? "consistent with the evidence; model change pending" : "consistent with the evidence"} />
+          <Stat label={open ? `Current model (v${current})` : `Revised model (v${revised})`} value={`${open ? revOk : okUnder(revised)}/${n} runs`} tone={open ? "bad" : "ok"}
+            hint={open ? "consistent with the evidence; model change pending"
+              : `consistent with the evidence${between.length ? `; v${between.join(", v")} was not (${between.map((v) => `${okUnder(v)}/${n}`).join(", ")})` : ""}`} />
           <Stat label={control ? `Control ${control.series}` : "Control"} value={control ? control.command.replace(/^slmctl /, "") : "none"} tone="muted"
-            hint={control ? `${control.runs} runs, ${control.revised_statuses.join(", ")} under both models` : "no control experiment imported"} />
+            hint={control ? `${control.runs} runs, ${control.revised_statuses.join(", ")} under the current model` : "no control experiment imported"} />
         </div>
         <nav aria-label="Finding sections" className="mt-4 flex flex-wrap gap-1.5 text-[12.5px]">
           {SECTIONS.map(([id, label], i) => (
@@ -131,14 +142,15 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
         )}
       </Section>
 
-      <Section id={`${f.id}-revised`} n={4} title={open ? "Current prediction (model v2), still contradicted" : "Revised prediction (model v2)"} subtitle={f.revised_model.summary}>
+      <Section id={`${f.id}-revised`} n={4} title={open ? `Current prediction (model v${current}), still contradicted` : `Revised prediction (model v${revised})`} subtitle={f.revised_model.summary}>
         <OutcomeTable f={f} which="revised" />
       </Section>
 
       <Section id={`${f.id}-models`} n={5} title={open ? "Model versions and what is pending" : "Model versions and why the model was refined"} icon={<GitCompareArrows className="size-4" />}>
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           <ModelCard m={f.original_model} tone="bad" tag="original" />
-          <ModelCard m={f.revised_model} tone={open ? "bad" : "ok"} tag="current" />
+          {between.map((v) => { const mv = models.find((x) => x.version === v); return mv ? <ModelCard key={v} m={mv} tone="bad" tag="also contradicted" /> : null; })}
+          <ModelCard m={f.revised_model} tone={open ? "bad" : "ok"} tag={revised === current ? "current" : "first explained it"} />
         </div>
         <p className="mt-4 max-w-[90ch] text-[13.5px] leading-relaxed text-fg-2">{f.why_refined}</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -192,7 +204,7 @@ function OutcomeTable({ f, which }: { f: Finding; which: "original" | "revised" 
   return (
     <Table head={which === "original"
       ? ["Component", "Dependency path to target", "Model v1 predicted", "Verdict against evidence"]
-      : ["Component", "Dependency path to target", "v1 → v2", "Condition", "Verdict against evidence"]} dense>
+      : ["Component", "Dependency path to target", "v1 → current", "Condition", "Verdict against evidence"]} dense>
       {f.components.map((c) => (
         <tr key={c.component}>
           <Td mono className="text-fg">{c.component}</Td>

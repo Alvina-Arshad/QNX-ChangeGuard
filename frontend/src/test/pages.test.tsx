@@ -7,6 +7,8 @@ import { DENSITY_KEY, THEME_KEY } from "../theme/theme";
 import DEMO from "./fixtures/demo-analysis.json";
 import FINDINGS from "./fixtures/findings-e2.json";
 import EXPERIMENTS from "./fixtures/experiments-e1e2.json";
+import FINDINGS_ALL from "./fixtures/findings-e1-e6.json";
+import EXPERIMENTS_ALL from "./fixtures/experiments-e1-e6.json";
 
 // Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
 // demo pair, saved as a fixture); anything not listed is a 404.
@@ -92,12 +94,39 @@ describe("experimental findings", () => {
   });
 });
 
+describe("model history from the real E1-E6d evidence", () => {
+  it("findings name the version that first explained each discrepancy", async () => {
+    routes["/api/findings"] = FINDINGS_ALL;
+    renderAt("/validation?tab=findings");
+    const nav = await screen.findByRole("navigation", { name: "Findings" });
+    expect(nav).toHaveTextContent("5 experiments contradicted the original model (v1)");
+    expect(nav).toHaveTextContent("2 of them also contradicted a later version");
+    expect(nav).toHaveTextContent(/derived from these runs, so that is expected, not a validation/);
+    expect(screen.getAllByText("explained by v2")).toHaveLength(3);
+    expect(screen.getAllByText("explained by v3")).toHaveLength(2);
+    expect(screen.getAllByText("v2 also contradicted")).toHaveLength(2);
+  });
+
+  it("the matrix shows every model version, exact accuracy separately from conditional predictions, and a pending holdout", async () => {
+    routes["/api/experiments"] = EXPERIMENTS_ALL;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Model evolution")).toBeInTheDocument();
+    expect(screen.getByText(/10 of 16 conditions have runtime evidence: 30 runs/)).toBeInTheDocument();
+    for (const name of [/v3 \(current\)/, /^v2$/, /v1 \(original\)/]) expect(screen.getByRole("radio", { name })).toBeInTheDocument();
+    expect(screen.getByText("E9a, E9b, E9c, E9d: not run yet")).toBeInTheDocument();
+    expect(screen.getByText(/never as correct/)).toBeInTheDocument();
+    expect(screen.getByText("holdout: predictions frozen before the runs")).toBeInTheDocument();
+    const wrong = screen.getAllByText(/^(48|21)$/).map((e) => e.textContent);
+    expect(wrong).toEqual(["21", "48", "48"]); // v2 wrong, v1 wrong, v1 conditional (48 'possible' without -s)
+  });
+});
+
 describe("experiment matrix", () => {
   it("shows observed cells only for conditions with evidence; the rest show recorded predictions and a pending notice", async () => {
     routes["/api/experiments"] = EXPERIMENTS;
     renderAt("/validation?tab=experiments");
     expect(await screen.findByText("Experiment programme")).toBeInTheDocument();
-    expect(screen.getByText(/2 of 12 conditions have runtime evidence \(6 runs/)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 12 conditions have runtime evidence: 6 runs/)).toBeInTheDocument();
     expect(screen.getByText(/except E1 and E2, which were recorded after their runs/)).toBeInTheDocument();
     // E2 restarted every stateless dependent in 3 of 3 runs; E3 has no evidence and shows only its prediction.
     expect(screen.getAllByText("restarted").length).toBeGreaterThanOrEqual(5);

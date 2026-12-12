@@ -1,7 +1,7 @@
-import { FlaskConical, GitCompareArrows, Network, Timer } from "lucide-react";
+import { FlaskConical, GitCompareArrows, History, Network, Timer } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { api } from "../api/client";
-import type { Classification, Comparison, Condition, ConditionComponent, ExperimentsResponse, PathEdge, TimelineEvent } from "../api/types";
+import type { AccuracyBlock, Classification, Comparison, Condition, ConditionComponent, ExperimentsResponse, PathEdge, TimelineEvent } from "../api/types";
 import { Badge, Callout, Card, cx, EmptyState, ErrorState, KV, Mono, OutcomeBadge, Segmented, Skeleton, Table, Td, type Tone } from "../components/ui";
 import { short } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
@@ -34,7 +34,7 @@ function isAffected(o: Record<string, number> | null | undefined) {
 
 export function ExperimentsTab({ onOpenRun }: { onOpenRun: (fp: string, model: string) => void }) {
   const r = useAsync(() => api.experiments(), []);
-  const [model, setModel] = useState<"current" | "original">("current");
+  const [model, setModel] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   if (r.loading && !r.data) return <Skeleton className="h-96" />;
   if (r.error) return <ErrorState error={r.error} onRetry={r.reload} />;
@@ -42,19 +42,29 @@ export function ExperimentsTab({ onOpenRun }: { onOpenRun: (fp: string, model: s
   if (!d || !d.conditions.length) {
     return <EmptyState icon={<FlaskConical className="size-5" />} title="No experiment plan found">The API found no qnx/experiments/plan.tsv.</EmptyState>;
   }
-  const m = model === "current" ? d.current_model : d.original_model;
+  const versions = modelIds(d);
+  const m = model && versions.includes(model) ? model : d.current_model;
   const selected = d.conditions.find((c) => c.id === sel) ?? d.conditions.find((c) => c.runs.length) ?? d.conditions[0];
   return (
     <div className="space-y-[var(--d-gap)]">
-      <Summary d={d} model={model} setModel={setModel} />
+      <Summary d={d} model={m} setModel={setModel} />
+      <Evolution d={d} />
       <Matrix d={d} m={m} selected={selected.id} onSelect={setSel} />
       <Comparisons d={d} onSelect={setSel} />
-      <Detail c={selected} m={m} onOpenRun={(fp) => onOpenRun(fp, m)} />
+      <Detail c={selected} m={m} versions={versions} onOpenRun={(fp) => onOpenRun(fp, m)} />
     </div>
   );
 }
 
-function Summary({ d, model, setModel }: { d: ExperimentsResponse; model: "current" | "original"; setModel: (v: "current" | "original") => void }) {
+function modelIds(d: ExperimentsResponse) {
+  return d.models?.length ? d.models.map((x) => x.version) : [d.original_model, d.current_model];
+}
+
+function modelLabel(d: ExperimentsResponse, v: string) {
+  return v === d.current_model ? `v${v} (current)` : v === d.original_model ? `v${v} (original)` : `v${v}`;
+}
+
+function Summary({ d, model, setModel }: { d: ExperimentsResponse; model: string; setModel: (v: string) => void }) {
   const late = d.conditions.filter((c) => c.preregistered?.recorded_after_runs).map((c) => c.id);
   return (
     <section className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
@@ -62,13 +72,15 @@ function Summary({ d, model, setModel }: { d: ExperimentsResponse; model: "curre
         <div className="min-w-0">
           <h2 className="text-[16px] font-semibold text-fg">Experiment programme</h2>
           <p className="mt-1 max-w-[80ch] text-[13px] text-fg-muted">
-            {d.summary.conditions_run} of {d.summary.conditions} conditions have runtime evidence ({d.summary.runs} runs on a real QNX target).
+            {d.summary.conditions_run} of {d.summary.conditions} conditions have runtime evidence: {d.summary.runs} runs on a real QNX target
+            {d.summary.configurations ? <> across {d.summary.configurations} configuration{d.summary.configurations === 1 ? "" : "s"}</> : null}
+            {d.summary.holdout_runs ? <>, {d.summary.holdout_runs} of them holdout runs</> : null}.
             Predictions for all {d.summary.preregistered} conditions were recorded with <Mono>changeguard experiments preregister</Mono> before
             the runs{late.length ? <>, except {late.join(" and ")}, which were recorded after their runs and are marked as such</> : null}.
           </p>
         </div>
         <Segmented ariaLabel="Prediction model" value={model} onChange={setModel}
-          options={[{ value: "current", label: `Model v${d.current_model} (current)` }, { value: "original", label: `v${d.original_model} (original)` }]} />
+          options={[...modelIds(d)].reverse().map((v) => ({ value: v, label: modelLabel(d, v) }))} />
       </div>
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-fg-muted" aria-label="Legend">
         {(Object.keys(CLASS) as Classification[]).map((k) => (
@@ -79,6 +91,60 @@ function Summary({ d, model, setModel }: { d: ExperimentsResponse; model: "curre
         <p className="mt-3 text-[12.5px] text-warn">Runs that match no plan row (kept, not counted): {d.unplanned_runs.join(", ")}</p>
       )}
     </section>
+  );
+}
+
+/** Model evolution: every version with the evidence it came from and how its exact predictions fared. */
+function Evolution({ d }: { d: ExperimentsResponse }) {
+  if (!d.models?.length || !d.accuracy) return null;
+  const dev = d.accuracy.development, hold = d.accuracy.holdout;
+  const exact = (b: AccuracyBlock | null, v: string) => {
+    const a = b?.[v];
+    if (!a || !("exact_total" in a)) return <span className="text-fg-subtle">—</span>;
+    return (
+      <span className="tabular-nums">
+        <span className="text-fg">{a.exact_correct}</span> correct · <span className={a.exact_wrong ? "font-medium text-bad" : "text-fg"}>{a.exact_wrong}</span> wrong
+      </span>
+    );
+  };
+  const cond = (b: AccuracyBlock | null, v: string) => {
+    const a = b?.[v];
+    if (!a || !("exact_total" in a)) return <span className="text-fg-subtle">—</span>;
+    return <span className="tabular-nums">{a.conditional_affected + a.conditional_unaffected}</span>;
+  };
+  return (
+    <Card title="Model evolution" icon={<History className="size-4" />}
+      subtitle="Each version is kept and every run is validated against all of them. Counted per component per run. Only firm predictions (goes down / keeps running) can be correct or wrong; 'may go down' predictions are counted separately and never as correct.">
+      <Table head={["Version", "Changed", "Derived from", "Development runs: firm predictions", "conditional", "Holdout runs: firm predictions", "conditional"]} dense>
+        {[...d.models].reverse().map((mv) => (
+          <tr key={mv.version}>
+            <Td className="whitespace-nowrap"><span className="font-semibold text-fg">v{mv.version}</span>{mv.version === d.current_model && <Badge tone="info" className="ml-1.5">current</Badge>}</Td>
+            <Td className="max-w-[34ch] text-[12px]">{mv.stateless_with_s}</Td>
+            <Td mono className="text-[12px]">{mv.derived_from?.length ? mv.derived_from.join(", ") : "documentation only"}</Td>
+            <Td className="text-[12px]">{exact(dev, mv.version)}</Td>
+            <Td className="text-[12px]">{cond(dev, mv.version)}</Td>
+            <Td className="text-[12px]">{mv.holdout?.length && !hold ? <span className="text-fg-muted">{mv.holdout.join(", ")}: not run yet</span> : exact(hold, mv.version)}</Td>
+            <Td className="text-[12px]">{cond(hold, mv.version)}</Td>
+          </tr>
+        ))}
+        {d.observed_rule && (
+          <tr>
+            <Td className="whitespace-nowrap"><span className="font-semibold text-fg">{d.observed_rule.id}</span> <Badge tone="violet" className="ml-1">exact rule</Badge></Td>
+            <Td className="max-w-[34ch] text-[12px]">{d.observed_rule.statement}</Td>
+            <Td mono className="text-[12px]">{d.observed_rule.derived_from[0]}–{d.observed_rule.derived_from[d.observed_rule.derived_from.length - 1]}</Td>
+            <Td className="text-[12px] tabular-nums">{dev ? <><span className="text-fg">{dev.rule.correct}</span> correct · <span className={dev.rule.wrong ? "font-medium text-bad" : "text-fg"}>{dev.rule.wrong}</span> wrong</> : "—"}</Td>
+            <Td className="text-[12px] text-fg-subtle">none</Td>
+            <Td className="text-[12px] tabular-nums">{hold ? <><span className="text-fg">{hold.rule.correct}</span> correct · <span className={hold.rule.wrong ? "font-medium text-bad" : "text-fg"}>{hold.rule.wrong}</span> wrong</> : <span className="text-fg-muted">not run yet</span>}</Td>
+            <Td className="text-[12px] text-fg-subtle">none</Td>
+          </tr>
+        )}
+      </Table>
+      <p className="mt-2 text-[12px] text-fg-muted">
+        Development results are not independent: each later version was derived from them, so being right there is expected. Only the holdout
+        conditions, whose predictions were recorded before they ran on a configuration no version was derived from, test a version independently.
+        All results come from one QNX 8.0 virtual target and say nothing about other targets, production safety or timing.
+      </p>
+    </Card>
   );
 }
 
@@ -98,6 +164,7 @@ function Matrix({ d, m, selected, onSelect }: { d: ExperimentsResponse; m: strin
             <div key={config}>
               <div className="mb-1.5 flex items-center gap-2 text-[12.5px] text-fg-muted">
                 <Mono>{config}</Mono><span className="font-mono">{short(conds[0].config_sha256 ?? "", 12)}</span>
+                {conds[0].role === "holdout" && <Badge tone="info">holdout: predictions frozen before the runs</Badge>}
               </div>
               <div className="relative overflow-x-auto rounded-lg border border-line">
                 <table className="w-full border-collapse text-[12px]">
@@ -208,16 +275,24 @@ function Comparisons({ d, onSelect }: { d: ExperimentsResponse; onSelect: (id: s
   );
 }
 
-function Detail({ c, m, onOpenRun }: { c: Condition; m: string; onOpenRun: (fp: string) => void }) {
+function Detail({ c, m, versions, onOpenRun }: { c: Condition; m: string; versions: string[]; onOpenRun: (fp: string) => void }) {
   return (
     <Card title={`${c.id}: ${c.command}`} icon={<Network className="size-4" />} subtitle={c.description}>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="min-w-0">
           <KV items={[
             ["Configuration", <span key="c"><Mono>{c.config}</Mono> <span className="font-mono text-xs text-fg-muted">{short(c.config_sha256 ?? "", 16)}</span></span>],
+            ["Role", c.role === "holdout" ? <span key="r"><Badge tone="info">holdout</Badge> <span className="text-fg-muted">not used to derive any model version</span></span> : "development (models were derived from these results)"],
             ["Prediction recorded", c.preregistered
               ? <span key="p">{c.preregistered.recorded_at.replace("T", " ").replace("+00:00", " UTC")}{c.preregistered.recorded_after_runs && <Badge tone="warn" className="ml-1.5">after the runs</Badge>}{!c.preregistered_matches_config && <Badge tone="bad" className="ml-1.5">config changed since</Badge>}</span>
               : "not recorded"],
+            ["Recorded for models", c.preregistered?.model_versions?.length
+              ? <span key="mv">{c.preregistered.model_versions.map((v) => `v${v}`).join(", ")}
+                  {c.preregistered_matches_model && Object.values(c.preregistered_matches_model).some((x) => x === false)
+                    ? <Badge tone="bad" className="ml-1.5">a model changed since</Badge>
+                    : <span className="text-fg-muted"> · unchanged since recording</span>}
+                </span>
+              : "—"],
             ["Runs", c.runs.length ? `${c.runs.length} of ${c.repeats} planned · exit codes ${[...new Set(c.runs.map((r) => r.exit_code ?? "?"))].join(", ")}` : `0 of ${c.repeats} planned`],
             ["slmctl command time", c.command_ms ? statText(c.command_ms) : "—"],
             ["Recovery (last READY)", c.recovery_ms ? statText(c.recovery_ms) : c.operation === "stop" ? "not applicable to stop" : "—"],
@@ -233,8 +308,8 @@ function Detail({ c, m, onOpenRun }: { c: Condition; m: string; onOpenRun: (fp: 
         </div>
       </div>
       {c.runs.length > 0 && <div className="mt-5"><Propagation c={c} /></div>}
-      {c.runs.length > 0 && <div className="mt-5"><Runs c={c} m={m} onOpenRun={onOpenRun} /></div>}
-      <div className="mt-5"><ComponentTable c={c} m={m} /></div>
+      {c.runs.length > 0 && <div className="mt-5"><Runs c={c} m={m} versions={versions} onOpenRun={onOpenRun} /></div>}
+      <div className="mt-5"><ComponentTable c={c} m={m} versions={versions} /></div>
     </Card>
   );
 }
@@ -243,18 +318,24 @@ function statText(s: { n: number; min: number; median: number; max: number }) {
   return `median ${s.median} ms (min ${s.min}, max ${s.max}, n=${s.n})`;
 }
 
-function ComponentTable({ c, m }: { c: Condition; m: string }) {
+const RULE_TEXT: Record<string, string> = { target: "target", affected: "goes down", unaffected: "keeps running" };
+
+function ComponentTable({ c, m, versions }: { c: Condition; m: string; versions: string[] }) {
   return (
-    <Table head={["Component", "Predicted v1 → v2", "Observed", "Repeatable", "Classification"]} dense>
+    <Table head={["Component", `Predicted ${versions.map((v) => `v${v}`).join(" → ")}`, "R1 expected", "Observed", "Repeatable", `Classification (v${m})`]} dense>
       {c.components.map((x) => {
         const cls = x.classification[m] ?? "not_run";
+        const outs = versions.map((v) => x.preregistered[v] ?? x.predicted[v] ?? null);
         return (
           <tr key={x.component}>
             <Td mono className="text-fg">{x.component}</Td>
             <Td className="whitespace-nowrap">
-              <OutcomeBadge outcome={x.preregistered["1"] ?? x.predicted["1"] ?? "?"} operation={c.operation} />
-              {(x.preregistered["2"] ?? x.predicted["2"]) !== (x.preregistered["1"] ?? x.predicted["1"]) && <> → <OutcomeBadge outcome={x.preregistered["2"] ?? x.predicted["2"] ?? "?"} operation={c.operation} /></>}
+              {outs.map((o, i) => (i === 0 || o !== outs[i - 1]) && o
+                ? <span key={i}>{i > 0 && <span className="text-fg-subtle"> → v{versions[i]} </span>}<OutcomeBadge outcome={o} operation={c.operation} /></span>
+                : null)}
             </Td>
+            <Td className="whitespace-nowrap text-[12px]">{x.rule_expected === undefined ? "—" : x.rule_expected === null ? <span className="text-fg-muted">no expectation</span> : RULE_TEXT[x.rule_expected]}
+              {x.rule?.wrong ? <Badge tone="bad" className="ml-1.5">wrong {x.rule.wrong}×</Badge> : null}</Td>
             <Td className="text-[12px]">{Object.keys(x.observed).length ? observedText(x.observed) : "—"}</Td>
             <Td className="text-[12px]">{x.repeatable === null ? "—" : x.repeatable ? "yes" : <span className="text-warn">no</span>}</Td>
             <Td>
@@ -400,7 +481,7 @@ function Timeline({ events, id }: { events: TimelineEvent[]; id: string }) {
   );
 }
 
-function Runs({ c, m, onOpenRun }: { c: Condition; m: string; onOpenRun: (fp: string) => void }) {
+function Runs({ c, m, versions, onOpenRun }: { c: Condition; m: string; versions: string[]; onOpenRun: (fp: string) => void }) {
   const env = c.runs[0].environment;
   const rows: [ReactNode, ReactNode][] = [["QNX", env.uname ?? "—"]];
   if (env.slm_build) rows.push(["slm build", env.slm_build]);
@@ -408,14 +489,13 @@ function Runs({ c, m, onOpenRun }: { c: Condition; m: string; onOpenRun: (fp: st
   return (
     <div className="space-y-3">
       <KV items={rows} />
-      <Table head={["Run", "Exit", "Stable pre/post", "v1", "v2", "Recovery", ""]} dense>
+      <Table head={["Run", "Exit", "Stable pre/post", ...versions.map((v) => `v${v}`), "Recovery", ""]} dense>
         {c.runs.map((r) => (
           <tr key={r.fingerprint}>
             <Td mono className="whitespace-nowrap text-[12px] text-fg"><span title={r.experiment_id}>{r.experiment_id.split("-").slice(0, 2).join("-")}</span></Td>
             <Td mono>{r.exit_code ?? "?"}</Td>
             <Td className="text-[12px]">{r.stability.pre ?? "?"} / {r.stability.post ?? "?"}</Td>
-            <Td><StatusBadge s={r.status["1"]} /></Td>
-            <Td><StatusBadge s={r.status["2"]} /></Td>
+            {versions.map((v) => <Td key={v}>{r.status[v] ? <StatusBadge s={r.status[v]} /> : "—"}</Td>)}
             <Td mono className="text-[12px]">{r.recovery_ms !== null ? `${r.recovery_ms} ms` : "—"}</Td>
             <Td><button className="whitespace-nowrap text-[12.5px] text-accent hover:underline" onClick={() => onOpenRun(r.fingerprint)}>Open v{m} →</button></Td>
           </tr>

@@ -139,7 +139,7 @@ against the original model (v1), which is preserved; the refinement is described
 On this target, session edges were always followed; stateless edges were followed only with `-s`, by `stop` and
 `restart` alike; `stop` affected exactly the components the matching `restart` did. Model v2 is therefore wrong
 for `stop -s` on these configurations. The proposed v3 and its holdout test are described in
-[EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md) section 9; v3 is not implemented yet.
+[EXPERIMENTAL_FINDINGS.md](EXPERIMENTAL_FINDINGS.md) section 9. Model v3 (current) makes `stop -s` stateless dependents *possible*; its holdout is E9a–E9d.
 
 ## Experimental finding: restart -s and stateless dependents
 
@@ -152,10 +152,10 @@ This is an engineering discovery about ChangeGuard's model, not a reported QNX d
 | Observed (E2, 3 runs) | `restart -s cg_logger` stopped and restarted all four stateless dependents (new PIDs, SIGTERM in the services' own logs). Control E1 (no `-s`): all four kept their PIDs. |
 | Verdict under v1 | *discrepancies*: 4 unexpected per run, 3/3 runs. Still reproducible: `changeguard evidence validate evidence/E2-r1-….json --model 1`. |
 | Revised prediction (model v2, 2026-12-12) | For **`restart -s`**, components that reach the target only through stateless edges are **possible**, with condition Q-STATELESS-WITH-S citing E2. Under v2 all E2 runs are *consistent* (4 resolved: affected). |
-| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S. **E6b and E6d (3 runs each) then stopped those components**, so v2 is contradicted for `stop -s`; a v3 is proposed, not implemented. Plain restart/stop, session edges and unspecified edges are unchanged. |
+| Deliberately not changed | `stop -s` keeps the v1 reading; the components the restart observation would reach are flagged Q-STATELESS-STOP-S. **E6b and E6d (3 runs each) then stopped those components**, so v2 is contradicted for `stop -s`; model v3 (current, 2026-12-12) makes them *possible* as well. Plain restart/stop, session edges and unspecified edges are unchanged. |
 | Why "possible" and not "certain" | When v2 was made, one configuration on one virtual target could not establish a rule, and the documentation's wording fits both readings. E4 and E5b have since shown the same on two more configurations, still on one target, so v2 keeps *possible*. |
 
-In the UI: **Runtime validation → Experimental findings**, and the *Current model v2 / Original model v1*
+In the UI: **Runtime validation → Experimental findings**, and the *Current v3 / v2 / Original v1*
 switch in *Predicted vs observed*. The bundles are unchanged; only the model they are validated
 against differs.
 

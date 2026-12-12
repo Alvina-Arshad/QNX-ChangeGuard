@@ -189,7 +189,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev = esub.add_parser("validate", help="Compare a bundle's observations with the static prediction")
     ev.add_argument("bundle")
     ev.add_argument("--model", choices=sorted(MODEL_VERSIONS), default=CURRENT_MODEL,
-                    help="Prediction model version to validate against (1 = original, 2 = current)")
+                    help="Prediction model version to validate against (1 = original, 2 = restart -s revision, 3 = current)")
     ev.add_argument("--format", choices=["text", "json"], default="text")
     ev.add_argument("-o", "--output")
     ev.set_defaults(func=cmd_evidence_validate)

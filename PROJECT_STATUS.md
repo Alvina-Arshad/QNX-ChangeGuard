@@ -16,9 +16,10 @@ followed like a session edge, for `stop` and `restart` alike; and `stop` affects
 matching `restart`. The independent control was never touched. Model v2 is consistent with every restart
 condition (E1–E5b) and with plain `stop` (E6a, E6c). It is **contradicted by `stop -s`** (E6b, E6d): the stateless
 dependents were stopped where v2 predicted them unaffected. Under the decision rules fixed before the runs, this
-triggers a proposed model v3 (`stop -s` stateless dependents *possible*), which is **not implemented yet** and
-must then pass a holdout configuration. The Experimental findings view shows E6b and E6d as *open*. Details:
-docs/EXPERIMENTAL_FINDINGS.md.
+triggers model v3 (`stop -s` stateless dependents *possible*), which is **implemented and current** (2026-12-12).
+v1 and v2 stay selectable. v3's predictions for the unseen holdout configuration `holdout.xml` (E9a–E9d) were
+recorded before any run; holdout results: <!-- HOLDOUT-STATUS -->pending<!-- /HOLDOUT-STATUS -->. The Experimental findings view shows E6b and E6d
+as explained by v3, with v1 and v2 also contradicted. Details: docs/EXPERIMENTAL_FINDINGS.md.
 
 **Model refined from evidence (2026-12-12).** E2 contradicted the original prediction model (v1) for
 `restart -s`. Model v2 is now the default: with `restart -s`, stateless dependents are *possible*
@@ -253,8 +254,8 @@ Bundles: `evidence/E1-r{1,2,3}-20261211T225501Z.json`, `evidence/E2-r{1,2,3}-202
 
 - **Runtime evidence covers three configurations on one target.** 30 runs (E1–E6d) on one QNX 8.0
   VirtualBox target with one slm build. This is not a general statement about QNX or SLM, and it says nothing
-  about production safety or timing. **Model v2 is known to be wrong for `stop -s`** on these configurations
-  (E6b, E6d); v3 is proposed, not implemented. E7 and E8 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING
+  about production safety or timing. Model v2 was wrong for `stop -s` on these configurations
+  (E6b, E6d); v3 (current) is derived from those runs, so its development results are not validation. E7 and E8 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING
   and Q-PREFIX remain unresolved.
   Q-ISOLATED-INSTANCE: `slm -n /dev/slm-changeguard` worked, but the Toolkit image has no system
   `slm`, so coexistence with a running `/dev/slm` was not tested. Q-EXIT-CODES: `slmctl restart`
