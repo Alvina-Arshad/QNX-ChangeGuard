@@ -15,7 +15,7 @@ ChangeGuard has three independent parts that share one data contract:
                                            ▲ evidence/*.json (copied by hand / script)
             ┌──────────── QNX 8.0 target (QEMU / VMware / VirtualBox) ─────────┐
             │ slm -n /dev/slm-changeguard  ◄─ cg_experiment.sh (allowlisted)   │
-            │ 20 cg_* services in C (medical, mixed chain, robot cell; QNX IPC)│
+            │ cg_node.c built as 20 cg_* services (medical/mixed/robot; QNX IPC)│
             └──────────────────────────────────────────────────────────────────┘
 ```
 

@@ -106,7 +106,7 @@ ChangeGuard is a host-side developer tool for QNX SDP 8.0 with a web dashboard, 
 - **Host:** Python 3.11, FastAPI and NetworkX. XML parsing uses expat with defusedxml protections; SLM's undeclared
   `SLM:` prefix needs namespaces off. SQLite stores analyses and imported evidence. The dashboard uses React,
   TypeScript, Tailwind CSS, React Flow and Recharts.
-- **QNX side:** 20 native C demonstration services built with `qcc` from QNX SDP 8.0, using QNX message passing
+- **QNX side:** one native C program (`cg_node.c`) built with `qcc` from QNX SDP 8.0 into 20 named demonstration services, using QNX message passing
   (`name_attach`, `name_open`, `MsgSend`, `MsgReceive`, `MsgReply`). An on-target script runs them under a
   separate `slm -n /dev/slm-changeguard` instance. It executes one allowlisted `slmctl` operation, samples
   `slmctl -v` before and after until the subsystem is stable, and records raw output with timestamps and the
@@ -252,15 +252,47 @@ client.
 
 ---
 
-## Build and run (short form for the form's instructions field)
+## Form field: "Build and run instructions: QNX version, target (hardware or QEMU), and toolchain used"
 
 ```
-Host tool (no QNX, no account, no paid service; Python >= 3.11, Node >= 22.12):
-  git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
-  sh scripts/setup.sh             # venv, install, dashboard build, both test suites, CLI smoke check
-  .venv/bin/changeguard serve     # open http://127.0.0.1:8000 and click "Start guided demo"
-The 42 real QNX runs are in evidence/; import them under Runtime validation to inspect them.
-Reproducing the experiments needs QNX SDP 8.0 and a QNX 8.0 target: see submission/BUILD_AND_RUN_INSTRUCTIONS.md.
+QNX version: QNX SDP 8.0 (QNX OS 8.0.0). Target kernel: "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64". slm from the SDP: package com.qnx.qnx800.target.base.slm, tag QNXOS_800-135.
+
+Target: an x86_64 QNX 8.0 virtual machine. It is not physical hardware and not QEMU: it is the VirtualBox image created and started with the QNX Toolkit extension for VS Code, reached over SSH on a VirtualBox host-only network.
+
+Toolchain: QNX SDP 8.0 installed with QNX Software Center on a Windows x86_64 host. Builds use qcc -Vgcc_ntox86_64 with GNU Make (qnx/services/Makefile). Git Bash and OpenSSH run the experiment scripts. The host tool itself is Python 3.11 + Node 22 and runs on macOS, Linux or Windows.
+
+1) Host tool. No QNX, account, API key or paid service needed:
+   git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
+   sh scripts/setup.sh            # venv, install, dashboard build, 163 backend + 34 frontend tests, CLI smoke check
+   .venv/bin/changeguard serve    # open http://127.0.0.1:8000 and click "Start guided demo"
+   The 42 real QNX runs are in evidence/: import them under Runtime validation, or run
+   .venv/bin/changeguard evidence validate evidence/E2-r1-20261212T121025Z.json --model 1
+
+2) Reproducing the QNX experiments (needs SDP 8.0 + a QNX 8.0 target):
+   Windows: run C:\Users\<you>\qnx800\qnxsdp-env.bat in cmd, then start Git Bash (Linux: source ~/qnx800/qnxsdp-env.sh)
+   export CG_TARGET=root@<target-ip>
+   qnx/scripts/run_experiments.sh E1 E2      # builds with qcc, deploys over SSH, runs each condition 3x on an isolated slm instance
+   changeguard evidence import-raw evidence/raw/<run-id> -o evidence/<run-id>.json
+
+Full instructions: submission/BUILD_AND_RUN_INSTRUCTIONS.md and docs/QNX_SETUP.md
+```
+
+## Form field: "Explain how your project meets the main technology requirement"
+
+```
+ChangeGuard is a host-based developer tool for QNX 8.0 development. It reviews QNX SLM (System Launch and Monitor) configurations and predicts what slmctl restart/stop will take down. It then checks those predictions against evidence it captures on a real QNX 8.0 target. QNX products used, and where to see each:
+
+- QNX SDP 8.0 + qcc: one native C program, qnx/services/cg_node.c, is built with qcc -Vgcc_ntox86_64 (qnx/services/Makefile) into 20 named demonstration services, plus the qnx/services/cg_ts.c timestamp helper (clock_gettime). Demo 1:20.
+
+- Neutrino message passing: cg_node.c registers each service with name_attach(), connects to its prerequisites with name_open(), and exchanges data with MsgSend()/MsgReceive()/MsgReply(). When a prerequisite restarts, dependents log LOGGER_LOST and reconnect. Those lifecycle logs are part of every evidence bundle (evidence/raw/<run>/events/).
+
+- slm and slmctl (QNX SDP 8.0): the subject of the tool. qnx/scripts/cg_experiment.sh starts an isolated instance, slm -n /dev/slm-changeguard, with our configurations (qnx/configs/*.xml). It runs one allowlisted slmctl operation (restart/stop, optionally -s, cg_* components only) and samples slmctl -v until the subsystem is stable. It records PIDs before/after, exit codes, the target's uname, slm's use -i build info and the config SHA-256. It never touches /dev/slm or system services.
+
+- QNX 8.0 target via the QNX Toolkit VS Code extension: an x86_64 VirtualBox VM, where all 42 runs were executed (evidence/, 14 conditions x 3 runs, 4 configurations). qnx/scripts/run_experiments.sh builds, deploys over SSH and collects the raw output.
+
+- QNX documentation-based analysis on the host: backend/changeguard/slm/parser.py (parse_config) reads SLM:system/component/depend/waitfor/repair/... with the undeclared SLM: prefix, securely, via backend/changeguard/slm/safe_xml.py. backend/changeguard/impact.py (predict, compare) implements the documented session/stateless and slmctl restart semantics, with "certain" vs "possible" where the docs are ambiguous. backend/changeguard/validation.py (validate) compares the predictions with the QNX evidence.
+
+What the QNX evidence showed: restart -s (E2) and stop -s (E6b, E6d) also took down stateless dependents, which contradicted my original reading of the slmctl docs. The model was refined twice (v1 -> v2 -> v3). On a 12-run holdout configuration whose predictions were frozen in advance, v3 made no wrong firm prediction. Demo 1:35-2:20; in the app: Runtime validation -> Experimental findings and Experiment matrix -> Model evolution. Write-up: docs/EXPERIMENTAL_FINDINGS.md. These results come from one target and one slm build; they are not QNX defect reports.
 ```
 
 ## QNX environment used (for any "QNX version" field)

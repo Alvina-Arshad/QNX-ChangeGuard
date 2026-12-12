@@ -57,7 +57,7 @@ flowchart LR
     V --> A["Rule-based assistant<br/>+ reports"]
   end
   subgraph Target["QNX 8.0 target"]
-    S["20 C services (qcc)<br/>QNX message passing"] --- SLM["isolated slm -n<br/>/dev/slm-changeguard"]
+    S["cg_node.c (qcc) as 20 services<br/>QNX message passing"] --- SLM["isolated slm -n<br/>/dev/slm-changeguard"]
     X["cg_experiment.sh<br/>allowlisted slmctl ops"] --> SLM
   end
   X -- "raw output → evidence bundle" --> V

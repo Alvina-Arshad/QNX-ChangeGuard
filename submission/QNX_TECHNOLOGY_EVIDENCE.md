@@ -7,7 +7,7 @@ listed under "Runtime" was produced on a real QNX 8.0 target; nothing in it was 
 
 | What | Where |
 |---|---|
-| 20 demonstration services: 5 medical, 7 mixed-chain and 8 robot-cell, plus the `cg_ts` timestamp helper | [`qnx/services/`](../qnx/services) |
+| One C program, `cg_node.c`, built as 20 named demonstration services (5 medical, 7 mixed-chain, 8 robot-cell), plus the `cg_ts` timestamp helper | [`qnx/services/`](../qnx/services) |
 | Build with `qcc -Vgcc_ntox86_64` (SDP 8.0) | [`qnx/services/Makefile`](../qnx/services/Makefile) |
 | QNX message passing: `name_attach`, `name_open`, `MsgSend`, `MsgReceive`, `MsgReply` | `qnx/services/*.c` |
 | Lifecycle events (`START`, `READY`, `SIGTERM`, `LOGGER_LOST`, …) with timestamps, written by each service | `qnx/services/*.c`, events in `evidence/raw/*/events/` |

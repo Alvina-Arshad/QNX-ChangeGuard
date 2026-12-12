@@ -77,7 +77,7 @@ Full guide: [docs/QNX_SETUP.md](../docs/QNX_SETUP.md); tutorial: Part 6 of the
    export CG_TARGET=root@<target-ip>
    qnx/scripts/run_experiments.sh E1 E2         # or E3 E4, E5, E6, E9 ... (qnx/experiments/plan.tsv)
    ```
-   The script builds the 20 C services with `qcc`, deploys them over SSH, copies `slm`/`slmctl` from the SDP if the
+   The script builds the C program `cg_node.c` with `qcc` as 20 named services, deploys them over SSH, copies `slm`/`slmctl` from the SDP if the
    target lacks them, runs each condition 3 times under an isolated `slm -n /dev/slm-changeguard`, and pulls the raw
    results into `evidence/raw/`. It ends with a summary of `exit=` lines; failed runs are kept, not discarded.
 4. Convert and check on the analysis host:
