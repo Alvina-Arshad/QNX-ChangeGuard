@@ -18,7 +18,8 @@ export function EvidenceTab() {
   const list = useAsync(() => api.listEvidence(), []);
   const [params, setParams] = useSearchParams();
   const selected = params.get("fp") ?? undefined;
-  const model: ModelId = params.get("model") === "1" ? "1" : "2";
+  const requested = params.get("model");
+  const model: ModelId = requested === "1" || requested === "2" ? requested : "3";
   const setSelected = (fp: string | undefined) => setParams((p) => {
     const n = new URLSearchParams(p);
     if (fp) n.set("fp", fp); else n.delete("fp");
@@ -26,7 +27,7 @@ export function EvidenceTab() {
   }, { replace: true });
   const setModel = (m: ModelId) => setParams((p) => {
     const n = new URLSearchParams(p);
-    if (m === "1") n.set("model", "1"); else n.delete("model");
+    if (m !== "3") n.set("model", m); else n.delete("model");
     return n;
   }, { replace: true });
   const [importErr, setImportErr] = useState<string>();
@@ -219,7 +220,7 @@ function Provenance({ d, onDelete }: { d: EvidenceDetail; onDelete: () => void }
 function ModelSwitch({ model, onModel }: { model: ModelId; onModel: (m: ModelId) => void }) {
   return (
     <div role="radiogroup" aria-label="Prediction model" className="inline-flex rounded-lg border border-line p-0.5 text-[12px]">
-      {([["2", "Current model v2"], ["1", "Original model v1"]] as const).map(([m, label]) => (
+      {([["3", "Current v3"], ["2", "v2"], ["1", "Original v1"]] as const).map(([m, label]) => (
         <button key={m} role="radio" aria-checked={model === m} onClick={() => onModel(m)}
           className={cx("rounded-md px-2 py-1", model === m ? "bg-module/[0.12] font-medium text-fg" : "text-fg-muted hover:text-fg")}>{label}</button>
       ))}

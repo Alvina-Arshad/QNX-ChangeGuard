@@ -1,9 +1,8 @@
 """Experimental findings: where real QNX runtime evidence contradicted a prediction model version.
 
-Every imported runtime bundle is validated against **both** model versions:
-
-* the original model (v1), which keeps the initial reading reproducible, and
-* the current model (v2), which was refined after the discrepancy was found.
+Every imported runtime bundle is validated against **every** model version: the original model (v1), which keeps
+the initial reading reproducible, and each later version, refined after a discrepancy was found. A finding records
+which version first explained it.
 
 A *finding* is a group of runtime experiments (same configuration, operation, target and ``-s`` flag)
 in which the original model produced discrepancies. Nothing here is hand-written per experiment:
@@ -33,14 +32,22 @@ LIMITATIONS = [
     "The experiments say nothing about production safety, timing or real-time behaviour.",
     "This is a discrepancy between ChangeGuard's reading of the slmctl documentation and observed behaviour. "
     "It is not reported as a QNX defect: the documented wording of -s supports more than one reading.",
-    "The restart -s observation is not extended to stop -s. That needs its own experiments (E6b, E6d).",
+    "Observations for one operation are not transferred to another: restart -s and stop -s are modelled and "
+    "tested separately.",
 ]
 
 WHY_REFINED = (
     "Model v1 claimed certainty ('unaffected') for a case the documentation does not settle. Experiment {exp} "
-    "contradicted it in {k} of {n} runs. Model v2 does not swap one certainty for another: it marks the outcome "
-    "as conditional ('possible') and cites this evidence, because one configuration on one target cannot establish "
-    "a rule. The original model stays available, so the discrepancy remains reproducible."
+    "contradicted it in {k} of {n} runs.{history} Model v{m} does not swap one certainty for another: it marks the "
+    "outcome as conditional ('possible') and cites this evidence, because a few configurations on one target cannot "
+    "establish a rule. Earlier versions stay available, so every discrepancy remains reproducible."
+)
+
+STILL_OPEN = (
+    "The current model (v{cur}) is contradicted too, in {k} of {n} runs of experiment {exp}. v{cur} deliberately did "
+    "not transfer the restart -s observation to {op} without evidence for {op}; this experiment is that evidence. A "
+    "model change is proposed in docs/EXPERIMENTAL_FINDINGS.md but has not been made, so until it is, the current "
+    "prediction for this command is wrong for this configuration on this target."
 )
 
 
@@ -48,7 +55,8 @@ def _series(experiment_id: str) -> str:
     return experiment_id.split("-", 1)[0]
 
 
-def _run(bundle: EvidenceBundle, v1: ValidationResult, v2: ValidationResult) -> dict:
+def _run(bundle: EvidenceBundle, v1: ValidationResult, v2: ValidationResult,
+         by_model: dict[str, ValidationResult]) -> dict:
     op = bundle.operation_result
     t0 = op.start_ms if op else None
     comps = []
@@ -67,6 +75,7 @@ def _run(bundle: EvidenceBundle, v1: ValidationResult, v2: ValidationResult) -> 
         "stability": v2.stability,
         "original": {"status": v1.status, "counts": v1.counts},
         "revised": {"status": v2.status, "counts": v2.counts},
+        "by_model": {m: v.status for m, v in by_model.items()},
         "components": comps,
         "slmctl_active": raw,
         "raw_files": sorted(bundle.raw_files),
@@ -112,14 +121,17 @@ def _summary(group: list[tuple[EvidenceBundle, ValidationResult, ValidationResul
 
 def findings(bundles: list[EvidenceBundle]) -> dict:
     groups: dict[tuple, list[tuple[EvidenceBundle, ValidationResult, ValidationResult]]] = defaultdict(list)
+    all_models: dict[str, dict[str, ValidationResult]] = {}
     for b in bundles:
         if b.provenance != "runtime":
             continue
         try:
-            v1, v2 = validate(b, ORIGINAL_MODEL), validate(b, CURRENT_MODEL)
+            vs = {m: validate(b, m) for m in sorted(MODEL_VERSIONS)}
         except ValueError:
             continue
-        groups[(b.config_sha256, b.operation, b.target_component, b.ignore_stateless)].append((b, v1, v2))
+        all_models[b.fingerprint] = vs
+        groups[(b.config_sha256, b.operation, b.target_component, b.ignore_stateless)].append(
+            (b, vs[ORIGINAL_MODEL], vs[CURRENT_MODEL]))
 
     out = []
     for key, group in sorted(groups.items(), key=lambda kv: kv[1][0][0].experiment_id):
@@ -135,6 +147,12 @@ def findings(bundles: list[EvidenceBundle]) -> dict:
         qids = sorted({q for r in rows for q in r["question_ids"]})
         resolutions = sorted({(q.question_id, q.status) for v in v2s for q in v.questions if q.status != "not_tested"})
         fact_ids = sorted({f for q in qids if q in QUESTIONS for f in QUESTIONS[q].facts} | {"F-S-FLAG"})
+        statuses = {m: [all_models[b.fingerprint][m].status for b, _, _ in group] for m in sorted(MODEL_VERSIONS)}
+        explained_by = next((m for m in sorted(MODEL_VERSIONS)
+                             if all(st == "consistent" for st in statuses[m])), None)
+        contradicted = [m for m in sorted(MODEL_VERSIONS) if any(st == "discrepancies" for st in statuses[m])]
+        later = [m for m in contradicted if m not in (ORIGINAL_MODEL,)]
+        history = (" " + " ".join(f"Model v{m} was contradicted as well." for m in later)) if later else ""
         controls = [_summary(g) for k, g in groups.items()
                     if k != key and k[0] == key[0] and k[1] == key[1] and k[2] == key[2]]
         out.append({
@@ -148,16 +166,25 @@ def findings(bundles: list[EvidenceBundle]) -> dict:
                        "target_cksum": b0.environment.get("config_cksum")},
             "environment": {k: b0.environment.get(k) for k in ("uname", "hostname", "slm_path", "slmctl_path",
                                                                 "control_path")},
-            "runs": [_run(b, v1, v2) for b, v1, v2 in group],
+            "runs": [_run(b, v1, v2, all_models[b.fingerprint]) for b, v1, v2 in group],
+            "statuses_by_model": statuses,
+            "contradicted_models": contradicted,
+            "explained_by": explained_by,
             "components": rows,
             "unexpected_under_original": unexpected,
             "original_model": MODEL_VERSIONS[ORIGINAL_MODEL].model_dump(),
-            "revised_model": MODEL_VERSIONS[CURRENT_MODEL].model_dump(),
+            "revised_model": MODEL_VERSIONS[explained_by or CURRENT_MODEL].model_dump(),
             "documented": [fact(f) for f in fact_ids],
             "questions": [{"id": q, "question": QUESTIONS[q].question, "status": st} for q, st in resolutions
                           if q in QUESTIONS],
             "controls": controls,
-            "why_refined": WHY_REFINED.format(exp=series, k=sum(v.status == "discrepancies" for v in v1s), n=len(group)),
+            "addressed_by_current_model": all(v.status == "consistent" for v in v2s),
+            "why_refined": (WHY_REFINED.format(exp=series, k=sum(v.status == "discrepancies" for v in v1s), n=len(group),
+                                               m=explained_by or CURRENT_MODEL, history=history)
+                            if all(v.status == "consistent" for v in v2s) else
+                            STILL_OPEN.format(cur=CURRENT_MODEL, exp=series, n=len(group),
+                                              k=sum(v.status == "discrepancies" for v in v2s),
+                                              op=b0.command.split('"')[1].rsplit(" ", 1)[0])),
             "limitations": list(LIMITATIONS),
         })
     return {"current_model": CURRENT_MODEL, "original_model": ORIGINAL_MODEL,

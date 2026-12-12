@@ -11,3 +11,7 @@ E6c	mixed.xml	cg_hub	stop	plain	3	Stop vs restart on mixed chains: counterpart o
 E6d	mixed.xml	cg_hub	stop	-s	3	Stop -s on mixed chains: counterpart of E5b
 E7	probe-default-state.xml	cg_processor	restart	-s	3	Optional, Q-DEFAULT-STATE: display -> processor has no state attribute
 E8	baseline.xml	cg_processor	stop	-s	3	Optional, Q-STOP-WORDING: stop -s cg_processor; does prerequisite cg_sensor keep running?
+E9a	holdout.xml	cg_rb_bus	restart	plain	3	Holdout for model v3 (robot cell, unseen configuration): plain restart
+E9b	holdout.xml	cg_rb_bus	restart	-s	3	Holdout for model v3: restart -s
+E9c	holdout.xml	cg_rb_bus	stop	plain	3	Holdout for model v3: plain stop
+E9d	holdout.xml	cg_rb_bus	stop	-s	3	Holdout for model v3: stop -s

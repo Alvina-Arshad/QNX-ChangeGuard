@@ -828,7 +828,7 @@
      "original_outcome": "unaffected",
      "revised_outcome": "possible",
      "revised_conditions": [
-      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert \u2192 cg_logger is stateless)."
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert → cg_logger is stateless)."
      ],
      "question_ids": [
       "Q-STATELESS-WITH-S"
@@ -861,8 +861,8 @@
      "original_outcome": "unaffected",
      "revised_outcome": "possible",
      "revised_conditions": [
-      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert \u2192 cg_logger is stateless).",
-      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_display \u2192 cg_alert is stateless)."
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert → cg_logger is stateless).",
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_display → cg_alert is stateless)."
      ],
      "question_ids": [
       "Q-STATELESS-WITH-S"
@@ -908,7 +908,7 @@
      "original_outcome": "unaffected",
      "revised_outcome": "possible",
      "revised_conditions": [
-      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_processor \u2192 cg_logger is stateless)."
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_processor → cg_logger is stateless)."
      ],
      "question_ids": [
       "Q-STATELESS-WITH-S"
@@ -936,7 +936,7 @@
      "original_outcome": "unaffected",
      "revised_outcome": "possible",
      "revised_conditions": [
-      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_sensor \u2192 cg_logger is stateless)."
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_sensor → cg_logger is stateless)."
      ],
      "question_ids": [
       "Q-STATELESS-WITH-S"
@@ -1050,8 +1050,9 @@
     "Observation uses slmctl PIDs and the demonstration services' own lifecycle logs. Application-level effects beyond those (for example reconnection delays) are recorded but not modelled.",
     "The experiments say nothing about production safety, timing or real-time behaviour.",
     "This is a discrepancy between ChangeGuard's reading of the slmctl documentation and observed behaviour. It is not reported as a QNX defect: the documented wording of -s supports more than one reading.",
-    "The restart -s observation is not extended to stop -s. That needs its own experiments (E6b, E6d)."
-   ]
+    "Observations for one operation are not transferred to another: restart -s and stop -s are modelled and tested separately."
+   ],
+   "addressed_by_current_model": true
   }
  ]
 }

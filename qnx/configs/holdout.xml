@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!--
+  QNX ChangeGuard demonstration subsystem: HOLDOUT configuration (experiments E9a-E9d).
+  A synthetic industrial robot cell. Written after model v3 was derived from E1-E6d and used to test v3
+  independently: no observation from this configuration was used to build any model version.
+  Synthetic services only. Runs under an isolated slm instance:
+      slm -n /dev/slm-changeguard ... holdout.xml
+  The restart/stop target is cg_rb_bus (the fieldbus master). Arrows point from dependent to prerequisite:
+
+      cg_rb_motion    -session->   cg_rb_bus                       motion control needs the fieldbus
+      cg_rb_safety    -session->   cg_rb_bus                       safety controller needs the fieldbus
+      cg_rb_vision    -stateless-> cg_rb_bus                       camera only timestamps from the bus
+      cg_rb_planner   -session->   cg_rb_motion                    branching: two prerequisites,
+                      -stateless-> cg_rb_vision                      one session, one stateless
+      cg_rb_gripper   -session->   cg_rb_vision                    session edge behind a stateless edge
+      cg_rb_hmi       -stateless-> cg_rb_planner                   two prerequisites, both reached
+                      -session->   cg_rb_safety                      from the target by different kinds
+      cg_rb_telemetry (no dependency)                              independent control
+
+  Each dependent polls one prerequisite with MsgSend (-s), so a lost connection is also visible in the
+  services' own lifecycle logs. There is no log sink in this subsystem (-L none).
+  Readiness is the documented waitfor wait="pathname" on /dev/name/local/<name>.
+-->
+<SLM:system>
+
+  <SLM:component name="cg_rb_bus">
+    <SLM:command>/data/changeguard/bin/cg_rb_bus</SLM:command>
+    <SLM:args>-n cg_rb_bus -r 10 -L none</SLM:args>
+    <SLM:priority>13r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_bus</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_motion">
+    <SLM:command>/data/changeguard/bin/cg_rb_motion</SLM:command>
+    <SLM:args>-n cg_rb_motion -s cg_rb_bus -L none</SLM:args>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:depend state="session">cg_rb_bus</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_motion</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_safety">
+    <SLM:command>/data/changeguard/bin/cg_rb_safety</SLM:command>
+    <SLM:args>-n cg_rb_safety -s cg_rb_bus -L none</SLM:args>
+    <SLM:priority>12r</SLM:priority>
+    <SLM:depend state="session">cg_rb_bus</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_safety</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_vision">
+    <SLM:command>/data/changeguard/bin/cg_rb_vision</SLM:command>
+    <SLM:args>-n cg_rb_vision -s cg_rb_bus -L none</SLM:args>
+    <SLM:priority>11r</SLM:priority>
+    <SLM:depend state="stateless">cg_rb_bus</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_vision</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_planner">
+    <SLM:command>/data/changeguard/bin/cg_rb_planner</SLM:command>
+    <SLM:args>-n cg_rb_planner -s cg_rb_motion -L none</SLM:args>
+    <SLM:priority>11r</SLM:priority>
+    <SLM:depend state="session">cg_rb_motion</SLM:depend>
+    <SLM:depend state="stateless">cg_rb_vision</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_planner</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_gripper">
+    <SLM:command>/data/changeguard/bin/cg_rb_gripper</SLM:command>
+    <SLM:args>-n cg_rb_gripper -s cg_rb_vision -L none</SLM:args>
+    <SLM:priority>11r</SLM:priority>
+    <SLM:depend state="session">cg_rb_vision</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_gripper</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_hmi">
+    <SLM:command>/data/changeguard/bin/cg_rb_hmi</SLM:command>
+    <SLM:args>-n cg_rb_hmi -s cg_rb_safety -L none</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:depend state="stateless">cg_rb_planner</SLM:depend>
+    <SLM:depend state="session">cg_rb_safety</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_hmi</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_rb_telemetry">
+    <SLM:command>/data/changeguard/bin/cg_rb_telemetry</SLM:command>
+    <SLM:args>-n cg_rb_telemetry -r 5 -L none</SLM:args>
+    <SLM:priority>10o</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_rb_telemetry</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:module name="changeguard_holdout">
+    <SLM:member>cg_rb_*</SLM:member>
+  </SLM:module>
+
+</SLM:system>

@@ -360,7 +360,7 @@ export interface EvidenceDetail {
 
 // ---------------------------------------------------------------- model versions / findings
 
-export type ModelId = "1" | "2";
+export type ModelId = "1" | "2" | "3";
 
 export interface ModelVersion {
   version: string;
@@ -430,6 +430,7 @@ export interface Finding {
   questions: { id: string; question: string; status: string }[];
   controls: FindingControl[];
   why_refined: string;
+  addressed_by_current_model: boolean;
   limitations: string[];
 }
 

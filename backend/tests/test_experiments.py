@@ -39,7 +39,7 @@ def real_bundles():
 
 def test_plan_ids_and_groups():
     ids = [r.id for r in PLAN]
-    assert ids == ["E1", "E2", "E3", "E4", "E5a", "E5b", "E6a", "E6b", "E6c", "E6d", "E7", "E8"]
+    assert ids == ["E1", "E2", "E3", "E4", "E5a", "E5b", "E6a", "E6b", "E6c", "E6d", "E7", "E8", "E9a", "E9b", "E9c", "E9d"]
     assert {r.group for r in PLAN if r.id.startswith("E5")} == {"E5"}
     assert all(r.repeats >= 3 for r in PLAN), "every condition is repeated at least three times"
     for kind, a, b, _ in COMPARISONS:
@@ -111,7 +111,25 @@ def test_predictions_cover_the_plan_and_are_reproducible():
         for m, rec in e["models"].items():
             p = predict(cfg, e["target"], e["operation"], e["ignore_stateless"], model=m)
             assert rec["outcomes"] == {c.name: c.outcome for c in p.components}, (row.id, m)
-        assert set(e["models"]) == set(MODEL_VERSIONS)
+        assert set(e["models"]) == set(e["model_versions"]) <= set(MODEL_VERSIONS)
+
+
+def test_holdout_predictions_were_frozen_with_v3_before_any_run():
+    data = load_predictions(PREDICTIONS)
+    v3 = MODEL_VERSIONS["3"]
+    for cid in v3.holdout:
+        e = data["conditions"][cid]
+        assert e["role"] == "holdout" and e["recorded_after_runs"] is False
+        assert "3" in e["model_versions"] and e["config"] == "holdout.xml"
+        assert e["observed_rule"]["id"] == "R1"
+    # The holdout configuration played no part in deriving v3.
+    derived_configs = {data["conditions"][c]["config"] for c in v3.derived_from}
+    assert "holdout.xml" not in derived_configs
+    assert not list((ROOT / "evidence").glob("E9*-r*.json")) or all(
+        data["conditions"][c]["recorded_at"] < "2026-12-12T15" for c in v3.holdout)
+    e9d = data["conditions"]["E9d"]["models"]
+    assert e9d["2"]["unaffected"] == ["cg_rb_gripper", "cg_rb_telemetry", "cg_rb_vision"]
+    assert e9d["3"]["possible"] == ["cg_rb_gripper", "cg_rb_vision"] and e9d["3"]["unaffected"] == ["cg_rb_telemetry"]
 
 
 def test_predictions_honestly_mark_late_recording():
@@ -137,25 +155,95 @@ def test_preregister_never_rewrites_an_entry(tmp_path):
 
 # ---------------------------------------------------------------- matrix
 
-def test_matrix_with_real_evidence():
+# Real QNX 8.0 observations (3 runs each, Toolkit VirtualBox target). These lock the recorded evidence: if a bundle
+# or the observation logic changes, these fail. "affected" = restarted (restart) or stopped (stop).
+OBSERVED = {
+    "E1": {"cg_logger": 1, "cg_sensor": 0, "cg_processor": 0, "cg_alert": 0, "cg_display": 0},
+    "E2": {"cg_logger": 1, "cg_sensor": 1, "cg_processor": 1, "cg_alert": 1, "cg_display": 1},
+    "E3": {"cg_logger": 1, "cg_sensor": 0, "cg_processor": 0, "cg_alert": 1, "cg_display": 1},
+    "E4": {"cg_logger": 1, "cg_sensor": 1, "cg_processor": 1, "cg_alert": 1, "cg_display": 1},
+    "E5a": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 0, "cg_stl_a": 0, "cg_stl_sess": 0, "cg_control": 0},
+    "E5b": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 1, "cg_stl_a": 1, "cg_stl_sess": 1, "cg_control": 0},
+    "E6a": {"cg_logger": 1, "cg_sensor": 0, "cg_processor": 0, "cg_alert": 0, "cg_display": 0},
+    "E6b": {"cg_logger": 1, "cg_sensor": 1, "cg_processor": 1, "cg_alert": 1, "cg_display": 1},
+    "E6c": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 0, "cg_stl_a": 0, "cg_stl_sess": 0, "cg_control": 0},
+    "E6d": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 1, "cg_stl_a": 1, "cg_stl_sess": 1, "cg_control": 0},
+}
+
+
+def test_real_evidence_matrix_e1_to_e6():
     m = matrix(real_bundles(), PLAN, CONFIGS, load_predictions(PREDICTIONS))
     c = {x["id"]: x for x in m["conditions"]}
-    assert c["E1"]["status"] == c["E2"]["status"] == "complete"
-    assert all(c[i]["status"] == "not_run" and not c[i]["runs"] for i in c if i not in ("E1", "E2"))
-    deps = ["cg_alert", "cg_display", "cg_processor", "cg_sensor"]
-    e2 = {x["component"]: x for x in c["E2"]["components"]}
-    for d in deps:
-        assert e2[d]["observed"] == {"restarted": 3} and e2[d]["repeatable"] is True
-        assert e2[d]["classification"] == {"1": "unexpected", "2": "conditional_observed"}
-        assert e2[d]["preregistered"] == {"1": "unaffected", "2": "possible"}
-    e1 = {x["component"]: x for x in c["E1"]["components"]}
-    assert all(e1[d]["observed"] == {"not_restarted": 3} for d in deps)
-    assert c["E2"]["recovery_ms"]["n"] == 3 and c["E2"]["recovery_ms"]["min"] > c["E1"]["recovery_ms"]["max"]
-    assert c["E3"]["recovery_ms"] is None and c["E3"]["timeline"] is None
-    cmp = {(k["a"], k["b"]): k for k in m["comparisons"]}
-    assert cmp[("E1", "E2")]["available"] and cmp[("E1", "E2")]["differences"] == 4
-    assert not cmp[("E1", "E3")]["available"] and cmp[("E1", "E3")]["missing"] == ["E3"]
+    assert {k: m["summary"][k] for k in ("conditions_run", "runs", "configurations")} == \
+        {"conditions_run": 10, "runs": 30, "configurations": 3}
+    assert m["summary"]["conditions"] == m["summary"]["preregistered"] == len(PLAN)
     assert m["unplanned_runs"] == []
+    for cid, expect in OBSERVED.items():
+        cond = c[cid]
+        assert cond["status"] == "complete" and len(cond["runs"]) == 3, cid
+        assert all(r["exit_code"] == 0 and r["stability"] == {"pre": "stable", "post": "stable"} for r in cond["runs"])
+        assert all(r["config_matches_plan"] for r in cond["runs"]) and cond["preregistered_matches_config"]
+        affected = "stopped" if cond["operation"] == "stop" else "restarted"
+        for x in cond["components"]:
+            want = affected if expect[x["component"]] else "not_restarted"
+            assert x["observed"] == {want: 3} and x["repeatable"], (cid, x["component"], x["observed"])
+    assert {k for k in c if c[k]["preregistered"]["recorded_after_runs"]} == {"E1", "E2"}
+    assert c["E7"]["status"] == c["E8"]["status"] == "not_run"
+    # E3-E6 ran with the pushed revision that recorded their predictions.
+    assert {r["environment"]["changeguard_rev"] for i in OBSERVED if i not in ("E1", "E2") for r in c[i]["runs"]} == {"d8dcf33ed340"}
+
+
+def test_hypotheses_against_real_evidence():
+    """H1 session propagates, H2 no stateless propagation without -s, H3 restart -s and H5 stop -s stop stateless
+    dependents, H6 the independent control is never touched, and stop matches restart in which components go down."""
+    m = matrix(real_bundles(), PLAN, CONFIGS, load_predictions(PREDICTIONS))
+    c = {x["id"]: x for x in m["conditions"]}
+    for cid in OBSERVED:
+        for x in c[cid]["components"]:
+            if x["predicted"]["2"] == "certain":                      # session-only paths
+                assert x["classification"]["2"] == "confirmed"
+            if x["component"] == "cg_control":
+                assert x["observed"] == {"not_restarted": 3}
+    cmp = {(k["a"], k["b"]): k for k in m["comparisons"]}
+    assert all(k["available"] for k in m["comparisons"] if not k["a"].startswith("E9"))
+    for pair in [("E1", "E6a"), ("E2", "E6b"), ("E5a", "E6c"), ("E5b", "E6d"), ("E2", "E4")]:
+        assert cmp[pair]["differences"] == 0, pair
+    assert cmp[("E1", "E2")]["differences"] == 4 and cmp[("E3", "E4")]["differences"] == 2
+    assert cmp[("E5a", "E5b")]["differences"] == 3 and cmp[("E1", "E3")]["differences"] == 2
+    # Model verdicts: v2 explains every restart condition; stop -s contradicts v2 (H5 held), v1 fails wherever -s was used.
+    for cid in OBSERVED:
+        v1 = {r["status"]["1"] for r in c[cid]["runs"]}
+        v2 = {r["status"]["2"] for r in c[cid]["runs"]}
+        uses_s = c[cid]["ignore_stateless"]
+        assert v1 == ({"discrepancies"} if uses_s else {"consistent"}), cid
+        assert v2 == ({"discrepancies"} if cid in ("E6b", "E6d") else {"consistent"}), cid
+        assert {r["status"]["3"] for r in c[cid]["runs"]} == {"consistent"}, cid
+    # Exact accuracy counts only exact predictions; v3 is never wrong on its own development evidence.
+    dev = m["accuracy"]["development"]
+    # Counted per component per run (174 component-runs in E1-E6d). v1 is wrong in every -s condition
+    # (E2 12, E4 6, E5b 9, E6b 12, E6d 9), v2 only in stop -s (E6b 12, E6d 9), v3 in none - but v3 commits to fewer
+    # exact predictions: being right more often by saying 'possible' more often is reported, not hidden.
+    assert {m: (dev[m]["exact_correct"], dev[m]["exact_wrong"]) for m in ("1", "2", "3")} == \
+        {"1": (78, 48), "2": (78, 21), "3": (78, 0)}
+    assert dev["3"]["conditional_affected"] + dev["3"]["conditional_unaffected"] == 96
+    assert m["accuracy"]["holdout"] is None
+    assert dev["rule"]["wrong"] == 0 and dev["rule"]["no_expectation"] == 0
+
+
+def test_findings_record_model_history():
+    from changeguard.findings import findings
+
+    f = {x["series"]: x for x in findings(real_bundles())["findings"]}
+    assert set(f) == {"E2", "E4", "E5b", "E6b", "E6d"}
+    assert all(f[k]["addressed_by_current_model"] for k in f)
+    for k in ("E2", "E4", "E5b"):
+        assert f[k]["explained_by"] == "2" and f[k]["contradicted_models"] == ["1"]
+    for k in ("E6b", "E6d"):  # stop -s contradicted v2 as well, and was first explained by v3
+        assert f[k]["explained_by"] == "3" and f[k]["contradicted_models"] == ["1", "2"]
+        assert f[k]["revised_model"]["version"] == "3" and "v2 was contradicted as well" in f[k]["why_refined"]
+        assert all(r["by_model"] == {"1": "discrepancies", "2": "discrepancies", "3": "consistent"}
+                   for r in f[k]["runs"])
+    assert "stopped" in f["E6d"]["title"]
 
 
 def test_matrix_without_evidence_reports_nothing_observed():
@@ -185,7 +273,8 @@ def test_matrix_classifies_mixed_chain_and_comparisons(tmp_path):
     assert c["E5b"]["status"] == "complete" and c["E6d"]["status"] == "partial"
     e5b = {x["component"]: x for x in c["E5b"]["components"]}
     assert e5b["cg_control"]["classification"]["2"] == "confirmed"
-    assert e5b["cg_stl_sess"]["classification"] == {"1": "unexpected", "2": "conditional_observed"}
+    assert e5b["cg_stl_sess"]["classification"] == {"1": "unexpected", "2": "conditional_observed",
+                                                    "3": "conditional_observed"}
     assert e5b["cg_sess_b"]["classification"]["2"] == "confirmed"
     e6d = {x["component"]: x for x in c["E6d"]["components"]}
     assert e6d["cg_stl_a"]["classification"]["2"] == "confirmed"           # predicted unaffected, kept running
@@ -223,7 +312,7 @@ def test_experiments_api():
         assert client.post("/api/evidence", content=p.read_bytes(),
                            headers={"Content-Type": "application/json"}).status_code == 201
     full = client.get("/api/experiments").json()
-    assert full["summary"]["runs"] == 6 and full["summary"]["conditions_run"] == 2
+    assert full["summary"]["runs"] == 30 and full["summary"]["conditions_run"] == 10
 
 
 def test_cli_matrix_and_preregister(tmp_path, capsys):
@@ -235,4 +324,5 @@ def test_cli_matrix_and_preregister(tmp_path, capsys):
     assert main(["experiments", "preregister", "-o", str(out)]) == 0
     assert out.read_text() == first, "a second run must not rewrite recorded predictions"
     assert main(["experiments", "matrix"]) == 0
-    assert "E3    not_run" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "E3    complete" in out and "E7    not_run" in out

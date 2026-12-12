@@ -59,6 +59,7 @@ case $OP in restart|stop) ;; *) die "operation '$OP' is not allowlisted (restart
 case $TARGET in
     cg_logger|cg_sensor|cg_processor|cg_alert|cg_display) ;;
     cg_hub|cg_sess_a|cg_sess_b|cg_sess_stl|cg_stl_a|cg_stl_sess|cg_control) ;;
+    cg_rb_bus|cg_rb_motion|cg_rb_safety|cg_rb_vision|cg_rb_planner|cg_rb_gripper|cg_rb_hmi|cg_rb_telemetry) ;;
     *) die "component '$TARGET' is not part of the demonstration subsystem";;
 esac
 case $CONFIG in

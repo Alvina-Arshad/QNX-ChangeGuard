@@ -252,8 +252,8 @@ function ComponentTable({ c, m }: { c: Condition; m: string }) {
           <tr key={x.component}>
             <Td mono className="text-fg">{x.component}</Td>
             <Td className="whitespace-nowrap">
-              <OutcomeBadge outcome={x.preregistered["1"] ?? x.predicted["1"] ?? "?"} />
-              {(x.preregistered["2"] ?? x.predicted["2"]) !== (x.preregistered["1"] ?? x.predicted["1"]) && <> → <OutcomeBadge outcome={x.preregistered["2"] ?? x.predicted["2"] ?? "?"} /></>}
+              <OutcomeBadge outcome={x.preregistered["1"] ?? x.predicted["1"] ?? "?"} operation={c.operation} />
+              {(x.preregistered["2"] ?? x.predicted["2"]) !== (x.preregistered["1"] ?? x.predicted["1"]) && <> → <OutcomeBadge outcome={x.preregistered["2"] ?? x.predicted["2"] ?? "?"} operation={c.operation} /></>}
             </Td>
             <Td className="text-[12px]">{Object.keys(x.observed).length ? observedText(x.observed) : "—"}</Td>
             <Td className="text-[12px]">{x.repeatable === null ? "—" : x.repeatable ? "yes" : <span className="text-warn">no</span>}</Td>

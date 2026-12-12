@@ -655,6 +655,479 @@
           }
         }
       }
+    },
+    "E9a": {
+      "recorded_at": "2026-12-12T14:38:09+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2",
+        "3"
+      ],
+      "config": "holdout.xml",
+      "config_sha256": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+      "operation": "restart",
+      "target": "cg_rb_bus",
+      "ignore_stateless": false,
+      "command": "slmctl \"restart cg_rb_bus\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        },
+        "3": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        }
+      },
+      "role": "holdout",
+      "observed_rule": {
+        "id": "R1",
+        "derived_from": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5a",
+          "E5b",
+          "E6a",
+          "E6b",
+          "E6c",
+          "E6d"
+        ],
+        "statement": "Session edges always propagate. Stateless edges propagate only with -s, for stop and restart alike. A depend without a state attribute has no expectation (Q-DEFAULT-STATE is untested).",
+        "expected": {
+          "cg_rb_bus": "target",
+          "cg_rb_gripper": "unaffected",
+          "cg_rb_hmi": "affected",
+          "cg_rb_motion": "affected",
+          "cg_rb_planner": "affected",
+          "cg_rb_safety": "affected",
+          "cg_rb_telemetry": "unaffected",
+          "cg_rb_vision": "unaffected"
+        }
+      }
+    },
+    "E9b": {
+      "recorded_at": "2026-12-12T14:38:09+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2",
+        "3"
+      ],
+      "config": "holdout.xml",
+      "config_sha256": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+      "operation": "restart",
+      "target": "cg_rb_bus",
+      "ignore_stateless": true,
+      "command": "slmctl \"restart -s cg_rb_bus\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_rb_gripper",
+            "cg_rb_telemetry",
+            "cg_rb_vision"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "unaffected",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        },
+        "3": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        }
+      },
+      "role": "holdout",
+      "observed_rule": {
+        "id": "R1",
+        "derived_from": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5a",
+          "E5b",
+          "E6a",
+          "E6b",
+          "E6c",
+          "E6d"
+        ],
+        "statement": "Session edges always propagate. Stateless edges propagate only with -s, for stop and restart alike. A depend without a state attribute has no expectation (Q-DEFAULT-STATE is untested).",
+        "expected": {
+          "cg_rb_bus": "target",
+          "cg_rb_gripper": "affected",
+          "cg_rb_hmi": "affected",
+          "cg_rb_motion": "affected",
+          "cg_rb_planner": "affected",
+          "cg_rb_safety": "affected",
+          "cg_rb_telemetry": "unaffected",
+          "cg_rb_vision": "affected"
+        }
+      }
+    },
+    "E9c": {
+      "recorded_at": "2026-12-12T14:38:09+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2",
+        "3"
+      ],
+      "config": "holdout.xml",
+      "config_sha256": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+      "operation": "stop",
+      "target": "cg_rb_bus",
+      "ignore_stateless": false,
+      "command": "slmctl \"stop cg_rb_bus\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        },
+        "3": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        }
+      },
+      "role": "holdout",
+      "observed_rule": {
+        "id": "R1",
+        "derived_from": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5a",
+          "E5b",
+          "E6a",
+          "E6b",
+          "E6c",
+          "E6d"
+        ],
+        "statement": "Session edges always propagate. Stateless edges propagate only with -s, for stop and restart alike. A depend without a state attribute has no expectation (Q-DEFAULT-STATE is untested).",
+        "expected": {
+          "cg_rb_bus": "target",
+          "cg_rb_gripper": "unaffected",
+          "cg_rb_hmi": "affected",
+          "cg_rb_motion": "affected",
+          "cg_rb_planner": "affected",
+          "cg_rb_safety": "affected",
+          "cg_rb_telemetry": "unaffected",
+          "cg_rb_vision": "unaffected"
+        }
+      }
+    },
+    "E9d": {
+      "recorded_at": "2026-12-12T14:38:09+00:00",
+      "recorded_after_runs": false,
+      "model_versions": [
+        "1",
+        "2",
+        "3"
+      ],
+      "config": "holdout.xml",
+      "config_sha256": "5a1d609a03b8fc3622270f8e2da19ea8d3c2ddddd83d230272ea92a490e60444",
+      "operation": "stop",
+      "target": "cg_rb_bus",
+      "ignore_stateless": true,
+      "command": "slmctl \"stop -s cg_rb_bus\"",
+      "models": {
+        "1": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_rb_gripper",
+            "cg_rb_telemetry",
+            "cg_rb_vision"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "unaffected",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "unaffected"
+          }
+        },
+        "2": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [],
+          "unaffected": [
+            "cg_rb_gripper",
+            "cg_rb_telemetry",
+            "cg_rb_vision"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "unaffected",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "unaffected"
+          }
+        },
+        "3": {
+          "certain": [
+            "cg_rb_hmi",
+            "cg_rb_motion",
+            "cg_rb_planner",
+            "cg_rb_safety"
+          ],
+          "possible": [
+            "cg_rb_gripper",
+            "cg_rb_vision"
+          ],
+          "unaffected": [
+            "cg_rb_telemetry"
+          ],
+          "outcomes": {
+            "cg_rb_bus": "target",
+            "cg_rb_gripper": "possible",
+            "cg_rb_hmi": "certain",
+            "cg_rb_motion": "certain",
+            "cg_rb_planner": "certain",
+            "cg_rb_safety": "certain",
+            "cg_rb_telemetry": "unaffected",
+            "cg_rb_vision": "possible"
+          }
+        }
+      },
+      "role": "holdout",
+      "observed_rule": {
+        "id": "R1",
+        "derived_from": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5a",
+          "E5b",
+          "E6a",
+          "E6b",
+          "E6c",
+          "E6d"
+        ],
+        "statement": "Session edges always propagate. Stateless edges propagate only with -s, for stop and restart alike. A depend without a state attribute has no expectation (Q-DEFAULT-STATE is untested).",
+        "expected": {
+          "cg_rb_bus": "target",
+          "cg_rb_gripper": "affected",
+          "cg_rb_hmi": "affected",
+          "cg_rb_motion": "affected",
+          "cg_rb_planner": "affected",
+          "cg_rb_safety": "affected",
+          "cg_rb_telemetry": "unaffected",
+          "cg_rb_vision": "affected"
+        }
+      }
     }
   }
 }

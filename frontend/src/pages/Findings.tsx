@@ -25,6 +25,25 @@ export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) =>
   }
   return (
     <div className="space-y-[var(--d-gap)]">
+      {f.data.findings.length > 1 && (
+        <nav aria-label="Findings" className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
+          <div className="text-[13px] text-fg-muted">
+            {f.data.findings.length} experiments contradicted the original model (v1);{" "}
+            {f.data.findings.filter((x) => !x.addressed_by_current_model).length} also contradict the current model (v{f.data.current_model}).
+          </div>
+          <ul className="mt-2 grid grid-cols-1 gap-1.5 md:grid-cols-2 xl:grid-cols-3">
+            {f.data.findings.map((x) => (
+              <li key={x.id}>
+                <a href={`#${x.id}-title`} className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[12.5px] hover:bg-muted">
+                  <span className="font-mono font-semibold text-fg">{x.series}</span>
+                  <span className="truncate font-mono text-fg-muted">{x.command.replace(/^slmctl /, "").replace(/"/g, "")}</span>
+                  <Badge tone={x.addressed_by_current_model ? "ok" : "bad"} className="ml-auto">{x.addressed_by_current_model ? "explained by v2" : "open"}</Badge>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {f.data.findings.map((x) => <FindingView key={x.id} f={x} onOpenRun={onOpenRun} />)}
     </div>
   );
@@ -45,6 +64,8 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
   const origBad = f.runs.filter((r) => r.original.status === "discrepancies").length;
   const revOk = f.runs.filter((r) => r.revised.status === "consistent").length;
   const control = f.controls[0];
+  const open = !f.addressed_by_current_model;
+  const verb = f.operation === "stop" ? "stopped" : "restarted";
   return (
     <article aria-labelledby={`${f.id}-title`} className="space-y-[var(--d-gap)]">
       <section className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
@@ -52,10 +73,11 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
               <Badge tone="violet">Engineering discovery</Badge>
+              {open && <Badge tone="bad">Current model also contradicted</Badge>}
               <span>Experiment {f.series} · {n} runs · configuration <Mono>{f.config.name}</Mono> <span className="font-mono">{short(f.config.sha256, 12)}</span></span>
             </div>
             <h2 id={`${f.id}-title`} className="mt-2 text-[18px] font-semibold text-fg">
-              The original model said <Mono>{f.command.replace(/^slmctl /, "")}</Mono> leaves stateless dependents running. QNX restarted them.
+              The original model said <Mono>{f.command.replace(/^slmctl /, "")}</Mono> leaves stateless dependents running. QNX {verb} them.
             </h2>
             <p className="mt-1.5 max-w-[78ch] text-[13.5px] text-fg-muted">
               This is a discrepancy between ChangeGuard's reading of the slmctl documentation and what one QNX 8.0 target did
@@ -65,7 +87,8 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
         </div>
         <div className="mt-4 grid grid-cols-1 overflow-hidden rounded-lg border border-line sm:grid-cols-3">
           <Stat label="Original model (v1)" value={`${origBad}/${n} runs`} tone="bad" hint={`${f.unexpected_under_original.length} unexpected per run`} />
-          <Stat label="Revised model (v2)" value={`${revOk}/${n} runs`} tone="ok" hint="consistent with the evidence" />
+          <Stat label={open ? "Current model (v2)" : "Revised model (v2)"} value={`${revOk}/${n} runs`} tone={open ? "bad" : "ok"}
+            hint={open ? "consistent with the evidence; model change pending" : "consistent with the evidence"} />
           <Stat label={control ? `Control ${control.series}` : "Control"} value={control ? control.command.replace(/^slmctl /, "") : "none"} tone="muted"
             hint={control ? `${control.runs} runs, ${control.revised_statuses.join(", ")} under both models` : "no control experiment imported"} />
         </div>
@@ -108,14 +131,14 @@ function FindingView({ f, onOpenRun }: { f: Finding; onOpenRun: (fp: string) => 
         )}
       </Section>
 
-      <Section id={`${f.id}-revised`} n={4} title="Revised prediction (model v2)" subtitle={f.revised_model.summary}>
+      <Section id={`${f.id}-revised`} n={4} title={open ? "Current prediction (model v2), still contradicted" : "Revised prediction (model v2)"} subtitle={f.revised_model.summary}>
         <OutcomeTable f={f} which="revised" />
       </Section>
 
-      <Section id={`${f.id}-models`} n={5} title="Model versions and why the model was refined" icon={<GitCompareArrows className="size-4" />}>
+      <Section id={`${f.id}-models`} n={5} title={open ? "Model versions and what is pending" : "Model versions and why the model was refined"} icon={<GitCompareArrows className="size-4" />}>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <ModelCard m={f.original_model} tone="bad" tag="original" />
-          <ModelCard m={f.revised_model} tone="ok" tag="current" />
+          <ModelCard m={f.revised_model} tone={open ? "bad" : "ok"} tag="current" />
         </div>
         <p className="mt-4 max-w-[90ch] text-[13.5px] leading-relaxed text-fg-2">{f.why_refined}</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -176,12 +199,12 @@ function OutcomeTable({ f, which }: { f: Finding; which: "original" | "revised" 
           <Td mono className="text-[12px] text-fg-muted">{pathText(c.path)}</Td>
           {which === "original" ? (
             <>
-              <Td><OutcomeBadge outcome={c.original_outcome} /></Td>
+              <Td><OutcomeBadge outcome={c.original_outcome} operation={f.operation} /></Td>
               <Td><div className="flex flex-wrap gap-1">{verdicts(c.original_verdicts)}</div></Td>
             </>
           ) : (
             <>
-              <Td className="whitespace-nowrap"><OutcomeBadge outcome={c.original_outcome} />{c.changed && <> <ArrowRight className="inline size-3 text-fg-subtle" /> <OutcomeBadge outcome={c.revised_outcome} /></>}</Td>
+              <Td className="whitespace-nowrap"><OutcomeBadge outcome={c.original_outcome} operation={f.operation} />{c.changed && <> <ArrowRight className="inline size-3 text-fg-subtle" /> <OutcomeBadge outcome={c.revised_outcome} operation={f.operation} /></>}</Td>
               <Td className="min-w-[220px] text-[12.5px] text-fg-muted">{c.revised_conditions.join(" ") || "—"}</Td>
               <Td><div className="flex flex-wrap gap-1">{verdicts(c.revised_verdicts)}</div></Td>
             </>

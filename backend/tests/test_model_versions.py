@@ -1,8 +1,8 @@
 """Regression tests for prediction model versions and the experimental findings.
 
 The six real QNX bundles in evidence/ are fixtures: they must stay byte-for-byte unchanged, the original
-model (v1) must still reproduce the E2 discrepancy, and the current model (v2) must treat restart -s
-stateless dependents as conditional without touching stop -s.
+model (v1) must still reproduce the E2 discrepancy, model v2 must treat restart -s stateless dependents as
+conditional without touching stop -s, and the current model (v3) must extend that to stop -s only.
 """
 
 import hashlib
@@ -56,8 +56,11 @@ def test_dependency_attributes_of_tested_configuration():
 
 
 def test_model_registry():
-    assert CURRENT_MODEL == "2" and ORIGINAL_MODEL == "1"
+    assert CURRENT_MODEL == "3" and ORIGINAL_MODEL == "1" and sorted(MODEL_VERSIONS) == ["1", "2", "3"]
     assert MODEL_VERSIONS["2"].evidence == ["E2"] and "stop -s" in MODEL_VERSIONS["2"].not_extended_to
+    v3 = MODEL_VERSIONS["3"]
+    assert v3.derived_from == ["E2", "E4", "E5b", "E6b", "E6d"] and v3.holdout == ["E9a", "E9b", "E9c", "E9d"]
+    assert not set(v3.derived_from) & set(v3.holdout)
     with pytest.raises(ValueError):
         predict(bundles(E1[:1])[0].config(), "cg_logger", model="9")
 
@@ -72,7 +75,8 @@ def test_original_model_reproduces_e2_discrepancy():
 
 def test_revised_model_resolves_e2():
     for b in bundles(E2):
-        v = validate(b, CURRENT_MODEL)
+        assert validate(b, CURRENT_MODEL).status == "consistent"
+        v = validate(b, "2")
         assert v.model_version == "2" and v.status == "consistent"
         assert v.counts == {"resolved_affected": 4, "confirmed": 1}
         q = {r.question_id: r.status for r in v.questions}
@@ -101,10 +105,37 @@ def test_stop_s_not_changed_by_restart_evidence(baseline):
     for model in ("1", "2"):
         p = predict(baseline, "cg_logger", "stop", ignore_stateless=True, model=model)
         assert p.certain == [] and p.possible == [] and p.unaffected == DEPENDENTS
-    p = predict(baseline, "cg_logger", "stop", ignore_stateless=True)
+    p = predict(baseline, "cg_logger", "stop", ignore_stateless=True, model="2")
     flagged = [c for c in p.components if c.question_ids == ["Q-STATELESS-STOP-S"]]
     assert sorted(c.name for c in flagged) == DEPENDENTS
     assert all("not extended to stop -s" in c.notes[-1] for c in flagged)
+
+
+def test_v3_makes_stop_s_stateless_dependents_possible(baseline):
+    p = predict(baseline, "cg_logger", "stop", ignore_stateless=True, model="3")
+    assert p.certain == [] and p.possible == DEPENDENTS and p.unaffected == []
+    for c in p.components:
+        if c.outcome == "possible":
+            assert c.question_ids == ["Q-STATELESS-STOP-S"] and "E6b and E6d" in c.conditions[0]
+            assert not c.notes  # the v2 'not extended' flag is gone, because the evidence now exists
+
+
+def test_v3_changes_nothing_but_stop_s(baseline, updated):
+    mixed = parse_config((ROOT / "qnx" / "configs" / "mixed.xml").read_bytes(), source="mixed.xml")
+    for cfg in (baseline, updated, mixed):
+        for target in cfg.components:
+            for op in ("restart", "stop"):
+                for s in (False, True):
+                    a = predict(cfg, target, op, s, model="2")
+                    b = predict(cfg, target, op, s, model="3")
+                    same = (a.certain, a.possible, a.unaffected) == (b.certain, b.possible, b.unaffected)
+                    assert same or (op == "stop" and s), (target, op, s)
+                    assert set(a.certain) == set(b.certain)  # session propagation is never touched
+
+
+def test_v2_condition_text_stays_as_it_was(baseline):
+    p = predict(baseline, "cg_logger", "restart", ignore_stateless=True, model="2")
+    assert all("experiment E2 for one configuration" in c.conditions[0] for c in p.components if c.conditions)
 
 
 def test_plain_restart_and_session_edges_unchanged(baseline):
@@ -133,7 +164,7 @@ def test_compare_versions(baseline, updated):
 
 def test_findings_from_real_evidence():
     f = findings(bundles(E1 + E2))
-    assert f["current_model"] == "2" and [m["version"] for m in f["models"]] == ["1", "2"]
+    assert f["current_model"] == "3" and [m["version"] for m in f["models"]] == ["1", "2", "3"]
     assert len(f["findings"]) == 1
     x = f["findings"][0]
     assert x["series"] == "E2" and x["command"] == 'slmctl "restart -s cg_logger"'
@@ -144,6 +175,7 @@ def test_findings_from_real_evidence():
     assert rows["cg_sensor"]["original_outcome"] == "unaffected" and rows["cg_sensor"]["revised_outcome"] == "possible"
     assert rows["cg_sensor"]["observed"] == {"restarted": 3}
     assert rows["cg_logger"]["changed"] is False
+    assert x["explained_by"] == "2" and x["contradicted_models"] == ["1"] and x["revised_model"]["version"] == "2"
     assert [c["series"] for c in x["controls"]] == ["E1"]
     assert x["config"]["sha256"] == BASELINE_SHA and x["config"]["target_cksum"].startswith("4018816295 2507")
     assert any(d["id"] == "F-S-FLAG" for d in x["documented"])
@@ -168,7 +200,7 @@ def test_api_models_findings_and_versioned_validation():
         r = client.post("/api/evidence", content=p.read_bytes(), headers={"Content-Type": "application/json"})
         assert r.status_code == 201
         fps.append(r.json()["fingerprint"])
-    assert client.get("/api/models").json()["current"] == "2"
+    assert client.get("/api/models").json()["current"] == "3"
     f = client.get("/api/findings").json()
     assert len(f["findings"]) == 1 and f["findings"][0]["series"] == "E2"
     e2 = fps[3]
@@ -189,7 +221,7 @@ def test_cli_model_flag(capsys):
     assert "(prediction model v1)" in capsys.readouterr().out
     assert main(["impact", cfg, "cg_logger", "-s"]) == 0
     out = capsys.readouterr().out
-    assert "(prediction model v2)" in out and "possible   cg_sensor" in out
+    assert "(prediction model v3)" in out and "possible   cg_sensor" in out
     assert main(["evidence", "validate", str(E2[0]), "--model", "1"]) == 1  # original model: discrepancies
     assert "DISCREPANCIES (prediction model v1)" in capsys.readouterr().out
     assert main(["evidence", "validate", str(E2[0])]) == 0

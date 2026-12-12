@@ -33,6 +33,10 @@ v2  Revised after experiment E2 (real QNX 8.0 target, baseline.xml): ``restart -
     restarted the stateless dependents, contradicting v1. For ``restart -s`` stateless dependents are
     now ``possible`` (question Q-STATELESS-WITH-S). ``stop -s`` keeps the v1 reading: there is no
     ``stop -s`` evidence yet, so the observation is not extended to it (Q-STATELESS-STOP-S).
+v3  Revised after experiments E6b and E6d (``stop -s`` on baseline.xml and mixed.xml): ``stop -s`` stopped the
+    stateless dependents too, contradicting v2. For ``stop -s`` stateless dependents are now ``possible``
+    (Q-STATELESS-STOP-S), exactly as for ``restart -s``. v3 was frozen, with its predictions recorded, before the
+    independent holdout experiments E9a-E9d on a configuration that played no part in deriving it.
 """
 
 from __future__ import annotations
@@ -47,7 +51,7 @@ from .slm.model import SlmConfig
 
 Operation = Literal["restart", "stop"]
 Outcome = Literal["target", "certain", "possible", "unaffected"]
-ModelId = Literal["1", "2"]
+ModelId = Literal["1", "2", "3"]
 
 
 class ModelVersion(BaseModel):
@@ -60,6 +64,9 @@ class ModelVersion(BaseModel):
     evidence: list[str] = Field(default_factory=list)
     scope: str
     not_extended_to: str | None = None
+    # Experiments the version was derived from, and the experiments reserved to test it independently.
+    derived_from: list[str] = Field(default_factory=list)
+    holdout: list[str] = Field(default_factory=list)
 
 
 MODEL_VERSIONS: dict[str, ModelVersion] = {m.version: m for m in [
@@ -82,11 +89,29 @@ MODEL_VERSIONS: dict[str, ModelVersion] = {m.version: m for m in [
                "enough to make 'affected' certain, so v2 marks the outcome as conditional and cites the evidence.",
         evidence=["E2"],
         scope="restart -s only. Other operations and flags are unchanged from v1.",
-        not_extended_to="stop -s: no stop -s experiment has been run, so v2 keeps the v1 reading and flags "
+        not_extended_to="stop -s: no stop -s experiment had been run, so v2 keeps the v1 reading and flags "
                         "it (Q-STATELESS-STOP-S, experiments E6a-E6d).",
+        derived_from=["E2"],
+    ),
+    ModelVersion(
+        version="3", label="v3: stop -s revised from evidence", introduced="2026-12-12",
+        stateless_with_s="restart -s and stop -s: possible (Q-STATELESS-WITH-S, Q-STATELESS-STOP-S).",
+        summary="For stop -s, as already for restart -s, components that reach the target only through "
+                "stateless edges are 'possible' instead of 'unaffected'. Session edges, plain stop and plain "
+                "restart are unchanged.",
+        reason="Experiments E6b and E6d (3 runs each, QNX 8.0.0 x86_64 VirtualBox target, baseline.xml and "
+               "mixed.xml) observed slmctl \"stop -s\" stopping every stateless dependent, which v2 predicted "
+               "would keep running. Across E2, E4, E5b, E6b and E6d, -s made stateless edges propagate for both "
+               "operations. Three configurations on one target are still not enough to make 'affected' certain, "
+               "so v3 marks the outcome as conditional and cites the evidence.",
+        evidence=["E2", "E4", "E5b", "E6b", "E6d"],
+        scope="stop -s and restart -s. Plain stop, plain restart, session edges and depends without a state "
+              "attribute are unchanged from v2.",
+        derived_from=["E2", "E4", "E5b", "E6b", "E6d"],
+        holdout=["E9a", "E9b", "E9c", "E9d"],
     ),
 ]}
-CURRENT_MODEL: ModelId = "2"
+CURRENT_MODEL: ModelId = "3"
 ORIGINAL_MODEL: ModelId = "1"
 
 ASSUMPTIONS = [
@@ -138,8 +163,10 @@ def slmctl_command(operation: Operation, target: str, ignore_stateless: bool) ->
 
 
 def _stateless_with_s_possible(operation: Operation, model: str) -> bool:
-    """v2: restart -s may stop stateless dependents (E2). stop -s is deliberately unchanged."""
-    return model != "1" and operation == "restart"
+    """v2: restart -s may stop stateless dependents (E2); stop -s unchanged. v3: stop -s too (E6b, E6d)."""
+    if model == "1":
+        return False
+    return operation == "restart" or model != "2"
 
 
 def _propagates(state: str, ignore_stateless: bool, upper: bool, operation: Operation = "restart",
@@ -177,7 +204,8 @@ Q_STATELESS_STOP_S = "Q-STATELESS-STOP-S"
 Q_DEFAULT = "Q-DEFAULT-STATE"
 
 
-def _conditions(path: list[PathEdge], ignore_stateless: bool) -> tuple[list[str], list[str]]:
+def _conditions(path: list[PathEdge], ignore_stateless: bool,
+                operation: Operation = "restart", model: str = CURRENT_MODEL) -> tuple[list[str], list[str]]:
     conds: list[str] = []
     qids: list[str] = []
     for e in path:
@@ -187,10 +215,18 @@ def _conditions(path: list[PathEdge], ignore_stateless: bool) -> tuple[list[str]
                 f"({e.dependent} → {e.prerequisite} is stateless)."
             )
             qids.append(Q_STATELESS)
-        elif e.state == "stateless":
+        elif e.state == "stateless" and operation == "stop":
             conds.append(
-                f"Only if restart -s stops stateless dependents, as observed in experiment E2 for one "
-                f"configuration on one QNX 8.0 target ({e.dependent} → {e.prerequisite} is stateless)."
+                f"Only if stop -s stops stateless dependents, as observed in experiments E6b and E6d for two "
+                f"configurations on one QNX 8.0 target ({e.dependent} → {e.prerequisite} is stateless)."
+            )
+            qids.append(Q_STATELESS_STOP_S)
+        elif e.state == "stateless":
+            seen = ("experiment E2 for one configuration" if model == "2"
+                    else "experiments E2, E4 and E5b for three configurations")
+            conds.append(
+                f"Only if restart -s stops stateless dependents, as observed in {seen} on one QNX 8.0 target "
+                f"({e.dependent} → {e.prerequisite} is stateless)."
             )
             qids.append(Q_STATELESS_S)
         elif e.state == "unspecified":
@@ -213,7 +249,7 @@ def predict(cfg: SlmConfig, target: str, operation: Operation = "restart", ignor
     upper = _reach(g, target, ignore_stateless, upper=True, operation=operation, model=model)
     # stop -s under v2: show where the restart -s observation would apply, without applying it.
     flagged: set[str] = set()
-    if model != "1" and operation == "stop" and ignore_stateless:
+    if model == "2" and operation == "stop" and ignore_stateless:
         flagged = set(_reach(g, target, True, upper=True, operation="restart", model=model)) - set(upper)
 
     impacts: list[ComponentImpact] = []
@@ -232,7 +268,7 @@ def predict(cfg: SlmConfig, target: str, operation: Operation = "restart", ignor
             impacts.append(ComponentImpact(name=name, outcome="certain", path=lower[name], notes=notes))
         elif name in upper:
             path = upper[name]
-            conds, qids = _conditions(path, ignore_stateless)
+            conds, qids = _conditions(path, ignore_stateless, operation, model)
             impacts.append(ComponentImpact(name=name, outcome="possible", path=path,
                                            conditions=conds, question_ids=qids, notes=notes))
         else:

@@ -235,9 +235,12 @@ def _resolve_questions(comps: list[ComponentValidation], bundle: EvidenceBundle)
         # Only components whose uncertainty depends on exactly this one question give clean evidence.
         if qid == "Q-STATELESS-STOP-S":
             # Predicted unaffected (v1 reading kept); a firm observation either way answers the question.
+            # Model v2 predicted these unaffected (v1 reading kept); model v3 predicts them possible.
             relevant = [c.model_copy(update={"verdict": "resolved_affected" if c.verdict == "unexpected"
                                              else "resolved_unaffected"})
                         for c in comps if c.question_ids == [qid] and c.verdict in ("confirmed", "unexpected")]
+            relevant += [c for c in comps if c.question_ids == [qid]
+                         and c.verdict in ("resolved_affected", "resolved_unaffected")]
         else:
             relevant = [c for c in comps if c.question_ids == [qid]
                         and c.verdict in ("resolved_affected", "resolved_unaffected")]

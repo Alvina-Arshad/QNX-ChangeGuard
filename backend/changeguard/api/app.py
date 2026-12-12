@@ -26,7 +26,7 @@ from ..explain import SUGGESTIONS, Context, answer
 from ..graph import find_cycles, graph_payload
 from ..experiments import load_plan, load_predictions, matrix as experiment_matrix
 from ..findings import findings as experimental_findings
-from ..impact import CURRENT_MODEL, MODEL_VERSIONS, compare, predict
+from ..impact import CURRENT_MODEL, MODEL_VERSIONS, ModelId, compare, predict
 from ..references import all_references
 from ..report import build_sections, to_html, to_markdown
 from ..slm.model import Dependency, SlmConfig
@@ -110,7 +110,7 @@ class ImpactRequest(BaseModel):
     target: str
     operation: Literal["restart", "stop"] = "restart"
     ignore_stateless: bool = False
-    model: Literal["1", "2"] = CURRENT_MODEL
+    model: ModelId = CURRENT_MODEL
 
 
 class CompareRequest(BaseModel):
@@ -119,7 +119,7 @@ class CompareRequest(BaseModel):
     target: str
     operation: Literal["restart", "stop"] = "restart"
     ignore_stateless: bool = False
-    model: Literal["1", "2"] = CURRENT_MODEL
+    model: ModelId = CURRENT_MODEL
 
 
 class Modification(BaseModel):
@@ -345,8 +345,8 @@ def create_app(store: Store | None = None) -> FastAPI:
                 for e in st.list_evidence()]
 
     @app.get("/api/evidence/{fp}", tags=["evidence"])
-    def get_evidence(fp: str, model: Literal["1", "2"] = Query(CURRENT_MODEL,
-                     description="Prediction model version to validate against (1 = original, 2 = current)")):
+    def get_evidence(fp: str, model: ModelId = Query(CURRENT_MODEL,
+                     description="Prediction model version to validate against (1 = original, 2 = revised after E2, 3 = current, revised after E6b/E6d)")):
         b = st.get_evidence(fp)
         if b is None:
             raise _err(404, "EVIDENCE_NOT_FOUND", fp)
