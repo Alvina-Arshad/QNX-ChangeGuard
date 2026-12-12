@@ -1,4 +1,5 @@
 ---
+layout: codelab
 title: "From Configuration Changes to Restart Impact: A Practical Guide to QNX 8.0 SLM Dependency Analysis"
 permalink: /
 ---
@@ -18,6 +19,17 @@ running the commands shown. Where something has not been verified, the text says
 > **You can follow this page without running anything.** Parts 1–5 and 10–12 need only a Mac, Linux or Windows
 > machine with Python 3.11. Part 6 needs a QNX 8.0 target. Its real results are committed to the repository, so
 > Parts 7–9 work without one.
+
+**At a glance: what this tutorial is built on**
+
+| Evidence base | Details |
+|---|---|
+| **42 real runtime experiments** | Run on a QNX 8.0 target: 14 conditions × 3 runs on 4 configurations, each with PIDs before and after, lifecycle logs, exit codes and the configuration hash ([`evidence/`](https://github.com/Alvina-Arshad/QNX-ChangeGuard/tree/main/evidence)). |
+| **3 prediction model versions** | v1 (the original reading of the documentation), v2 (after E2 contradicted it), v3 (after E6b/E6d). All three remain runnable, so every discrepancy stays reproducible. |
+| **12 independent holdout runs** | On a configuration none of the models had seen, with predictions frozen before the runs. v3 made 72 correct and 0 wrong **firm** predictions (*will go down* / *keeps running*); its 24 **conditional** predictions (*possible*) are counted separately, never as correct. v2 would have made 6 wrong firm predictions, v1 12. |
+
+These results come from one virtual target and one `slm` build. They describe that target and those
+configurations, not QNX in general, and say nothing about production safety or real-time behaviour.
 
 **Contents**
 
@@ -62,7 +74,7 @@ Time: about 60 minutes for the host-only parts, plus about 45 minutes for Part 6
 
 ## Part 1: SLM fundamentals
 
-> 📖 **Reading / host only**: uses the real results committed to the repository.
+> 📖 **Reading**: no software needed.
 
 
 SLM starts the processes of a QNX system in dependency order, waits until each is ready, and stops or restarts
@@ -101,7 +113,7 @@ dependents, stop the component, start it, then start the dependents that can be 
 
 ## Part 2: Session and stateless dependencies
 
-> 📖 **Reading / host only**: uses the real results committed to the repository.
+> 📖 **Reading**: no software needed.
 
 
 | `state` | Documented behaviour when the prerequisite is stopped or restarted |
@@ -208,6 +220,19 @@ below. Write your answer down; Part 7 uses it.
 changeguard impact qnx/configs/baseline.xml cg_logger -s --model 1    # the original model's answer
 ```
 
+<details markdown="1"><summary>Solution: what the models predict</summary>
+
+In `baseline.xml` all four other services depend on `cg_logger` only through `stateless` edges
+(`cg_display` reaches it through `cg_alert`, also stateless).
+
+- **Model v1** (reading 1 from Part 2): `-s` leaves stateless dependents alone, so `cg_alert`, `cg_display`,
+  `cg_processor` and `cg_sensor` are all **unaffected**; only `cg_logger` restarts.
+- **Model v3** (current): all four are **possible**, each with the condition "only if `restart -s` stops
+  stateless dependents" and the experiments that observed it.
+
+If you chose reading 2, you predicted that all four restart. Part 7.1 shows what the real target did.
+</details>
+
 The **Service architecture** screen shows the same prediction on the dependency graph. Solid red borders will
 stop; dashed borders may stop; each affected service lists its dependency path:
 
@@ -222,8 +247,8 @@ modifying the stored configuration.
 
 
 *Skip to Part 7 to use the committed results instead.*
-Full setup steps, including the Windows host used for this tutorial: [QNX_SETUP.md](QNX_SETUP.md) and
-[EXPERIMENTS.md](EXPERIMENTS.md).
+Full setup steps, including the Windows host used for this tutorial: [QNX_SETUP.md](https://github.com/Alvina-Arshad/QNX-ChangeGuard/blob/main/docs/QNX_SETUP.md) and
+[EXPERIMENTS.md](https://github.com/Alvina-Arshad/QNX-ChangeGuard/blob/main/docs/EXPERIMENTS.md).
 
 ### 6.1 A service that SLM can wait for
 
@@ -455,36 +480,36 @@ It writes the review to the job summary, so reviewers see the consequence of a d
 > 📖 **Reading / host only**: uses the real results committed to the repository.
 
 
-<details><summary>1. <code>cg_b</code> depends on <code>cg_a</code> with <code>state="session"</code>. You run <code>slmctl "restart cg_a"</code>. What happens to <code>cg_b</code>?</summary>
+<details markdown="1"><summary>1. <code>cg_b</code> depends on <code>cg_a</code> with <code>state="session"</code>. You run <code>slmctl "restart cg_a"</code>. What happens to <code>cg_b</code>?</summary>
 
 It is stopped before `cg_a` stops, and started again after `cg_a` is ready (the documented session behaviour).
 </details>
 
-<details><summary>2. You change one <code>&lt;SLM:depend&gt;</code> in the XML on a running target. Which components restart?</summary>
+<details markdown="1"><summary>2. You change one <code>&lt;SLM:depend&gt;</code> in the XML on a running target. Which components restart?</summary>
 
 None. `slm` reads its configuration at startup; editing the file restarts nothing.
 </details>
 
-<details><summary>3. Why does ChangeGuard report some components as <em>possible</em> instead of picking an answer?</summary>
+<details markdown="1"><summary>3. Why does ChangeGuard report some components as <em>possible</em> instead of picking an answer?</summary>
 
 Because their outcome depends on a point the documentation leaves open (for example `Q-STATELESS-NO-S`). The
 prediction names the condition and the question instead of hiding the uncertainty.
 </details>
 
-<details><summary>4. E2 contradicted model v1. Why was v2 not simply "with -s, stateless dependents are certainly affected"?</summary>
+<details markdown="1"><summary>4. E2 contradicted model v1. Why was v2 not simply "with -s, stateless dependents are certainly affected"?</summary>
 
 One configuration on one target cannot establish a rule, and the documentation's wording supports both readings.
 v2 marks the outcome *possible* and cites the evidence.
 </details>
 
-<details><summary>5. v3 makes no wrong firm predictions on E1–E6d. Is it validated?</summary>
+<details markdown="1"><summary>5. v3 makes no wrong firm predictions on E1–E6d. Is it validated?</summary>
 
 No. It was derived from those runs. Only predictions recorded before runs on a configuration that played no part
 in deriving the model (the holdout, Part 9) test it independently. Also note that v3 commits to fewer firm
 predictions.
 </details>
 
-<details><summary>6. Why does the experiment use <code>slm -n /dev/slm-changeguard</code>?</summary>
+<details markdown="1"><summary>6. Why does the experiment use <code>slm -n /dev/slm-changeguard</code>?</summary>
 
 It runs a private SLM instance with its own control path, so the experiment never stops or restarts the system's
 own services under `/dev/slm`.
@@ -505,7 +530,7 @@ own services under `/dev/slm`.
 Then compare with what ChangeGuard's current model says, and explain any difference in *kind* (certain versus
 possible), not just in which components are listed.
 
-<details><summary>Solution</summary>
+<details markdown="1"><summary>Solution</summary>
 
 The edges into these targets are `cg_sess_b -session-> cg_sess_a`, `cg_sess_stl -stateless-> cg_sess_a` and
 `cg_stl_sess -session-> cg_stl_a`.
