@@ -1,0 +1,8 @@
+cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  30842906
+cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  30847004
+cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  30847006
+cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  30847007
+cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  30851107
+cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  30851108
+cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  30953504
+cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  30842909

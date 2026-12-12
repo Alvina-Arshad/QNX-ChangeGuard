@@ -153,10 +153,14 @@ def command_map(cfg: SlmConfig) -> dict[str, str]:
 
 
 def _assign(entries: list[SlmEntry], cmap: dict[str, str]) -> None:
+    # QNX 8.0 slmctl "active -v" prints '<component> <command> ACTIVE|INACTIVE <state> [pid]' (observed in E1/E2),
+    # so a first token naming a configured component is used first; the command path is the fallback.
+    names = set(cmap.values())
     for e in entries:
         if e.command:
-            e.component = cmap.get(e.command) or cmap.get(e.command.split()[0]) or cmap.get(
-                e.command.split()[0].rsplit("/", 1)[-1])
+            first = e.command.split()[0]
+            e.component = (first if first in names else None) or cmap.get(e.command) or cmap.get(first) or cmap.get(
+                first.rsplit("/", 1)[-1])
 
 
 def _read_text(path: Path) -> str:
@@ -265,7 +269,7 @@ def import_raw(directory: str | Path) -> EvidenceBundle:
     op = meta["operation"]
     ignore = meta.get("ignore_stateless") == "1"
     op_rec = next((c for c in commands if c.name == "operation"), None)
-    env_keys = ("uname", "hostname", "slm_path", "slmctl_path", "slogger2_running", "slm_pid", "control_path",
+    env_keys = ("uname", "qnx_release", "qnx_machine", "slm_build", "changeguard_rev", "hostname", "slm_path", "slmctl_path", "slogger2_running", "slm_pid", "control_path",
                 "config_cksum", "started_ms", "finished_ms", "sample_ms", "stable_samples", "timeout_ms",
                 "ctrl_path_after_exit")
     done = _read_text(d / "DONE").strip() or None

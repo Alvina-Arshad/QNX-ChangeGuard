@@ -1,8 +1,44 @@
-{"title": "Unsupported and ambiguous constructs",
+{
+ "title": "Unsupported and ambiguous constructs",
  "description": "A non-existent SLM:restart element, unprefixed elements and a depend without a state attribute.",
- "expect": {"updated_errors": [], "updated_warnings": ["UNSUPPORTED_ELEMENT", "UNPREFIXED_ELEMENTS", "DEPEND_STATE_UNSPECIFIED"],
-   "checks_triggered": ["unsupported"],
-   "impact": {"target": "store", "ignore_stateless": true,
-     "categories": {"worker": "newly_affected", "ui": "newly_affected"}},
-   "prediction": {"config": "updated", "target": "store", "ignore_stateless": true,
-     "possible": ["ui", "worker"], "certain": []}}}
+ "expect": {
+  "updated_errors": [],
+  "updated_warnings": [
+   "UNSUPPORTED_ELEMENT",
+   "UNPREFIXED_ELEMENTS",
+   "DEPEND_STATE_UNSPECIFIED"
+  ],
+  "checks_triggered": [
+   "unsupported"
+  ],
+  "impact": {
+   "target": "store",
+   "ignore_stateless": true,
+   "categories": {
+    "worker": "still_affected",
+    "ui": "still_affected"
+   }
+  },
+  "prediction": {
+   "config": "updated",
+   "target": "store",
+   "ignore_stateless": true,
+   "possible": [
+    "ui",
+    "worker"
+   ],
+   "certain": []
+  },
+  "model_v1": {
+   "impact": {
+    "target": "store",
+    "ignore_stateless": true,
+    "categories": {
+     "worker": "newly_affected",
+     "ui": "newly_affected"
+    }
+   }
+  },
+  "model_note": "Expectations above follow prediction model v2 (restart -s: stateless dependents are 'possible', revised after experiment E2). model_v1 keeps the original expectations, checked against model v1 so the original reading stays reproducible."
+ }
+}

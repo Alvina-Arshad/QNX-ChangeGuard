@@ -1,0 +1,1017 @@
+{
+  "schema": "changeguard.evidence/v1",
+  "provenance": "runtime",
+  "experiment_id": "E6b-r1-20261212T131852Z",
+  "imported_at": "2026-12-12T13:23:37+00:00",
+  "environment": {
+    "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "qnx_release": "8.0.0",
+    "qnx_machine": "x86pc",
+    "slm_build": "QNX_BUILDID=(GNU)976c118ac0eb094859d3ec0c14ed8ee0 DATE=2023/11/19-10:22:15-EST VERSION=QNXOS_main TAGID=QNXOS_800-135 PACKAGE=com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L ",
+    "changeguard_rev": "d8dcf33ed340",
+    "hostname": "vbox-qnx800-x86_64",
+    "slm_path": "/data/changeguard/bin/slm",
+    "slmctl_path": "/data/changeguard/bin/slmctl",
+    "slogger2_running": "2",
+    "slm_pid": "60182553",
+    "control_path": "/dev/slm-changeguard",
+    "config_cksum": "4018816295 2507 /data/changeguard/configs/baseline.xml",
+    "started_ms": "1797081556230",
+    "finished_ms": "1797081561070",
+    "sample_ms": "200",
+    "stable_samples": "5",
+    "timeout_ms": "30000",
+    "ctrl_path_after_exit": "absent"
+  },
+  "config_name": "baseline.xml",
+  "config_sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+  "config_xml": "<?xml version=\"1.0\"?>\n<!--\n  QNX ChangeGuard demonstration subsystem: BASELINE.\n  Synthetic medical-equipment services (not a real medical device).\n  Runs under an isolated slm instance:  slm -n /dev/slm-changeguard ... baseline.xml\n  Each service registers a name with name_attach(), so readiness is the\n  documented waitfor wait=\"pathname\" on /dev/name/local/<name>.\n-->\n<SLM:system>\n\n  <SLM:component name=\"cg_logger\">\n    <SLM:command>/data/changeguard/bin/cg_logger</SLM:command>\n    <SLM:args>-n cg_logger -o /data/changeguard/run/cg.log</SLM:args>\n    <SLM:priority>10r</SLM:priority>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_logger</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_sensor\">\n    <SLM:command>/data/changeguard/bin/cg_sensor</SLM:command>\n    <SLM:args>-n cg_sensor -r 10</SLM:args>\n    <SLM:priority>20f</SLM:priority>\n    <SLM:depend state=\"stateless\">cg_logger</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_sensor</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_processor\">\n    <SLM:command>/data/changeguard/bin/cg_processor</SLM:command>\n    <SLM:args>-n cg_processor -s cg_sensor</SLM:args>\n    <SLM:priority>15r</SLM:priority>\n    <SLM:depend state=\"session\">cg_sensor</SLM:depend>\n    <SLM:depend state=\"stateless\">cg_logger</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_processor</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_alert\">\n    <SLM:command>/data/changeguard/bin/cg_alert</SLM:command>\n    <SLM:args>-n cg_alert -s cg_processor</SLM:args>\n    <SLM:priority>18r</SLM:priority>\n    <SLM:depend state=\"session\">cg_processor</SLM:depend>\n    <SLM:depend state=\"stateless\">cg_logger</SLM:depend>\n    <SLM:waitfor wait=\"pathname\" polltime=\"100:5000\">/dev/name/local/cg_alert</SLM:waitfor>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:component name=\"cg_display\">\n    <SLM:command>/data/changeguard/bin/cg_display</SLM:command>\n    <SLM:args>-n cg_display -s cg_processor</SLM:args>\n    <SLM:priority>10o</SLM:priority>\n    <SLM:depend state=\"stateless\">cg_processor</SLM:depend>\n    <SLM:depend state=\"stateless\">cg_alert</SLM:depend>\n    <SLM:repair>restart</SLM:repair>\n  </SLM:component>\n\n  <SLM:module name=\"changeguard_demo\">\n    <SLM:member>cg_*</SLM:member>\n  </SLM:module>\n\n</SLM:system>\n",
+  "operation": "stop",
+  "target_component": "cg_logger",
+  "ignore_stateless": true,
+  "command": "slmctl \"stop -s cg_logger\"",
+  "operation_result": {
+    "name": "operation",
+    "command": "slmctl -n /dev/slm-changeguard stop -s cg_logger",
+    "start_ms": 1797081559083,
+    "end_ms": 1797081559106,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "phases": [
+    {
+      "name": "slm_start",
+      "begin_ms": 1797081556506,
+      "end_ms": 1797081556548,
+      "result": "ok"
+    },
+    {
+      "name": "pre",
+      "begin_ms": 1797081556572,
+      "end_ms": 1797081558705,
+      "result": "stable"
+    },
+    {
+      "name": "operation",
+      "begin_ms": 1797081559062,
+      "end_ms": 1797081559128,
+      "result": "exit=0"
+    },
+    {
+      "name": "post",
+      "begin_ms": 1797081559150,
+      "end_ms": 1797081560712,
+      "result": "stable"
+    },
+    {
+      "name": "cleanup",
+      "begin_ms": 1797081561093,
+      "end_ms": 1797081561227,
+      "result": ""
+    }
+  ],
+  "samples": [
+    {
+      "phase": "pre",
+      "seq": 1,
+      "ts_ms": 1797081556618,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    WAITING      60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "WAITING",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 2,
+      "ts_ms": 1797081556938,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    WAITING      60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "WAITING",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 3,
+      "ts_ms": 1797081557267,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60485664
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 4,
+      "ts_ms": 1797081557611,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60485664
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 5,
+      "ts_ms": 1797081557957,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60485664
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 6,
+      "ts_ms": 1797081558287,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60485664
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "pre",
+      "seq": 7,
+      "ts_ms": 1797081558621,
+      "entries": [
+        {
+          "raw": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747",
+          "command": "cg_logger /data/changeguard/bin/cg_logger",
+          "component": "cg_logger",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60190747
+        },
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60313629
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411932
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60411934
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "INITIALIZED",
+          "pid": 60485664
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 8,
+      "ts_ms": 1797081559428,
+      "entries": [
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 9,
+      "ts_ms": 1797081559728,
+      "entries": [
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 10,
+      "ts_ms": 1797081560037,
+      "entries": [
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 11,
+      "ts_ms": 1797081560353,
+      "entries": [
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    },
+    {
+      "phase": "post",
+      "seq": 12,
+      "ts_ms": 1797081560648,
+      "entries": [
+        {
+          "raw": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD",
+          "command": "cg_sensor /data/changeguard/bin/cg_sensor",
+          "component": "cg_sensor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD",
+          "command": "cg_processor /data/changeguard/bin/cg_processor",
+          "component": "cg_processor",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD",
+          "command": "cg_alert /data/changeguard/bin/cg_alert",
+          "component": "cg_alert",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        },
+        {
+          "raw": "cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD",
+          "command": "cg_display /data/changeguard/bin/cg_display",
+          "component": "cg_display",
+          "active": true,
+          "state": "DEAD",
+          "pid": null
+        }
+      ],
+      "error": null
+    }
+  ],
+  "commands": [
+    {
+      "name": "pre-active",
+      "command": "slmctl -n /dev/slm-changeguard active -v",
+      "start_ms": 1797081558727,
+      "end_ms": 1797081558745,
+      "exit_code": 0,
+      "stdout": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664\n",
+      "stderr": ""
+    },
+    {
+      "name": "pre-listall",
+      "command": "slmctl -n /dev/slm-changeguard listall -v",
+      "start_ms": 1797081558764,
+      "end_ms": 1797081558782,
+      "exit_code": 0,
+      "stdout": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  60190747\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  60313629\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  60411932\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  60411934\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  60485664\n",
+      "stderr": ""
+    },
+    {
+      "name": "pre-inactive",
+      "command": "slmctl -n /dev/slm-changeguard inactive -v",
+      "start_ms": 1797081558803,
+      "end_ms": 1797081558822,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-dead",
+      "command": "slmctl -n /dev/slm-changeguard dead -v",
+      "start_ms": 1797081558845,
+      "end_ms": 1797081558862,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-waiting",
+      "command": "slmctl -n /dev/slm-changeguard waiting -v",
+      "start_ms": 1797081558883,
+      "end_ms": 1797081558901,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-starting",
+      "command": "slmctl -n /dev/slm-changeguard starting -v",
+      "start_ms": 1797081558928,
+      "end_ms": 1797081558945,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-stopping",
+      "command": "slmctl -n /dev/slm-changeguard stopping -v",
+      "start_ms": 1797081558968,
+      "end_ms": 1797081558985,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "pre-pidin",
+      "command": "pidin arg",
+      "start_ms": 1797081559007,
+      "end_ms": 1797081559038,
+      "exit_code": 0,
+      "stdout": "     pid Arguments\n       1 procnto-smp-instr -mr -d 0777 -u 0777 \n   16387 slogger2 -U 21:21 \n   28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg \n   49157 devc-con -e \n   57351 ksh ksh \n   65544 ksh ksh \n   73737 ksh ksh \n   81930 ksh ksh \n   86022 fsevmgr \n   90123 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low \n  155660 random -U 22:22 -s /data/var/random/rnd-seed \n  167949 pipe -U 24:24 \n  180238 devc-pty -U 37:37 \n  184335 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores \n  188432 io-sock -m phy -m pci -m usb -d vtnet_pci \n  249876 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks \n  274449 /system/bin/sshd -f /system/etc/ssh/sshd_config \n  278546 qconn \n  282643 mqueue \n  307222 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci \n59715586 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n59727893 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n59727895 sh -c sh \n59731992 /bin/sh /data/changeguard/bin/cg_experiment.sh -c baseline.xml -t cg_logger -o stop -s -i E6b-r1-20261212T131852Z \n60182553 slm -n /dev/slm-changeguard -V /data/changeguard/configs/baseline.xml \n60190747 cg_logger -n cg_logger -o /data/changeguard/run/cg.log \n60313629 cg_sensor -n cg_sensor -r 10 \n60411932 cg_processor -n cg_processor -s cg_sensor \n60411934 cg_alert -n cg_alert -s cg_processor \n60485664 cg_display -n cg_display -s cg_processor \n61681690 pidin arg \n",
+      "stderr": ""
+    },
+    {
+      "name": "operation",
+      "command": "slmctl -n /dev/slm-changeguard stop -s cg_logger",
+      "start_ms": 1797081559083,
+      "end_ms": 1797081559106,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-active",
+      "command": "slmctl -n /dev/slm-changeguard active -v",
+      "start_ms": 1797081560731,
+      "end_ms": 1797081560749,
+      "exit_code": 0,
+      "stdout": "cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD         \ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD         \ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD         \ncg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD         \n",
+      "stderr": ""
+    },
+    {
+      "name": "post-listall",
+      "command": "slmctl -n /dev/slm-changeguard listall -v",
+      "start_ms": 1797081560772,
+      "end_ms": 1797081560793,
+      "exit_code": 0,
+      "stdout": "cg_logger     /data/changeguard/bin/cg_logger     INACTIVE  DEAD         \ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD         \ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD         \ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD         \ncg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD         \n",
+      "stderr": ""
+    },
+    {
+      "name": "post-inactive",
+      "command": "slmctl -n /dev/slm-changeguard inactive -v",
+      "start_ms": 1797081560812,
+      "end_ms": 1797081560832,
+      "exit_code": 0,
+      "stdout": "cg_logger     /data/changeguard/bin/cg_logger     INACTIVE  DEAD         \n",
+      "stderr": ""
+    },
+    {
+      "name": "post-dead",
+      "command": "slmctl -n /dev/slm-changeguard dead -v",
+      "start_ms": 1797081560854,
+      "end_ms": 1797081560873,
+      "exit_code": 0,
+      "stdout": "cg_logger     /data/changeguard/bin/cg_logger     INACTIVE  DEAD         \ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD         \ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD         \ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD         \ncg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD         \n",
+      "stderr": ""
+    },
+    {
+      "name": "post-waiting",
+      "command": "slmctl -n /dev/slm-changeguard waiting -v",
+      "start_ms": 1797081560896,
+      "end_ms": 1797081560913,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-starting",
+      "command": "slmctl -n /dev/slm-changeguard starting -v",
+      "start_ms": 1797081560936,
+      "end_ms": 1797081560954,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-stopping",
+      "command": "slmctl -n /dev/slm-changeguard stopping -v",
+      "start_ms": 1797081560978,
+      "end_ms": 1797081560996,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "post-pidin",
+      "command": "pidin arg",
+      "start_ms": 1797081561019,
+      "end_ms": 1797081561049,
+      "exit_code": 0,
+      "stdout": "     pid Arguments\n       1 procnto-smp-instr -mr -d 0777 -u 0777 \n   16387 slogger2 -U 21:21 \n   28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg \n   49157 devc-con -e \n   57351 ksh ksh \n   65544 ksh ksh \n   73737 ksh ksh \n   81930 ksh ksh \n   86022 fsevmgr \n   90123 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low \n  155660 random -U 22:22 -s /data/var/random/rnd-seed \n  167949 pipe -U 24:24 \n  180238 devc-pty -U 37:37 \n  184335 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores \n  188432 io-sock -m phy -m pci -m usb -d vtnet_pci \n  249876 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks \n  274449 /system/bin/sshd -f /system/etc/ssh/sshd_config \n  278546 qconn \n  282643 mqueue \n  307222 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci \n59715586 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n59727893 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R \n59727895 sh -c sh \n59731992 /bin/sh /data/changeguard/bin/cg_experiment.sh -c baseline.xml -t cg_logger -o stop -s -i E6b-r1-20261212T131852Z \n60182553 slm -n /dev/slm-changeguard -V /data/changeguard/configs/baseline.xml \n62980122 pidin arg \n",
+      "stderr": ""
+    }
+  ],
+  "service_events": [
+    {
+      "ts_ms": 1797081556540,
+      "mono_ms": 831892,
+      "component": "cg_logger",
+      "pid": 60190747,
+      "ppid": 60182553,
+      "event": "START",
+      "detail": "argv0=cg_logger server=-"
+    },
+    {
+      "ts_ms": 1797081556541,
+      "mono_ms": 831892,
+      "component": "cg_logger",
+      "pid": 60190747,
+      "ppid": 60182553,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_logger chid=1"
+    },
+    {
+      "ts_ms": 1797081556642,
+      "mono_ms": 831993,
+      "component": "cg_sensor",
+      "pid": 60313629,
+      "ppid": 60182553,
+      "event": "START",
+      "detail": "argv0=cg_sensor server=-"
+    },
+    {
+      "ts_ms": 1797081556642,
+      "mono_ms": 831993,
+      "component": "cg_sensor",
+      "pid": 60313629,
+      "ppid": 60182553,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_sensor chid=1"
+    },
+    {
+      "ts_ms": 1797081556642,
+      "mono_ms": 831994,
+      "component": "cg_sensor",
+      "pid": 60313629,
+      "ppid": 60182553,
+      "event": "LOGGER_CONNECTED",
+      "detail": "cg_logger"
+    },
+    {
+      "ts_ms": 1797081556773,
+      "mono_ms": 832124,
+      "component": "cg_processor",
+      "pid": 60411932,
+      "ppid": 60182553,
+      "event": "START",
+      "detail": "argv0=cg_processor server=cg_sensor"
+    },
+    {
+      "ts_ms": 1797081556774,
+      "mono_ms": 832125,
+      "component": "cg_processor",
+      "pid": 60411932,
+      "ppid": 60182553,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_processor chid=1"
+    },
+    {
+      "ts_ms": 1797081556774,
+      "mono_ms": 832125,
+      "component": "cg_processor",
+      "pid": 60411932,
+      "ppid": 60182553,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_sensor"
+    },
+    {
+      "ts_ms": 1797081556774,
+      "mono_ms": 832126,
+      "component": "cg_processor",
+      "pid": 60411932,
+      "ppid": 60182553,
+      "event": "LOGGER_CONNECTED",
+      "detail": "cg_logger"
+    },
+    {
+      "ts_ms": 1797081556883,
+      "mono_ms": 832235,
+      "component": "cg_alert",
+      "pid": 60411934,
+      "ppid": 60182553,
+      "event": "START",
+      "detail": "argv0=cg_alert server=cg_processor"
+    },
+    {
+      "ts_ms": 1797081556884,
+      "mono_ms": 832235,
+      "component": "cg_alert",
+      "pid": 60411934,
+      "ppid": 60182553,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_alert chid=1"
+    },
+    {
+      "ts_ms": 1797081556884,
+      "mono_ms": 832236,
+      "component": "cg_alert",
+      "pid": 60411934,
+      "ppid": 60182553,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_processor"
+    },
+    {
+      "ts_ms": 1797081556885,
+      "mono_ms": 832236,
+      "component": "cg_alert",
+      "pid": 60411934,
+      "ppid": 60182553,
+      "event": "LOGGER_CONNECTED",
+      "detail": "cg_logger"
+    },
+    {
+      "ts_ms": 1797081556986,
+      "mono_ms": 832337,
+      "component": "cg_display",
+      "pid": 60485664,
+      "ppid": 60182553,
+      "event": "START",
+      "detail": "argv0=cg_display server=cg_processor"
+    },
+    {
+      "ts_ms": 1797081556986,
+      "mono_ms": 832337,
+      "component": "cg_display",
+      "pid": 60485664,
+      "ppid": 60182553,
+      "event": "READY",
+      "detail": "/dev/name/local/cg_display chid=1"
+    },
+    {
+      "ts_ms": 1797081556987,
+      "mono_ms": 832338,
+      "component": "cg_display",
+      "pid": 60485664,
+      "ppid": 60182553,
+      "event": "SERVER_CONNECTED",
+      "detail": "cg_processor"
+    },
+    {
+      "ts_ms": 1797081556987,
+      "mono_ms": 832338,
+      "component": "cg_display",
+      "pid": 60485664,
+      "ppid": 60182553,
+      "event": "LOGGER_CONNECTED",
+      "detail": "cg_logger"
+    },
+    {
+      "ts_ms": 1797081559097,
+      "mono_ms": 834449,
+      "component": "cg_alert",
+      "pid": 60411934,
+      "ppid": 60182553,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797081559097,
+      "mono_ms": 834449,
+      "component": "cg_display",
+      "pid": 60485664,
+      "ppid": 60182553,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797081559097,
+      "mono_ms": 834449,
+      "component": "cg_logger",
+      "pid": 60190747,
+      "ppid": 60182553,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797081559099,
+      "mono_ms": 834450,
+      "component": "cg_processor",
+      "pid": 60411932,
+      "ppid": 60182553,
+      "event": "STOP",
+      "detail": "signal=15"
+    },
+    {
+      "ts_ms": 1797081559201,
+      "mono_ms": 834552,
+      "component": "cg_sensor",
+      "pid": 60313629,
+      "ppid": 60182553,
+      "event": "STOP",
+      "detail": "signal=15"
+    }
+  ],
+  "errors": [],
+  "import_warnings": [],
+  "raw_files": {
+    "DONE": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+    "config.xml": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+    "events/cg_alert.events": "437be6f3dcc6a5b70200bc4f4607f41ef35ae7bab0151b5083563163fc0c94b0",
+    "events/cg_display.events": "c1e3742617dddd37fe4853a10a7eae9e65f91698407db39c764962a22f6330fc",
+    "events/cg_logger.events": "eb7891ca7f8d3c036794001515cc34e0180b20a564b563afc2516b7022b334da",
+    "events/cg_processor.events": "89cddfe602975815cf404ac05f1d325e5360a098b1af30c4d62e603236b89c2e",
+    "events/cg_sensor.events": "b329c1e332253872a50f565efabfc672fcd7e518d00be7ec6e68ac4832f643fd",
+    "operation.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "operation.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-active.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-active.out": "e0ae2935c9f41f72a135ae30a32925ee2c36bb70690fb8bd255e6f04e4940a3a",
+    "post-dead.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-dead.out": "d0d2a058a102513f42807c73f49af258a838f36224d3c83d87d43f2a0d5b0410",
+    "post-inactive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-inactive.out": "c8bd6a39509b8498badb25c8479ff6e9c32307fa5237f41be5c52971ae18ddf7",
+    "post-listall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-listall.out": "d0d2a058a102513f42807c73f49af258a838f36224d3c83d87d43f2a0d5b0410",
+    "post-pidin.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-pidin.out": "a2c593a8654651ae02b631b0c95673f020da7e0a1c7806502301daf12538ad1e",
+    "post-starting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-starting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-stopping.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-stopping.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-waiting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-waiting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-active.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-active.out": "88e7f4e50fd93d2d9fed66fe9bdfc2933c5e87f24ab848e1868157e046406738",
+    "pre-dead.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-dead.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-inactive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-inactive.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-listall.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-listall.out": "88e7f4e50fd93d2d9fed66fe9bdfc2933c5e87f24ab848e1868157e046406738",
+    "pre-pidin.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-pidin.out": "f8f737bc73d12031d04acc252e3a686056f30b729b958e845d65ea872be67070",
+    "pre-starting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-starting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-stopping.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-stopping.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-waiting.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pre-waiting.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw.tsv": "3f58e2604bb26bfd58e6f87d07d1e6acc7b802322a80ca2e3c018c65e1be5ccb",
+    "slm-use-i.out": "451f8bb207b091b54d080af6178e4c2a881454c7f43bbc7ae9de0065e1cdab05",
+    "slm.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "slm.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "done_status": "exit=0"
+}

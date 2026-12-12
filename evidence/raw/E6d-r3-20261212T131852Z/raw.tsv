@@ -1,0 +1,123 @@
+META	schema	changeguard.raw/v1
+META	experiment_id	E6d-r3-20261212T131852Z
+META	config_name	mixed.xml
+META	operation	stop
+META	target_component	cg_hub
+META	ignore_stateless	1
+META	control_path	/dev/slm-changeguard
+META	sample_ms	200
+META	stable_samples	5
+META	timeout_ms	30000
+META	started_ms	1797081611456
+META	uname	QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+META	hostname	vbox-qnx800-x86_64
+META	qnx_release	8.0.0
+META	qnx_machine	x86pc
+META	slm_path	/data/changeguard/bin/slm
+META	slmctl_path	/data/changeguard/bin/slmctl
+META	config_cksum	2942769401 3975 /data/changeguard/configs/mixed.xml
+META	slogger2_running	2
+META	slm_build	QNX_BUILDID=(GNU)976c118ac0eb094859d3ec0c14ed8ee0 DATE=2023/11/19-10:22:15-EST VERSION=QNXOS_main TAGID=QNXOS_800-135 PACKAGE=com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L 
+META	changeguard_rev	d8dcf33ed340
+PHASE	1797081611677	slm_start	begin	
+META	slm_pid	89845785
+PHASE	1797081611725	slm_start	end	ok
+PHASE	1797081611751	pre	begin	
+SAMPLE	pre	1	1797081611791	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	1	1797081611791	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    WAITING      89862173
+SAMPLE	pre	1	1797081611791	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	pre	1	1797081611791	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	pre	1	1797081611791	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    WAITING      89862175
+SAMPLE	pre	1	1797081611791	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	pre	1	1797081611791	cg_control   /data/changeguard/bin/cg_control   ACTIVE    WAITING      89862170
+SAMPLE	pre	2	1797081612151	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	2	1797081612151	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  89862173
+SAMPLE	pre	2	1797081612151	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  89989152
+SAMPLE	pre	2	1797081612151	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  89989153
+SAMPLE	pre	2	1797081612151	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  89862175
+SAMPLE	pre	2	1797081612151	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  89989154
+SAMPLE	pre	2	1797081612151	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	pre	3	1797081612500	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	3	1797081612500	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  89862173
+SAMPLE	pre	3	1797081612500	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  89989152
+SAMPLE	pre	3	1797081612500	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  89989153
+SAMPLE	pre	3	1797081612500	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  89862175
+SAMPLE	pre	3	1797081612500	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  89989154
+SAMPLE	pre	3	1797081612500	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	pre	4	1797081612858	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	4	1797081612858	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  89862173
+SAMPLE	pre	4	1797081612858	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  89989152
+SAMPLE	pre	4	1797081612858	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  89989153
+SAMPLE	pre	4	1797081612858	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  89862175
+SAMPLE	pre	4	1797081612858	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  89989154
+SAMPLE	pre	4	1797081612858	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	pre	5	1797081613219	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	5	1797081613219	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  89862173
+SAMPLE	pre	5	1797081613219	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  89989152
+SAMPLE	pre	5	1797081613219	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  89989153
+SAMPLE	pre	5	1797081613219	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  89862175
+SAMPLE	pre	5	1797081613219	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  89989154
+SAMPLE	pre	5	1797081613219	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	pre	6	1797081613561	cg_hub       /data/changeguard/bin/cg_hub       ACTIVE    INITIALIZED  89858075
+SAMPLE	pre	6	1797081613561	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    INITIALIZED  89862173
+SAMPLE	pre	6	1797081613561	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    INITIALIZED  89989152
+SAMPLE	pre	6	1797081613561	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  89989153
+SAMPLE	pre	6	1797081613561	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  89862175
+SAMPLE	pre	6	1797081613561	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  89989154
+SAMPLE	pre	6	1797081613561	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+PHASE	1797081613668	pre	end	stable
+CMD	pre-active	1797081613691	1797081613709	0	slmctl -n /dev/slm-changeguard active -v
+CMD	pre-listall	1797081613731	1797081613749	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	pre-inactive	1797081613769	1797081613791	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	pre-dead	1797081613811	1797081613831	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	pre-waiting	1797081613853	1797081613871	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	pre-starting	1797081613893	1797081613912	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	pre-stopping	1797081613935	1797081613952	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	pre-pidin	1797081613975	1797081614006	0	pidin arg
+PHASE	1797081614027	operation	begin	
+CMD	operation	1797081614049	1797081614069	0	slmctl -n /dev/slm-changeguard stop -s cg_hub
+PHASE	1797081614092	operation	end	exit=0
+PHASE	1797081614112	post	begin	
+SAMPLE	post	7	1797081614398	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+SAMPLE	post	7	1797081614398	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	post	7	1797081614398	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	post	7	1797081614398	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    DEAD         
+SAMPLE	post	7	1797081614398	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	post	7	1797081614398	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	post	8	1797081614718	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+SAMPLE	post	8	1797081614718	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	post	8	1797081614718	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	post	8	1797081614718	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    DEAD         
+SAMPLE	post	8	1797081614718	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	post	8	1797081614718	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	post	9	1797081615052	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+SAMPLE	post	9	1797081615052	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	post	9	1797081615052	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	post	9	1797081615052	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    DEAD         
+SAMPLE	post	9	1797081615052	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	post	9	1797081615052	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	post	10	1797081615391	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+SAMPLE	post	10	1797081615391	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	post	10	1797081615391	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	post	10	1797081615391	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    DEAD         
+SAMPLE	post	10	1797081615391	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	post	10	1797081615391	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+SAMPLE	post	11	1797081615716	cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+SAMPLE	post	11	1797081615716	cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+SAMPLE	post	11	1797081615716	cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    DEAD         
+SAMPLE	post	11	1797081615716	cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    DEAD         
+SAMPLE	post	11	1797081615716	cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    DEAD         
+SAMPLE	post	11	1797081615716	cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  89862170
+PHASE	1797081615800	post	end	stable
+CMD	post-active	1797081615824	1797081615841	0	slmctl -n /dev/slm-changeguard active -v
+CMD	post-listall	1797081615862	1797081615880	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	post-inactive	1797081615900	1797081615917	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	post-dead	1797081615937	1797081615960	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	post-waiting	1797081615984	1797081616003	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	post-starting	1797081616026	1797081616044	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	post-stopping	1797081616065	1797081616082	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	post-pidin	1797081616104	1797081616129	0	pidin arg
+META	finished_ms	1797081616151
+PHASE	1797081616174	cleanup	begin	
+META	ctrl_path_after_exit	absent
+PHASE	1797081616480	cleanup	end	

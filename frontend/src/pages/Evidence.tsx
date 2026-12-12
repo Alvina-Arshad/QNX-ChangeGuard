@@ -1,7 +1,8 @@
 import { FileJson, Microscope, Terminal, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
-import type { EvidenceBundle, EvidenceDetail, ServiceEvent, ValidationResult } from "../api/types";
+import type { EvidenceBundle, EvidenceDetail, ModelId, ServiceEvent, ValidationResult } from "../api/types";
 import {
   Badge, Button, Callout, Card, cx, ErrorState, KV, Mono, OutcomeBadge, ProvenanceBadge, Skeleton,
   Table, Td, VERDICT,
@@ -15,12 +16,25 @@ import { useWorkspace } from "../state/workspace";
 export function EvidenceTab() {
   const { health } = useWorkspace();
   const list = useAsync(() => api.listEvidence(), []);
-  const [selected, setSelected] = useState<string>();
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("fp") ?? undefined;
+  const requested = params.get("model");
+  const model: ModelId = requested === "1" || requested === "2" ? requested : "3";
+  const setSelected = (fp: string | undefined) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (fp) n.set("fp", fp); else n.delete("fp");
+    return n;
+  }, { replace: true });
+  const setModel = (m: ModelId) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (m !== "3") n.set("model", m); else n.delete("model");
+    return n;
+  }, { replace: true });
   const [importErr, setImportErr] = useState<string>();
   const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const runtime = (list.data ?? []).filter((e) => e.provenance === "runtime");
-  const current = selected ?? runtime[0]?.fingerprint;
+  const current = (selected && runtime.some((e) => e.fingerprint === selected) ? selected : undefined) ?? runtime[0]?.fingerprint;
 
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -80,7 +94,7 @@ export function EvidenceTab() {
             </ul>
           </Card>
           <div className="min-h-0 min-w-0 overflow-auto rounded-xl" role="region" aria-label="Experiment detail" tabIndex={0}>
-            {current && <Detail fp={current} onDeleted={() => { setSelected(undefined); list.reload(); health.reload(); }} />}
+            {current && <Detail fp={current} model={model} onModel={setModel} onDeleted={() => { setSelected(undefined); list.reload(); health.reload(); }} />}
           </div>
         </div>
       )}
@@ -148,8 +162,8 @@ export function TermWindow({ title, children }: { title: string; children: React
   );
 }
 
-function Detail({ fp, onDeleted }: { fp: string; onDeleted: () => void }) {
-  const d = useAsync(() => api.getEvidence(fp), [fp]);
+function Detail({ fp, model, onModel, onDeleted }: { fp: string; model: ModelId; onModel: (m: ModelId) => void; onDeleted: () => void }) {
+  const d = useAsync(() => api.getEvidence(fp, model), [fp, model]);
   if (d.loading && !d.data) return <Skeleton className="h-80" />;
   if (d.error) return <ErrorState error={d.error} onRetry={d.reload} />;
   if (!d.data) return null;
@@ -163,7 +177,7 @@ function Detail({ fp, onDeleted }: { fp: string; onDeleted: () => void }) {
     <div className="space-y-[var(--d-gap)]">
       <div className="grid grid-cols-1 gap-[var(--d-gap)] 2xl:grid-cols-[380px_minmax(0,1fr)]">
         <Provenance d={d.data} onDelete={del} />
-        {"error" in v ? <ErrorState error={new Error(v.error)} /> : <Comparison v={v} />}
+        {"error" in v ? <ErrorState error={new Error(v.error)} /> : <Comparison v={v} model={model} onModel={onModel} />}
       </div>
       <Timeline b={d.data.bundle} />
       {"error" in v ? null : <Questions v={v} />}
@@ -203,10 +217,21 @@ function Provenance({ d, onDelete }: { d: EvidenceDetail; onDelete: () => void }
   );
 }
 
-function Comparison({ v }: { v: ValidationResult }) {
+function ModelSwitch({ model, onModel }: { model: ModelId; onModel: (m: ModelId) => void }) {
   return (
-    <Card title="Predicted vs observed" subtitle={`Stability: pre ${v.stability.pre ?? "?"} · post ${v.stability.post ?? "?"}`}
-      actions={<StatusBadge status={v.status} />}>
+    <div role="radiogroup" aria-label="Prediction model" className="inline-flex rounded-lg border border-line p-0.5 text-[12px]">
+      {([["3", "Current v3"], ["2", "v2"], ["1", "Original v1"]] as const).map(([m, label]) => (
+        <button key={m} role="radio" aria-checked={model === m} onClick={() => onModel(m)}
+          className={cx("rounded-md px-2 py-1", model === m ? "bg-module/[0.12] font-medium text-fg" : "text-fg-muted hover:text-fg")}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+function Comparison({ v, model, onModel }: { v: ValidationResult; model: ModelId; onModel: (m: ModelId) => void }) {
+  return (
+    <Card title="Predicted vs observed" subtitle={`Validated against prediction model v${v.model_version}${v.model_version === "1" ? " (original, kept for comparison)" : ""} · stability: pre ${v.stability.pre ?? "?"} · post ${v.stability.post ?? "?"}`}
+      actions={<><ModelSwitch model={model} onModel={onModel} /><StatusBadge status={v.status} /></>}>
       <Table head={["Component", "Predicted", "Observed", "Verdict", "PID before → after", "Basis"]} dense>
         {v.components.map((c) => (
           <tr key={c.component}>

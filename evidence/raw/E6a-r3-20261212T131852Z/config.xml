@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<!--
+  QNX ChangeGuard demonstration subsystem: BASELINE.
+  Synthetic medical-equipment services (not a real medical device).
+  Runs under an isolated slm instance:  slm -n /dev/slm-changeguard ... baseline.xml
+  Each service registers a name with name_attach(), so readiness is the
+  documented waitfor wait="pathname" on /dev/name/local/<name>.
+-->
+<SLM:system>
+
+  <SLM:component name="cg_logger">
+    <SLM:command>/data/changeguard/bin/cg_logger</SLM:command>
+    <SLM:args>-n cg_logger -o /data/changeguard/run/cg.log</SLM:args>
+    <SLM:priority>10r</SLM:priority>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_logger</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_sensor">
+    <SLM:command>/data/changeguard/bin/cg_sensor</SLM:command>
+    <SLM:args>-n cg_sensor -r 10</SLM:args>
+    <SLM:priority>20f</SLM:priority>
+    <SLM:depend state="stateless">cg_logger</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_sensor</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_processor">
+    <SLM:command>/data/changeguard/bin/cg_processor</SLM:command>
+    <SLM:args>-n cg_processor -s cg_sensor</SLM:args>
+    <SLM:priority>15r</SLM:priority>
+    <SLM:depend state="session">cg_sensor</SLM:depend>
+    <SLM:depend state="stateless">cg_logger</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_processor</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_alert">
+    <SLM:command>/data/changeguard/bin/cg_alert</SLM:command>
+    <SLM:args>-n cg_alert -s cg_processor</SLM:args>
+    <SLM:priority>18r</SLM:priority>
+    <SLM:depend state="session">cg_processor</SLM:depend>
+    <SLM:depend state="stateless">cg_logger</SLM:depend>
+    <SLM:waitfor wait="pathname" polltime="100:5000">/dev/name/local/cg_alert</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:component name="cg_display">
+    <SLM:command>/data/changeguard/bin/cg_display</SLM:command>
+    <SLM:args>-n cg_display -s cg_processor</SLM:args>
+    <SLM:priority>10o</SLM:priority>
+    <SLM:depend state="stateless">cg_processor</SLM:depend>
+    <SLM:depend state="stateless">cg_alert</SLM:depend>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+
+  <SLM:module name="changeguard_demo">
+    <SLM:member>cg_*</SLM:member>
+  </SLM:module>
+
+</SLM:system>

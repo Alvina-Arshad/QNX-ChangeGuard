@@ -48,7 +48,9 @@ by `synthetic.py` carries `META synthetic 1` and is classified as synthetic on i
 | `impact.py` | Restart/stop prediction (see below), baseline vs updated comparison, blast-radius matrix |
 | `analysis.py` | Pair analysis and the configurable quality gates used by the CLI, Action, API and report: `invalid`, `new-errors`, `impact-increase`, `dependency-change`, `unsupported`, `ordering-weakened` (a removed dependency or relaxed `waitfor`: smaller blast radius, weaker startup ordering) |
 | `evidence.py` | Evidence bundle schema `changeguard.evidence/v1`: raw-output import, SHA-256 fingerprints, verification of the config hash |
-| `validation.py` | Predicted vs observed comparison (see below) |
+| `validation.py` | Predicted vs observed comparison (see below); `validate(bundle, model)` validates against any model version |
+| `findings.py` | Experimental findings: groups runtime runs where the original model (v1) produced discrepancies and compares them with the current model, computed from the stored bundles |
+| `experiments.py` | Experiment programme: loads `qnx/experiments/plan.tsv`, records every model version's predictions per condition in `predictions.json` (append-only, `recorded_after_runs` when runs already existed), and builds the comparison matrix, pairwise comparisons, repeatability, recovery times and timelines from runtime bundles (`GET /api/experiments`) |
 | `uncertainty.py` | Registry of the open documentation questions, and the status of each question given the imported runtime evidence |
 | `explain.py` | Deterministic assistant: intent classification, handlers, citations. Configuration citations carry the verbatim line from the stored XML (`excerpt`) |
 | `llm.py` | Optional rephrasing through the Anthropic API. Requires operator opt-in, the SDK and per-request consent. It only replaces the prose: citations, diagram and the deterministic text are kept as computed, and verbatim excerpts are not sent |
@@ -56,7 +58,7 @@ by `synthetic.py` carries `META synthetic 1` and is classified as synthetic on i
 | `store.py` | SQLite store: configurations, analysis history, evidence |
 | `testlab.py` | Scenario runner with a path-traversal guard. `POST /api/testlab/{id}/load` stores a scenario's pair (origin `example`) so the industry examples open like uploads |
 | `api/app.py` | FastAPI factory (`create_app`) with OpenAPI at `/api/docs`. Errors use the format `{"error": {"code", "message"}}`. Middleware: loopback-only `Host` header (DNS-rebinding guard, `CHANGEGUARD_ALLOWED_HOSTS` to extend) and a 16 MiB request-body cap |
-| `cli.py` | `check`, `review`, `impact`, `evidence import-raw`, `evidence validate`, `serve` |
+| `cli.py` | `check`, `review`, `impact`, `evidence import-raw`, `evidence validate`, `experiments preregister`, `experiments matrix`, `serve`; `impact` and `evidence validate` take `--model 1\|2` |
 
 ## Prediction model
 
@@ -76,7 +78,7 @@ Two points are not settled by the text:
 `impact.predict()` therefore walks the reverse dependency graph from the target and returns two sets:
 
 - **certain:** reachable through edges that propagate under every reading, i.e. `session` edges.
-- **possible:** reachable only if a `stateless` edge (without `-s`) or an unspecified edge propagates.
+- **possible:** reachable only if a `stateless` edge (without `-s`, or with `restart -s` in model v2) or an unspecified edge propagates.
   Each possible component lists the exact condition and the question id behind it.
 
 Every affected component has a shortest dependency path, which the UI draws on the graph.
@@ -84,6 +86,26 @@ Every affected component has a shortest dependency path, which the UI draws on t
 still affected, de-escalated, no longer affected, unaffected, added, or removed.
 
 The simulator never assumes that editing XML restarts anything: slm reads its configuration at startup.
+
+### Model versions
+
+`impact.MODEL_VERSIONS` records every reading of the documentation the model has used. `predict()`,
+`compare()` and `validate()` take a `model` argument; `CURRENT_MODEL` is the default and
+`ORIGINAL_MODEL` stays callable, so earlier results remain reproducible.
+
+| Version | Stateless dependents with `-s` | Basis |
+|---|---|---|
+| v1 (2026-12-11) | `restart -s` and `stop -s`: unaffected (certain) | Initial reading of the `slmctl -s` wording |
+| v2 (2026-12-12, current) | `restart -s`: **possible**, question Q-STATELESS-WITH-S. `stop -s`: unaffected as in v1, flagged Q-STATELESS-STOP-S | Experiment E2 (3 runs, real QNX 8.0 target) contradicted v1 for `restart -s` |
+
+v2 changes only the case the evidence covers. Plain `restart`/`stop`, session edges and unspecified edges
+are identical in both versions (regression-tested in `tests/test_model_versions.py`). Evidence bundles are
+never modified: the same bundle is validated against either version (`GET /api/evidence/{fp}?model=1`).
+`GET /api/findings` returns the runs where v1 produced discrepancies, with v1 and v2 verdicts, the
+control experiment, documentation facts, raw `slmctl` output and limitations; `GET /api/models` lists the versions.
+`GET /api/experiments` returns every plan condition with its recorded predictions and, where runtime bundles
+exist, per-component observations classified as confirmed, conditional observed, unexpected or inconclusive
+(a condition without bundles is `not_run`; nothing is filled in).
 
 ## Validation model
 

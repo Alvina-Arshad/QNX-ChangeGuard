@@ -162,8 +162,9 @@ export const OUTCOME_TONE: Record<string, Tone> = {
 export const OUTCOME_LABEL: Record<string, string> = {
   target: "Restarted", certain: "Will go down", possible: "May go down", unaffected: "Keeps running",
 };
-export function OutcomeBadge({ outcome }: { outcome: string }) {
-  return <Badge tone={OUTCOME_TONE[outcome] ?? "default"}>{OUTCOME_LABEL[outcome] ?? outcome}</Badge>;
+export function OutcomeBadge({ outcome, operation }: { outcome: string; operation?: "restart" | "stop" | string }) {
+  const label = outcome === "target" && operation === "stop" ? "Stopped" : OUTCOME_LABEL[outcome] ?? outcome;
+  return <Badge tone={OUTCOME_TONE[outcome] ?? "default"}>{label}</Badge>;
 }
 
 export const VERDICT: Record<string, { tone: Tone; label: string }> = {

@@ -9,17 +9,28 @@ ChangeGuard is a host-side developer tool for **QNX SDP 8.0** that reviews chang
 - shows what changed and why it matters
 - predicts which components a `slmctl stop|restart [-s]` would take down, with the dependency path for each
 - validates those predictions against evidence captured on a real QNX 8.0 target
+- identifies where the evidence contradicts the model, and keeps every model version reproducible
 - explains every result with citations to the QNX documentation, the configuration lines and the experiments
 
 It runs as a web dashboard, as a CLI and as a GitHub Action.
 
 QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: Apache-2.0.
 
-> **Runtime status: no QNX runtime evidence has been captured yet.** The on-target experiment
-> (native C services plus an isolated `slm` instance) is implemented but has not been run, because
-> SDP 8.0 needs an x86_64 Linux or Windows host. Until real bundles are imported, every runtime
-> screen says *Runtime validation pending*. ChangeGuard never simulates runtime results.
-> See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Runtime status: 42 real QNX 8.0 runs (2026-12-11/12) found and corrected two wrong assumptions in the model, then tested the correction on an unseen configuration.**
+> On a QNX 8.0 virtual target, `restart cg_logger` (E1) left the logger's stateless dependents running, as
+> predicted. `restart -s cg_logger` (E2) restarted all four, which the original model (v1) said would keep
+> running. Model v2 made them *possible* for `restart -s`. A second programme (E3–E6d, 24 runs on three
+> configurations, predictions recorded before each run) confirmed v2 for every restart condition and plain `stop`,
+> and contradicted it for `stop -s` (E6b, E6d). Model **v3** (current) makes `stop -s` stateless dependents
+> *possible* as well. v1 and v2 stay selectable, so both discrepancies remain reproducible.
+> v3's predictions for an unseen robot-cell configuration (holdout E9a–E9d) were frozen before any run:
+> <!-- HOLDOUT-STATUS -->in 12 holdout runs v3 made no wrong firm prediction (72 correct, 24 left conditional);
+> v2 would have been wrong 6 times and v1 12 times.<!-- /HOLDOUT-STATUS --> 42 runs in all, on four configurations.
+> These are discrepancies with ChangeGuard's reading of the documentation on one target, not reported QNX
+> defects, and they say nothing about production safety or real-time behaviour. ChangeGuard never simulates
+> runtime results. Write-up: [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md).
+
+<p align="center"><img src="docs/images/03-service-architecture.png" alt="Service architecture: the demo subsystem's dependency graph with a simulated restart of cg_logger" width="900"></p>
 
 ## Why
 
@@ -35,6 +46,8 @@ leaves some cases open: what `restart` *without* `-s` does to stateless dependen
   instance and native QNX services.
 - **It compares** what was observed with what was predicted, component by component.
   The comparison is scoped to the configuration that was tested.
+- **It learns from evidence, visibly.** When a real run contradicts a prediction, the discrepancy is kept,
+  the model is refined only as far as the evidence supports, and both versions stay inspectable.
 - **It enforces** the reviewed result in CI.
 
 ## Features
@@ -46,7 +59,7 @@ leaves some cases open: what `restart` *without* `-s` does to stateless dependen
 | **Configuration review** | Pull-request-style review: searchable component list, each change with significance and *why it matters*, links to the supporting dependency path, a structured field-by-field view or the raw side-by-side XML, and new / fixed / persisting diagnostics |
 | **Service architecture** | Large React Flow canvas (dotted grid, automatic layout, zoom, pan, fullscreen, minimap for larger graphs). Session, stateless and unspecified edges; component inspector; *Simulate restart/stop* with animated propagation paths; baseline, updated or side by side |
 | **Impact simulator** | Restart target, documented `slmctl` operation and `-s`, hypothetical dependency edits on an in-memory copy, before/after counts, newly affected / no longer affected lists, and the assumptions and open questions behind conditional predictions |
-| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. Says *Runtime validation pending* until real evidence is imported |
+| **Runtime validation** | *Predicted vs observed*: evidence import, per-component verdicts with PIDs, event timeline, provenance and fingerprints, terminal-style command records. *Uncertainty explorer*: documented behaviour, conditional predictions, unresolved questions, observed behaviour, unsupported/inconclusive results. *Experiment matrix*: every planned condition (E1–E9d), the v1 → v2 → v3 model evolution with exact and conditional counts for development and holdout runs, with the predictions recorded before it ran, what QNX did per component across runs (repeatability), pairwise comparisons (baseline vs updated, restart vs `-s`, stop vs restart), observed propagation over the dependency graph and an event timeline; conditions without evidence show only their recorded prediction. *Experimental findings*: where real evidence contradicted the original model: original prediction, observations, revised prediction, model versions, raw evidence and limitations. Each run can be validated against the current or the original model. Says *Runtime validation pending* until real evidence is imported |
 | **Engineering assistant** | Rule-based, cited answers with a supporting dependency-path diagram: why a component is affected, why a change matters, what caused a violation, what to investigate, where the documentation is uncertain. Optional LLM rephrasing requires operator opt-in and per-request consent, and is labelled as generative AI |
 | **Tests & reports** | 3 industry examples, 8 engine scenarios and 3 validation self-tests as runnable cards with expected vs actual results; quality gates evaluated live; CLI and GitHub Actions snippets with copy buttons; report preview and HTML/Markdown download |
 
@@ -69,6 +82,25 @@ them) and contextual help on every screen. Working screens (review, architecture
 assistant, tests) use split panes that scroll internally on desktop; the Overview scrolls naturally and
 keeps detail in drawers.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Overview](docs/images/01-overview.png) **Overview**: result, summary and restart-impact chart | ![Configuration review](docs/images/02-configuration-review.png) **Configuration review**: changes, significance, side-by-side XML |
+| ![Impact simulator](docs/images/04-impact-simulator.png) **Impact simulator**: certain vs possible, assumptions | ![Experiment matrix](docs/images/05-experiment-matrix.png) **Experiment matrix**: recorded predictions vs real QNX runs |
+| ![Model evolution](docs/images/06-model-evolution.png) **Model evolution**: v1 → v2 → v3, development vs holdout | ![Engineering assistant](docs/images/09-engineering-assistant.png) **Engineering assistant**: rule-based, cited answers |
+
+## For judges: two paths
+
+| | You need | You get |
+|---|---|---|
+| **A. Host tool** (5 minutes) | Python ≥ 3.11, Node ≥ 22.12. **No QNX, no account, no paid service** | The full dashboard, CLI and Action, with all real QNX evidence already in `evidence/` |
+| **B. Reproduce the experiments** | An x86_64 Linux/Windows host with QNX SDP 8.0 (free non-commercial licence) and a QNX 8.0 VM | New runtime bundles from your own target, imported into the same views |
+
+Path A is below. Path B: [docs/QNX_SETUP.md](docs/QNX_SETUP.md) and the [codelab](docs/CODELAB.md).
+After starting the server, open **Runtime validation → Experiment matrix** to inspect the captured evidence;
+`changeguard evidence validate evidence/<id>.json` checks any bundle from the command line.
+
 ## Quick start
 
 Requirements: Python ≥ 3.11 and Node.js ≥ 22.12 (see `.nvmrc`). No QNX installation is needed for the host tool.
@@ -76,7 +108,7 @@ Requirements: Python ≥ 3.11 and Node.js ≥ 22.12 (see `.nvmrc`). No QNX insta
 **One command** (macOS, Linux, or Git Bash on Windows). Everything is installed inside the project folder:
 
 ```sh
-git clone <this repository> && cd QNX-ChangeGuard
+git clone https://github.com/Alvina-Arshad/QNX-ChangeGuard.git && cd QNX-ChangeGuard
 sh scripts/verify_env.sh         # read-only check of the prerequisites
 sh scripts/setup.sh              # venv, backend, dashboard build, both test suites, CLI smoke check
 .venv/bin/changeguard serve      # http://127.0.0.1:8000  (API + dashboard, local only)
@@ -137,7 +169,7 @@ Checks that are not enforced are still reported, as advisory.
 ### GitHub Action
 
 ```yaml
-- uses: OWNER/QNX-ChangeGuard@main
+- uses: Alvina-Arshad/QNX-ChangeGuard@main
   with:
     baseline: baseline.xml
     updated: target/slm/system.xml
@@ -156,7 +188,7 @@ target (QEMU, VMware or VirtualBox) reachable over SSH.
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 export CG_TARGET=root@<target-ip>      # mkqnximage --getip
-qnx/scripts/run_experiments.sh         # builds with qcc, deploys, runs E1–E7, writes evidence/*.json
+qnx/scripts/run_experiments.sh E3 E4   # builds with qcc, deploys, runs the given plan ids (see qnx/experiments/plan.tsv)
 ```
 
 Then import the bundles in **Runtime validation**. Details:
@@ -189,7 +221,8 @@ Then import the bundles in **Runtime validation**. Details:
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, data flow and the prediction model
-- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): the runtime experiment plan (E1–E7) and evidence format
+- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): the runtime experiment plan and evidence format
+- [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md): research questions, hypotheses, recorded predictions, results so far and threats to validity
 - [docs/CODELAB.md](docs/CODELAB.md): tutorial, from SLM semantics to verified predictions on QNX 8.0
 - [docs/DEMO.md](docs/DEMO.md): demonstration script (under 3 minutes)
 - [docs/QNX_SETUP.md](docs/QNX_SETUP.md): obtaining SDP 8.0 and a QNX 8.0 virtual target
@@ -207,7 +240,7 @@ qnx/configs/           demo SLM configurations (synthetic medical-equipment subs
 qnx/scripts/           on-target experiment, cleanup, host driver
 qnx/experiments/       experiment plan
 examples/scenarios/    Test scenarios (synthetic)
-evidence/              captured runtime bundles (real only; empty until an experiment is run)
+evidence/              captured runtime bundles (real only, raw target output in raw/)
 docs/                  setup, architecture, experiments, codelab, demo
 ```
 

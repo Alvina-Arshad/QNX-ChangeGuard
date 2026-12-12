@@ -5,6 +5,12 @@ import { AppProviders, AppRoutes } from "../App";
 import { ONBOARDED_KEY, Shell } from "../components/Shell";
 import { DENSITY_KEY, THEME_KEY } from "../theme/theme";
 import DEMO from "./fixtures/demo-analysis.json";
+import FINDINGS from "./fixtures/findings-e2.json";
+import EXPERIMENTS from "./fixtures/experiments-e1e2.json";
+import FINDINGS_ALL from "./fixtures/findings-e1-e6.json";
+import FINDINGS_FINAL from "./fixtures/findings-final.json";
+import EXPERIMENTS_FINAL from "./fixtures/experiments-final.json";
+import EXPERIMENTS_ALL from "./fixtures/experiments-e1-e6.json";
 
 // Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
 // demo pair, saved as a fixture); anything not listed is a 404.
@@ -63,6 +69,110 @@ beforeEach(() => {
   vi.stubGlobal("fetch", mockFetch());
 });
 afterEach(() => vi.unstubAllGlobals());
+
+describe("experimental findings", () => {
+  it("shows an empty state when no runtime evidence contradicts the original model", async () => {
+    routes["/api/findings"] = { ...FINDINGS, findings: [] };
+    renderAt("/validation?tab=findings");
+    expect(await screen.findByText("No experimental findings yet")).toBeInTheDocument();
+    expect(screen.queryByText(/Engineering discovery/)).toBeNull();
+  });
+
+  it("renders the E2 finding from API data: original vs revised model, evidence and limitations", async () => {
+    routes["/api/findings"] = FINDINGS;
+    renderAt("/validation?tab=findings");
+    expect(await screen.findByText("Engineering discovery")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /original model said .*restart -s cg_logger.* QNX restarted them/i })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Finding sections" });
+    for (const s of ["Documented semantics", "Original prediction", "What QNX did", "Revised prediction", "Model versions", "Raw evidence", "Limitations"]) {
+      expect(nav).toHaveTextContent(s);
+    }
+    expect(screen.getAllByText("3/3 runs")).toHaveLength(2);
+    expect(screen.getByText(/v1: original reading of -s/)).toBeInTheDocument();
+    expect(screen.getByText(/v2: restart -s revised from evidence/)).toBeInTheDocument();
+    expect(screen.getAllByText(/not reported as a QNX defect/).length).toBeGreaterThanOrEqual(2); // header + limitations
+    expect(screen.getAllByText(/E2-r1-20261212T121025Z/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: /slmctl active -v before and after/ })).toHaveTextContent("cg_logger");
+  });
+});
+
+describe("model history from the real E1-E6d evidence", () => {
+  it("findings name the version that first explained each discrepancy", async () => {
+    routes["/api/findings"] = FINDINGS_ALL;
+    renderAt("/validation?tab=findings");
+    const nav = await screen.findByRole("navigation", { name: "Findings" });
+    expect(nav).toHaveTextContent("5 development experiments contradicted the original model (v1)");
+    expect(nav).toHaveTextContent("2 of them also contradicted a later version");
+    expect(nav).toHaveTextContent(/derived from the development runs, so only the holdout tests it/);
+    expect(screen.getAllByText("explained by v2")).toHaveLength(3);
+    expect(screen.getAllByText("explained by v3")).toHaveLength(2);
+    expect(screen.getAllByText("v2 also contradicted")).toHaveLength(2);
+  });
+
+  it("the matrix shows every model version, exact accuracy separately from conditional predictions, and a pending holdout", async () => {
+    routes["/api/experiments"] = EXPERIMENTS_ALL;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Model evolution")).toBeInTheDocument();
+    expect(screen.getByText(/10 of 16 conditions have runtime evidence: 30 runs/)).toBeInTheDocument();
+    for (const name of [/v3 \(current\)/, /^v2$/, /v1 \(original\)/]) expect(screen.getByRole("radio", { name })).toBeInTheDocument();
+    expect(screen.getByText("E9a, E9b, E9c, E9d: not run yet")).toBeInTheDocument();
+    expect(screen.getByText(/never as correct/)).toBeInTheDocument();
+    expect(screen.getByText("holdout: predictions frozen before the runs")).toBeInTheDocument();
+    const wrong = screen.getAllByText(/^(48|21)$/).map((e) => e.textContent);
+    expect(wrong).toEqual(["21", "48", "48"]); // v2 wrong, v1 wrong, v1 conditional (48 'possible' without -s)
+  });
+});
+
+describe("holdout from the real E9a-E9d evidence (42 runs)", () => {
+  it("findings label holdout experiments and do not present them as the reason for a refinement", async () => {
+    routes["/api/findings"] = FINDINGS_FINAL;
+    renderAt("/validation?tab=findings");
+    const nav = await screen.findByRole("navigation", { name: "Findings" });
+    expect(nav).toHaveTextContent("5 development experiments contradicted the original model (v1)");
+    expect(nav).toHaveTextContent("2 holdout experiments, with predictions frozen before the runs");
+    expect(screen.getAllByText("holdout")).toHaveLength(2);
+    expect(screen.getAllByText("v3 consistent")).toHaveLength(2);
+  });
+
+  it("the matrix reports holdout counts per model, with conditional predictions apart", async () => {
+    routes["/api/experiments"] = EXPERIMENTS_FINAL;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Model evolution")).toBeInTheDocument();
+    expect(screen.getByText(/14 of 16 conditions have runtime evidence: 42 runs/)).toBeInTheDocument();
+    expect(screen.queryByText(/not run yet/)).not.toBeInTheDocument();
+  });
+});
+
+describe("experiment matrix", () => {
+  it("shows observed cells only for conditions with evidence; the rest show recorded predictions and a pending notice", async () => {
+    routes["/api/experiments"] = EXPERIMENTS;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Experiment programme")).toBeInTheDocument();
+    expect(screen.getByText(/2 of 12 conditions have runtime evidence: 6 runs/)).toBeInTheDocument();
+    expect(screen.getByText(/except E1 and E2, which were recorded after their runs/)).toBeInTheDocument();
+    // E2 restarted every stateless dependent in 3 of 3 runs; E3 has no evidence and shows only its prediction.
+    expect(screen.getAllByText("restarted").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText(/^predicted:/).length).toBeGreaterThan(20);
+    expect(screen.getByText("waiting for E3, E4")).toBeInTheDocument();
+    // The first condition with evidence is selected: timeline, propagation and per-run table come from E1.
+    expect(screen.getByRole("img", { name: /Observed propagation for E1/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Lifecycle events of E1-r1-20261211T225501Z/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^E5a restart cg_hub/ }));
+    expect(await screen.findByText("Runtime validation pending")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Observed propagation for E5a/ })).not.toBeInTheDocument();
+  });
+
+  it("switching to the original model re-colours E2 as unexpected without changing the observations", async () => {
+    routes["/api/experiments"] = EXPERIMENTS;
+    renderAt("/validation?tab=experiments");
+    await screen.findByText("Experiment programme");
+    fireEvent.click(screen.getByRole("button", { name: /^E2 restart -s cg_logger/ }));
+    expect(screen.getAllByText("Conditional, observed").length).toBeGreaterThanOrEqual(5); // legend + 4 dependents
+    fireEvent.click(screen.getByRole("radio", { name: /v1 \(original\)/ }));
+    expect(screen.getAllByText("Unexpected").length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText("restarted 3/3").length).toBeGreaterThanOrEqual(5);
+  });
+});
 
 describe("pages render only what the API returns", () => {
   it("first use shows the welcome screen", async () => {

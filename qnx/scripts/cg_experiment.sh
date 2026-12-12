@@ -58,6 +58,8 @@ die() { echo "cg_experiment: $*" >&2; exit 2; }
 case $OP in restart|stop) ;; *) die "operation '$OP' is not allowlisted (restart|stop)";; esac
 case $TARGET in
     cg_logger|cg_sensor|cg_processor|cg_alert|cg_display) ;;
+    cg_hub|cg_sess_a|cg_sess_b|cg_sess_stl|cg_stl_a|cg_stl_sess|cg_control) ;;
+    cg_rb_bus|cg_rb_motion|cg_rb_safety|cg_rb_vision|cg_rb_planner|cg_rb_gripper|cg_rb_hmi|cg_rb_telemetry) ;;
     *) die "component '$TARGET' is not part of the demonstration subsystem";;
 esac
 case $CONFIG in
@@ -201,12 +203,18 @@ rec META timeout_ms "$TIMEOUT_MS"
 rec META started_ms "$(now)"
 rec META uname "$(uname -a 2>&1)"
 rec META hostname "$(hostname 2>&1)"
+rec META qnx_release "$(uname -r 2>&1)"
+rec META qnx_machine "$(uname -m 2>&1)"
 rec META slm_path "$(command -v slm)"
 rec META slmctl_path "$(command -v slmctl)"
 rec META config_cksum "$(cksum "$CONFIG_PATH" 2>&1)"
 rec META slogger2_running "$(pidin arg 2>/dev/null | grep -c slogger2)"
 cp "$CONFIG_PATH" "$OUT/config.xml"
 use -i "$(command -v slm)" > "$OUT/slm-use-i.out" 2>&1 || true
+# slm build identification from its own usage record (QNX "use -i"), when present.
+rec META slm_build "$(grep -E '^(QNX_BUILDID|DATE|VERSION|TAGID|PACKAGE)=' "$OUT/slm-use-i.out" 2>/dev/null | tr '\n' ' ')"
+# Host-side revision of the ChangeGuard repository that deployed this run (set by run_experiments.sh).
+case ${CG_HOST_REV:-unknown} in *[!A-Za-z0-9._-]*) rec META changeguard_rev invalid ;; *) rec META changeguard_rev "${CG_HOST_REV:-unknown}" ;; esac
 
 # Fresh lifecycle logs for this experiment only (files written by cg_* services).
 rm -f "$CG_BASE"/run/cg_*.events

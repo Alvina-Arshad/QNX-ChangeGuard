@@ -20,7 +20,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .evidence import EvidenceBundle, SlmEntry
-from .impact import ImpactPrediction, predict
+from .impact import CURRENT_MODEL, ImpactPrediction, predict
 
 Observed = Literal["restarted", "stopped", "not_restarted", "started", "absent", "inconclusive"]
 Verdict = Literal[
@@ -64,6 +64,7 @@ class QuestionResolution(BaseModel):
 class ValidationResult(BaseModel):
     experiment_id: str
     bundle_fingerprint: str
+    model_version: str = CURRENT_MODEL
     provenance: str
     config_sha256: str
     command: str
@@ -163,12 +164,13 @@ def _affected_word(operation: str) -> str:
     return "stopped" if operation == "stop" else "restarted"
 
 
-def validate(bundle: EvidenceBundle) -> ValidationResult:
+def validate(bundle: EvidenceBundle, model: str = CURRENT_MODEL) -> ValidationResult:
+    """Validate one bundle against prediction model ``model`` (the bundle itself is never changed)."""
     cfg = bundle.config()
     if bundle.target_component not in cfg.components:
         raise ValueError(f"Target {bundle.target_component!r} is not in the embedded configuration")
     op = "stop" if bundle.operation == "stop" else "restart"
-    pred = predict(cfg, bundle.target_component, op, bundle.ignore_stateless)
+    pred = predict(cfg, bundle.target_component, op, bundle.ignore_stateless, model=model)
     observations = observe(bundle, sorted(cfg.components))
     affected = _affected_word(op)
 
@@ -219,7 +221,8 @@ def validate(bundle: EvidenceBundle) -> ValidationResult:
         status = "consistent"
 
     return ValidationResult(
-        experiment_id=bundle.experiment_id, bundle_fingerprint=bundle.fingerprint, provenance=bundle.provenance,
+        experiment_id=bundle.experiment_id, bundle_fingerprint=bundle.fingerprint, model_version=model,
+        provenance=bundle.provenance,
         config_sha256=bundle.config_sha256, command=bundle.command,
         target_prerequisites=sorted(d.target for d in cfg.components[bundle.target_component].depends),
         status=status, stability=stability,
@@ -228,10 +231,19 @@ def validate(bundle: EvidenceBundle) -> ValidationResult:
 
 def _resolve_questions(comps: list[ComponentValidation], bundle: EvidenceBundle) -> list[QuestionResolution]:
     out = []
-    for qid in ("Q-STATELESS-NO-S", "Q-DEFAULT-STATE"):
+    for qid in ("Q-STATELESS-NO-S", "Q-STATELESS-WITH-S", "Q-STATELESS-STOP-S", "Q-DEFAULT-STATE"):
         # Only components whose uncertainty depends on exactly this one question give clean evidence.
-        relevant = [c for c in comps if c.question_ids == [qid]
-                    and c.verdict in ("resolved_affected", "resolved_unaffected")]
+        if qid == "Q-STATELESS-STOP-S":
+            # Predicted unaffected (v1 reading kept); a firm observation either way answers the question.
+            # Model v2 predicted these unaffected (v1 reading kept); model v3 predicts them possible.
+            relevant = [c.model_copy(update={"verdict": "resolved_affected" if c.verdict == "unexpected"
+                                             else "resolved_unaffected"})
+                        for c in comps if c.question_ids == [qid] and c.verdict in ("confirmed", "unexpected")]
+            relevant += [c for c in comps if c.question_ids == [qid]
+                         and c.verdict in ("resolved_affected", "resolved_unaffected")]
+        else:
+            relevant = [c for c in comps if c.question_ids == [qid]
+                        and c.verdict in ("resolved_affected", "resolved_unaffected")]
         if not relevant:
             out.append(QuestionResolution(question_id=qid, status="not_tested",
                                           detail="This experiment contains no observation that isolates this question."))

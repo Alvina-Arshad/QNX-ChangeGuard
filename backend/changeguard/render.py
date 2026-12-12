@@ -74,7 +74,8 @@ def pair_text(a: PairAnalysis) -> str:
 
 
 def impact_text(p: ImpactPrediction) -> str:
-    lines = [f"Static prediction for: {p.command}", f"  config {p.config_source} sha256={p.config_sha256[:12]}", ""]
+    lines = [f"Static prediction for: {p.command} (prediction model v{p.model_version})",
+             f"  config {p.config_source} sha256={p.config_sha256[:12]}", ""]
     for c in p.components:
         path = " ⇐ ".join([p.target] + [e.dependent + f"[{e.state}]" for e in c.path]) if c.path else ""
         lines.append(f"  {c.outcome:10} {c.name}  {path}")

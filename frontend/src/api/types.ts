@@ -167,6 +167,7 @@ export interface ComponentImpact {
 
 export interface ImpactPrediction {
   provenance: "static";
+  model_version: string;
   config_sha256: string;
   config_source: string;
   operation: "restart" | "stop";
@@ -339,6 +340,7 @@ export interface QuestionResolution {
 export interface ValidationResult {
   experiment_id: string;
   bundle_fingerprint: string;
+  model_version: string;
   provenance: string;
   config_sha256: string;
   command: string;
@@ -354,6 +356,96 @@ export interface EvidenceDetail {
   bundle: EvidenceBundle;
   validation: ValidationResult | { error: string };
   fingerprint: string;
+}
+
+// ---------------------------------------------------------------- model versions / findings
+
+export type ModelId = "1" | "2" | "3";
+
+export interface ModelVersion {
+  version: string;
+  label: string;
+  introduced: string;
+  stateless_with_s: string;
+  summary: string;
+  reason: string;
+  evidence: string[];
+  scope: string;
+  not_extended_to: string | null;
+  derived_from?: string[];
+  holdout?: string[];
+}
+
+export interface FindingRun {
+  experiment_id: string;
+  fingerprint: string;
+  imported_at: string;
+  operation: { command: string; exit_code: number | null; start_ms: number | null; end_ms: number | null };
+  stability: Record<string, string | null>;
+  original: { status: string; counts: Record<string, number> };
+  revised: { status: string; counts: Record<string, number> };
+  by_model?: Record<string, string>;
+  components: { component: string; pre_pid: number | null; post_pid: number | null; observed: string;
+    events: { offset_ms: number | null; event: string; pid: number; detail: string }[] }[];
+  slmctl_active: Record<string, string>;
+  raw_files: string[];
+  raw_location: string;
+}
+
+export interface FindingComponent {
+  component: string;
+  path: PathEdge[];
+  original_outcome: string;
+  revised_outcome: string;
+  revised_conditions: string[];
+  question_ids: string[];
+  observed: Record<string, number>;
+  original_verdicts: Record<string, number>;
+  revised_verdicts: Record<string, number>;
+  changed: boolean;
+}
+
+export interface FindingControl {
+  series: string;
+  command: string;
+  runs: number;
+  original_statuses: string[];
+  revised_statuses: string[];
+  observed: Record<string, string[]>;
+}
+
+export interface Finding {
+  id: string;
+  series: string;
+  title: string;
+  command: string;
+  operation: string;
+  target: string;
+  ignore_stateless: boolean;
+  config: { name: string; sha256: string; target_cksum: string | null };
+  environment: Record<string, string | null>;
+  runs: FindingRun[];
+  components: FindingComponent[];
+  unexpected_under_original: string[];
+  original_model: ModelVersion;
+  revised_model: ModelVersion;
+  documented: DocFact[];
+  questions: { id: string; question: string; status: string }[];
+  controls: FindingControl[];
+  why_refined: string;
+  addressed_by_current_model: boolean;
+  explained_by?: string | null;
+  role?: "development" | "holdout";
+  contradicted_models?: string[];
+  statuses_by_model?: Record<string, string[]>;
+  limitations: string[];
+}
+
+export interface FindingsResponse {
+  current_model: string;
+  original_model: string;
+  models: ModelVersion[];
+  findings: Finding[];
 }
 
 // ---------------------------------------------------------------- uncertainty
@@ -450,4 +542,95 @@ export interface CheckInfo {
   id: string;
   description: string;
   default: boolean;
+}
+
+// ---------------------------------------------------------------- experiment programme (GET /api/experiments)
+
+export type ConditionStatus = "not_run" | "partial" | "complete" | "config_mismatch";
+export type Classification = "not_run" | "confirmed" | "conditional_observed" | "unexpected" | "inconclusive";
+
+export interface Stats { n: number; min: number; median: number; max: number }
+
+export interface ConditionRun {
+  experiment_id: string;
+  fingerprint: string;
+  status: Record<string, string>;
+  exit_code: number | null;
+  command_ms: number | null;
+  recovery_ms: number | null;
+  stability: Record<string, string | null>;
+  done: string | null;
+  config_matches_plan: boolean;
+  environment: Record<string, string | null | undefined>;
+}
+
+export interface ConditionComponent {
+  component: string;
+  path: PathEdge[];
+  predicted: Record<string, Outcome | null>;
+  preregistered: Record<string, Outcome | null>;
+  question_ids: string[];
+  observed: Record<string, number>;
+  repeatable: boolean | null;
+  verdicts: Record<string, Record<string, number>>;
+  classification: Record<string, Classification>;
+  rule_expected?: "target" | "affected" | "unaffected" | null;
+  rule?: Record<string, number>;
+}
+
+export interface ModelAccuracy {
+  exact_correct: number; exact_wrong: number; exact_total: number;
+  conditional_affected: number; conditional_unaffected: number; inconclusive: number;
+}
+export interface RuleAccuracy { correct: number; wrong: number; no_expectation: number }
+export type AccuracyBlock = Record<string, ModelAccuracy> & { rule: RuleAccuracy };
+
+export interface TimelineEvent { offset_ms: number; component: string; event: string; pid: number; detail: string }
+
+export interface Condition {
+  id: string;
+  group: string;
+  config: string;
+  target: string;
+  operation: "restart" | "stop";
+  ignore_stateless: boolean;
+  repeats: number;
+  description: string;
+  command: string;
+  config_sha256: string | null;
+  status: ConditionStatus;
+  runs: ConditionRun[];
+  components: ConditionComponent[];
+  edges: PathEdge[];
+  role?: "development" | "holdout";
+  preregistered: { recorded_at: string; recorded_after_runs: boolean; config_sha256: string; model_versions?: string[] } | null;
+  preregistered_matches_config: boolean;
+  preregistered_matches_model?: Record<string, boolean | null>;
+  accuracy?: AccuracyBlock | null;
+  recovery_ms: Stats | null;
+  command_ms: Stats | null;
+  timeline: { experiment_id: string; events: TimelineEvent[] } | null;
+}
+
+export interface Comparison {
+  kind: "baseline_vs_updated" | "plain_vs_s" | "stop_vs_restart";
+  a: string;
+  b: string;
+  title: string;
+  available: boolean;
+  missing: string[];
+  differences: number;
+  rows: { component: string; a: Record<string, number> | null; b: Record<string, number> | null; a_effect: string; b_effect: string; differs: boolean }[];
+}
+
+export interface ExperimentsResponse {
+  current_model: string;
+  original_model: string;
+  summary: { conditions: number; conditions_run: number; runs: number; preregistered: number; configurations?: number; holdout_runs?: number };
+  models?: ModelVersion[];
+  observed_rule?: { id: string; statement: string; derived_from: string[] };
+  accuracy?: { development: AccuracyBlock | null; holdout: AccuracyBlock | null };
+  conditions: Condition[];
+  comparisons: Comparison[];
+  unplanned_runs: string[];
 }

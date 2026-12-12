@@ -1,0 +1,6 @@
+cg_sess_a    /data/changeguard/bin/cg_sess_a    ACTIVE    DEAD         
+cg_sess_b    /data/changeguard/bin/cg_sess_b    ACTIVE    DEAD         
+cg_sess_stl  /data/changeguard/bin/cg_sess_stl  ACTIVE    INITIALIZED  70877216
+cg_stl_a     /data/changeguard/bin/cg_stl_a     ACTIVE    INITIALIZED  70873118
+cg_stl_sess  /data/changeguard/bin/cg_stl_sess  ACTIVE    INITIALIZED  70877217
+cg_control   /data/changeguard/bin/cg_control   ACTIVE    INITIALIZED  70869021

@@ -1,0 +1,1058 @@
+{
+ "current_model": "2",
+ "original_model": "1",
+ "models": [
+  {
+   "version": "1",
+   "label": "v1: original reading of -s",
+   "introduced": "2026-12-11",
+   "stateless_with_s": "unaffected (certain), for stop -s and restart -s",
+   "summary": "Reads 'slmctl -s: ignore any stateless dependencies when stopping components' as 'leave stateless dependents alone'. With -s, a stateless edge never propagates.",
+   "reason": "Initial interpretation of the slmctl reference before any runtime evidence existed.",
+   "evidence": [],
+   "scope": "All configurations (static reading of the documentation).",
+   "not_extended_to": null
+  },
+  {
+   "version": "2",
+   "label": "v2: restart -s revised from evidence",
+   "introduced": "2026-12-12",
+   "stateless_with_s": "restart -s: possible (Q-STATELESS-WITH-S). stop -s: unaffected, as in v1.",
+   "summary": "For restart -s, components that reach the target only through stateless edges are 'possible' instead of 'unaffected', so the model no longer claims certainty it does not have.",
+   "reason": "Experiment E2 (3 runs, QNX 8.0.0 x86_64 VirtualBox target, baseline.xml sha256 71e62054e80d) observed slmctl \"restart -s cg_logger\" stopping and restarting all four stateless dependents, which v1 predicted would keep running. One configuration on one target is not enough to make 'affected' certain, so v2 marks the outcome as conditional and cites the evidence.",
+   "evidence": [
+    "E2"
+   ],
+   "scope": "restart -s only. Other operations and flags are unchanged from v1.",
+   "not_extended_to": "stop -s: no stop -s experiment has been run, so v2 keeps the v1 reading and flags it (Q-STATELESS-STOP-S, experiments E6a-E6d)."
+  }
+ ],
+ "findings": [
+  {
+   "id": "finding-e2",
+   "series": "E2",
+   "title": "slmctl \"restart -s cg_logger\": 4 component(s) predicted unaffected by model v1 were restarted",
+   "command": "slmctl \"restart -s cg_logger\"",
+   "operation": "restart",
+   "target": "cg_logger",
+   "ignore_stateless": true,
+   "config": {
+    "name": "baseline.xml",
+    "sha256": "71e62054e80de79e99062d9d47d870dfbb70b7c4ecc7c564c3eba6ad1823ab63",
+    "target_cksum": "4018816295 2507 /data/changeguard/configs/baseline.xml"
+   },
+   "environment": {
+    "uname": "QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    "hostname": "vbox-qnx800-x86_64",
+    "slm_path": "/data/changeguard/bin/slm",
+    "slmctl_path": "/data/changeguard/bin/slmctl",
+    "control_path": "/dev/slm-changeguard"
+   },
+   "runs": [
+    {
+     "experiment_id": "E2-r1-20261212T121025Z",
+     "fingerprint": "47760c8b798a403f853dba3e33a5ffb5b092b4bb3fe28e67131d0db9b8718c33",
+     "imported_at": "2026-12-12T12:11:59+00:00",
+     "operation": {
+      "command": "slmctl -n /dev/slm-changeguard restart -s cg_logger",
+      "exit_code": 0,
+      "start_ms": 1797030711073,
+      "end_ms": 1797030711106
+     },
+     "stability": {
+      "pre": "stable",
+      "post": "stable"
+     },
+     "original": {
+      "status": "discrepancies",
+      "counts": {
+       "unexpected": 4,
+       "confirmed": 1
+      }
+     },
+     "revised": {
+      "status": "consistent",
+      "counts": {
+       "resolved_affected": 4,
+       "confirmed": 1
+      }
+     },
+     "components": [
+      {
+       "component": "cg_alert",
+       "pre_pid": 13226015,
+       "post_pid": 14729247,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 14,
+         "event": "STOP",
+         "pid": 13226015,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 335,
+         "event": "START",
+         "pid": 14729247,
+         "detail": "argv0=cg_alert server=cg_processor"
+        },
+        {
+         "offset_ms": 335,
+         "event": "READY",
+         "pid": 14729247,
+         "detail": "/dev/name/local/cg_alert chid=1"
+        },
+        {
+         "offset_ms": 335,
+         "event": "SERVER_CONNECTED",
+         "pid": 14729247,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 336,
+         "event": "LOGGER_CONNECTED",
+         "pid": 14729247,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_display",
+       "pre_pid": 13226018,
+       "post_pid": 14729249,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 14,
+         "event": "STOP",
+         "pid": 13226018,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 440,
+         "event": "START",
+         "pid": 14729249,
+         "detail": "argv0=cg_display server=cg_processor"
+        },
+        {
+         "offset_ms": 442,
+         "event": "READY",
+         "pid": 14729249,
+         "detail": "/dev/name/local/cg_display chid=1"
+        },
+        {
+         "offset_ms": 444,
+         "event": "SERVER_CONNECTED",
+         "pid": 14729249,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 444,
+         "event": "LOGGER_CONNECTED",
+         "pid": 14729249,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_logger",
+       "pre_pid": 13008926,
+       "post_pid": 14471197,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 14,
+         "event": "STOP",
+         "pid": 13008926,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 22,
+         "event": "START",
+         "pid": 14471197,
+         "detail": "argv0=cg_logger server=-"
+        },
+        {
+         "offset_ms": 27,
+         "event": "READY",
+         "pid": 14471197,
+         "detail": "/dev/name/local/cg_logger chid=1"
+        }
+       ]
+      },
+      {
+       "component": "cg_processor",
+       "pre_pid": 13185057,
+       "post_pid": 14663714,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 16,
+         "event": "STOP",
+         "pid": 13185057,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 231,
+         "event": "START",
+         "pid": 14663714,
+         "detail": "argv0=cg_processor server=cg_sensor"
+        },
+        {
+         "offset_ms": 232,
+         "event": "READY",
+         "pid": 14663714,
+         "detail": "/dev/name/local/cg_processor chid=1"
+        },
+        {
+         "offset_ms": 232,
+         "event": "SERVER_CONNECTED",
+         "pid": 14663714,
+         "detail": "cg_sensor"
+        },
+        {
+         "offset_ms": 232,
+         "event": "LOGGER_CONNECTED",
+         "pid": 14663714,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_sensor",
+       "pre_pid": 13086752,
+       "post_pid": 14573600,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 121,
+         "event": "STOP",
+         "pid": 13086752,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 126,
+         "event": "START",
+         "pid": 14573600,
+         "detail": "argv0=cg_sensor server=-"
+        },
+        {
+         "offset_ms": 126,
+         "event": "READY",
+         "pid": 14573600,
+         "detail": "/dev/name/local/cg_sensor chid=1"
+        },
+        {
+         "offset_ms": 127,
+         "event": "LOGGER_CONNECTED",
+         "pid": 14573600,
+         "detail": "cg_logger"
+        }
+       ]
+      }
+     ],
+     "slmctl_active": {
+      "pre-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  13008926\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  13086752\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  13185057\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  13226015\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  13226018\n",
+      "post-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  14471197\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  14573600\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  14663714\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  14729247\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  14729249\n"
+     },
+     "raw_files": [
+      "DONE",
+      "config.xml",
+      "events/cg_alert.events",
+      "events/cg_display.events",
+      "events/cg_logger.events",
+      "events/cg_processor.events",
+      "events/cg_sensor.events",
+      "operation.err",
+      "operation.out",
+      "post-active.err",
+      "post-active.out",
+      "post-dead.err",
+      "post-dead.out",
+      "post-inactive.err",
+      "post-inactive.out",
+      "post-listall.err",
+      "post-listall.out",
+      "post-pidin.err",
+      "post-pidin.out",
+      "post-starting.err",
+      "post-starting.out",
+      "post-stopping.err",
+      "post-stopping.out",
+      "post-waiting.err",
+      "post-waiting.out",
+      "pre-active.err",
+      "pre-active.out",
+      "pre-dead.err",
+      "pre-dead.out",
+      "pre-inactive.err",
+      "pre-inactive.out",
+      "pre-listall.err",
+      "pre-listall.out",
+      "pre-pidin.err",
+      "pre-pidin.out",
+      "pre-starting.err",
+      "pre-starting.out",
+      "pre-stopping.err",
+      "pre-stopping.out",
+      "pre-waiting.err",
+      "pre-waiting.out",
+      "raw.tsv",
+      "slm-use-i.out",
+      "slm.err",
+      "slm.out"
+     ],
+     "raw_location": "evidence/raw/E2-r1-20261212T121025Z/"
+    },
+    {
+     "experiment_id": "E2-r2-20261212T121025Z",
+     "fingerprint": "eea805ec34f00ae5e0a9c83362a8fefaf6f8d9d557ec862d29cd120bcddcae69",
+     "imported_at": "2026-12-12T12:12:00+00:00",
+     "operation": {
+      "command": "slmctl -n /dev/slm-changeguard restart -s cg_logger",
+      "exit_code": 0,
+      "start_ms": 1797030720285,
+      "end_ms": 1797030720310
+     },
+     "stability": {
+      "pre": "stable",
+      "post": "stable"
+     },
+     "original": {
+      "status": "discrepancies",
+      "counts": {
+       "unexpected": 4,
+       "confirmed": 1
+      }
+     },
+     "revised": {
+      "status": "consistent",
+      "counts": {
+       "resolved_affected": 4,
+       "confirmed": 1
+      }
+     },
+     "components": [
+      {
+       "component": "cg_alert",
+       "pre_pid": 16826404,
+       "post_pid": 18325541,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 11,
+         "event": "STOP",
+         "pid": 16826404,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 364,
+         "event": "START",
+         "pid": 18325541,
+         "detail": "argv0=cg_alert server=cg_processor"
+        },
+        {
+         "offset_ms": 365,
+         "event": "READY",
+         "pid": 18325541,
+         "detail": "/dev/name/local/cg_alert chid=1"
+        },
+        {
+         "offset_ms": 365,
+         "event": "SERVER_CONNECTED",
+         "pid": 18325541,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 366,
+         "event": "LOGGER_CONNECTED",
+         "pid": 18325541,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_display",
+       "pre_pid": 16846881,
+       "post_pid": 18350112,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 12,
+         "event": "STOP",
+         "pid": 16846881,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 466,
+         "event": "START",
+         "pid": 18350112,
+         "detail": "argv0=cg_display server=cg_processor"
+        },
+        {
+         "offset_ms": 466,
+         "event": "READY",
+         "pid": 18350112,
+         "detail": "/dev/name/local/cg_display chid=1"
+        },
+        {
+         "offset_ms": 467,
+         "event": "SERVER_CONNECTED",
+         "pid": 18350112,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 467,
+         "event": "LOGGER_CONNECTED",
+         "pid": 18350112,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_logger",
+       "pre_pid": 16625695,
+       "post_pid": 18087967,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 11,
+         "event": "STOP",
+         "pid": 16625695,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 19,
+         "event": "START",
+         "pid": 18087967,
+         "detail": "argv0=cg_logger server=-"
+        },
+        {
+         "offset_ms": 20,
+         "event": "READY",
+         "pid": 18087967,
+         "detail": "/dev/name/local/cg_logger chid=1"
+        }
+       ]
+      },
+      {
+       "component": "cg_processor",
+       "pre_pid": 16732192,
+       "post_pid": 18288673,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 13,
+         "event": "STOP",
+         "pid": 16732192,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 225,
+         "event": "START",
+         "pid": 18288673,
+         "detail": "argv0=cg_processor server=cg_sensor"
+        },
+        {
+         "offset_ms": 225,
+         "event": "READY",
+         "pid": 18288673,
+         "detail": "/dev/name/local/cg_processor chid=1"
+        },
+        {
+         "offset_ms": 228,
+         "event": "SERVER_CONNECTED",
+         "pid": 18288673,
+         "detail": "cg_sensor"
+        },
+        {
+         "offset_ms": 228,
+         "event": "LOGGER_CONNECTED",
+         "pid": 18288673,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_sensor",
+       "pre_pid": 16629790,
+       "post_pid": 18182174,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 118,
+         "event": "STOP",
+         "pid": 16629790,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 123,
+         "event": "START",
+         "pid": 18182174,
+         "detail": "argv0=cg_sensor server=-"
+        },
+        {
+         "offset_ms": 123,
+         "event": "READY",
+         "pid": 18182174,
+         "detail": "/dev/name/local/cg_sensor chid=1"
+        },
+        {
+         "offset_ms": 123,
+         "event": "LOGGER_CONNECTED",
+         "pid": 18182174,
+         "detail": "cg_logger"
+        }
+       ]
+      }
+     ],
+     "slmctl_active": {
+      "pre-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  16625695\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  16629790\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  16732192\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  16826404\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  16846881\n",
+      "post-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  18087967\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  18182174\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  18288673\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  18325541\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  18350112\n"
+     },
+     "raw_files": [
+      "DONE",
+      "config.xml",
+      "events/cg_alert.events",
+      "events/cg_display.events",
+      "events/cg_logger.events",
+      "events/cg_processor.events",
+      "events/cg_sensor.events",
+      "operation.err",
+      "operation.out",
+      "post-active.err",
+      "post-active.out",
+      "post-dead.err",
+      "post-dead.out",
+      "post-inactive.err",
+      "post-inactive.out",
+      "post-listall.err",
+      "post-listall.out",
+      "post-pidin.err",
+      "post-pidin.out",
+      "post-starting.err",
+      "post-starting.out",
+      "post-stopping.err",
+      "post-stopping.out",
+      "post-waiting.err",
+      "post-waiting.out",
+      "pre-active.err",
+      "pre-active.out",
+      "pre-dead.err",
+      "pre-dead.out",
+      "pre-inactive.err",
+      "pre-inactive.out",
+      "pre-listall.err",
+      "pre-listall.out",
+      "pre-pidin.err",
+      "pre-pidin.out",
+      "pre-starting.err",
+      "pre-starting.out",
+      "pre-stopping.err",
+      "pre-stopping.out",
+      "pre-waiting.err",
+      "pre-waiting.out",
+      "raw.tsv",
+      "slm-use-i.out",
+      "slm.err",
+      "slm.out"
+     ],
+     "raw_location": "evidence/raw/E2-r2-20261212T121025Z/"
+    },
+    {
+     "experiment_id": "E2-r3-20261212T121025Z",
+     "fingerprint": "4294852f9bcf48702a6e3a2deff8d4ef5f01e7f9f7a68d401151d1819140ecc7",
+     "imported_at": "2026-12-12T12:12:00+00:00",
+     "operation": {
+      "command": "slmctl -n /dev/slm-changeguard restart -s cg_logger",
+      "exit_code": 0,
+      "start_ms": 1797030727928,
+      "end_ms": 1797030727959
+     },
+     "stability": {
+      "pre": "stable",
+      "post": "stable"
+     },
+     "original": {
+      "status": "discrepancies",
+      "counts": {
+       "unexpected": 4,
+       "confirmed": 1
+      }
+     },
+     "revised": {
+      "status": "consistent",
+      "counts": {
+       "resolved_affected": 4,
+       "confirmed": 1
+      }
+     },
+     "components": [
+      {
+       "component": "cg_alert",
+       "pre_pid": 20459553,
+       "post_pid": 21962785,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 17,
+         "event": "STOP",
+         "pid": 20459553,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 334,
+         "event": "START",
+         "pid": 21962785,
+         "detail": "argv0=cg_alert server=cg_processor"
+        },
+        {
+         "offset_ms": 334,
+         "event": "READY",
+         "pid": 21962785,
+         "detail": "/dev/name/local/cg_alert chid=1"
+        },
+        {
+         "offset_ms": 335,
+         "event": "SERVER_CONNECTED",
+         "pid": 21962785,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 336,
+         "event": "LOGGER_CONNECTED",
+         "pid": 21962785,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_display",
+       "pre_pid": 20459554,
+       "post_pid": 21962786,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 17,
+         "event": "STOP",
+         "pid": 20459554,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 454,
+         "event": "START",
+         "pid": 21962786,
+         "detail": "argv0=cg_display server=cg_processor"
+        },
+        {
+         "offset_ms": 455,
+         "event": "READY",
+         "pid": 21962786,
+         "detail": "/dev/name/local/cg_display chid=1"
+        },
+        {
+         "offset_ms": 456,
+         "event": "SERVER_CONNECTED",
+         "pid": 21962786,
+         "detail": "cg_processor"
+        },
+        {
+         "offset_ms": 457,
+         "event": "LOGGER_CONNECTED",
+         "pid": 21962786,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_logger",
+       "pre_pid": 20242462,
+       "post_pid": 21704733,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 17,
+         "event": "STOP",
+         "pid": 20242462,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 25,
+         "event": "START",
+         "pid": 21704733,
+         "detail": "argv0=cg_logger server=-"
+        },
+        {
+         "offset_ms": 27,
+         "event": "READY",
+         "pid": 21704733,
+         "detail": "/dev/name/local/cg_logger chid=1"
+        }
+       ]
+      },
+      {
+       "component": "cg_processor",
+       "pre_pid": 20447264,
+       "post_pid": 21934112,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 21,
+         "event": "STOP",
+         "pid": 20447264,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 230,
+         "event": "START",
+         "pid": 21934112,
+         "detail": "argv0=cg_processor server=cg_sensor"
+        },
+        {
+         "offset_ms": 231,
+         "event": "READY",
+         "pid": 21934112,
+         "detail": "/dev/name/local/cg_processor chid=1"
+        },
+        {
+         "offset_ms": 231,
+         "event": "SERVER_CONNECTED",
+         "pid": 21934112,
+         "detail": "cg_sensor"
+        },
+        {
+         "offset_ms": 232,
+         "event": "LOGGER_CONNECTED",
+         "pid": 21934112,
+         "detail": "cg_logger"
+        }
+       ]
+      },
+      {
+       "component": "cg_sensor",
+       "pre_pid": 20328479,
+       "post_pid": 21831710,
+       "observed": "restarted",
+       "events": [
+        {
+         "offset_ms": 124,
+         "event": "STOP",
+         "pid": 20328479,
+         "detail": "signal=15"
+        },
+        {
+         "offset_ms": 131,
+         "event": "START",
+         "pid": 21831710,
+         "detail": "argv0=cg_sensor server=-"
+        },
+        {
+         "offset_ms": 131,
+         "event": "READY",
+         "pid": 21831710,
+         "detail": "/dev/name/local/cg_sensor chid=1"
+        },
+        {
+         "offset_ms": 132,
+         "event": "LOGGER_CONNECTED",
+         "pid": 21831710,
+         "detail": "cg_logger"
+        }
+       ]
+      }
+     ],
+     "slmctl_active": {
+      "pre-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  20242462\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  20328479\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  20447264\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  20459553\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  20459554\n",
+      "post-active": "cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  21704733\ncg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  21831710\ncg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  21934112\ncg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  21962785\ncg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  21962786\n"
+     },
+     "raw_files": [
+      "DONE",
+      "config.xml",
+      "events/cg_alert.events",
+      "events/cg_display.events",
+      "events/cg_logger.events",
+      "events/cg_processor.events",
+      "events/cg_sensor.events",
+      "operation.err",
+      "operation.out",
+      "post-active.err",
+      "post-active.out",
+      "post-dead.err",
+      "post-dead.out",
+      "post-inactive.err",
+      "post-inactive.out",
+      "post-listall.err",
+      "post-listall.out",
+      "post-pidin.err",
+      "post-pidin.out",
+      "post-starting.err",
+      "post-starting.out",
+      "post-stopping.err",
+      "post-stopping.out",
+      "post-waiting.err",
+      "post-waiting.out",
+      "pre-active.err",
+      "pre-active.out",
+      "pre-dead.err",
+      "pre-dead.out",
+      "pre-inactive.err",
+      "pre-inactive.out",
+      "pre-listall.err",
+      "pre-listall.out",
+      "pre-pidin.err",
+      "pre-pidin.out",
+      "pre-starting.err",
+      "pre-starting.out",
+      "pre-stopping.err",
+      "pre-stopping.out",
+      "pre-waiting.err",
+      "pre-waiting.out",
+      "raw.tsv",
+      "slm-use-i.out",
+      "slm.err",
+      "slm.out"
+     ],
+     "raw_location": "evidence/raw/E2-r3-20261212T121025Z/"
+    }
+   ],
+   "components": [
+    {
+     "component": "cg_alert",
+     "path": [
+      {
+       "dependent": "cg_alert",
+       "prerequisite": "cg_logger",
+       "state": "stateless"
+      }
+     ],
+     "original_outcome": "unaffected",
+     "revised_outcome": "possible",
+     "revised_conditions": [
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert → cg_logger is stateless)."
+     ],
+     "question_ids": [
+      "Q-STATELESS-WITH-S"
+     ],
+     "observed": {
+      "restarted": 3
+     },
+     "original_verdicts": {
+      "unexpected": 3
+     },
+     "revised_verdicts": {
+      "resolved_affected": 3
+     },
+     "changed": true
+    },
+    {
+     "component": "cg_display",
+     "path": [
+      {
+       "dependent": "cg_alert",
+       "prerequisite": "cg_logger",
+       "state": "stateless"
+      },
+      {
+       "dependent": "cg_display",
+       "prerequisite": "cg_alert",
+       "state": "stateless"
+      }
+     ],
+     "original_outcome": "unaffected",
+     "revised_outcome": "possible",
+     "revised_conditions": [
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_alert → cg_logger is stateless).",
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_display → cg_alert is stateless)."
+     ],
+     "question_ids": [
+      "Q-STATELESS-WITH-S"
+     ],
+     "observed": {
+      "restarted": 3
+     },
+     "original_verdicts": {
+      "unexpected": 3
+     },
+     "revised_verdicts": {
+      "resolved_affected": 3
+     },
+     "changed": true
+    },
+    {
+     "component": "cg_logger",
+     "path": [],
+     "original_outcome": "target",
+     "revised_outcome": "target",
+     "revised_conditions": [],
+     "question_ids": [],
+     "observed": {
+      "restarted": 3
+     },
+     "original_verdicts": {
+      "confirmed": 3
+     },
+     "revised_verdicts": {
+      "confirmed": 3
+     },
+     "changed": false
+    },
+    {
+     "component": "cg_processor",
+     "path": [
+      {
+       "dependent": "cg_processor",
+       "prerequisite": "cg_logger",
+       "state": "stateless"
+      }
+     ],
+     "original_outcome": "unaffected",
+     "revised_outcome": "possible",
+     "revised_conditions": [
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_processor → cg_logger is stateless)."
+     ],
+     "question_ids": [
+      "Q-STATELESS-WITH-S"
+     ],
+     "observed": {
+      "restarted": 3
+     },
+     "original_verdicts": {
+      "unexpected": 3
+     },
+     "revised_verdicts": {
+      "resolved_affected": 3
+     },
+     "changed": true
+    },
+    {
+     "component": "cg_sensor",
+     "path": [
+      {
+       "dependent": "cg_sensor",
+       "prerequisite": "cg_logger",
+       "state": "stateless"
+      }
+     ],
+     "original_outcome": "unaffected",
+     "revised_outcome": "possible",
+     "revised_conditions": [
+      "Only if restart -s stops stateless dependents, as observed in experiment E2 for one configuration on one QNX 8.0 target (cg_sensor → cg_logger is stateless)."
+     ],
+     "question_ids": [
+      "Q-STATELESS-WITH-S"
+     ],
+     "observed": {
+      "restarted": 3
+     },
+     "original_verdicts": {
+      "unexpected": 3
+     },
+     "revised_verdicts": {
+      "resolved_affected": 3
+     },
+     "changed": true
+    }
+   ],
+   "unexpected_under_original": [
+    "cg_alert",
+    "cg_display",
+    "cg_processor",
+    "cg_sensor"
+   ],
+   "original_model": {
+    "version": "1",
+    "label": "v1: original reading of -s",
+    "introduced": "2026-12-11",
+    "stateless_with_s": "unaffected (certain), for stop -s and restart -s",
+    "summary": "Reads 'slmctl -s: ignore any stateless dependencies when stopping components' as 'leave stateless dependents alone'. With -s, a stateless edge never propagates.",
+    "reason": "Initial interpretation of the slmctl reference before any runtime evidence existed.",
+    "evidence": [],
+    "scope": "All configurations (static reading of the documentation).",
+    "not_extended_to": null
+   },
+   "revised_model": {
+    "version": "2",
+    "label": "v2: restart -s revised from evidence",
+    "introduced": "2026-12-12",
+    "stateless_with_s": "restart -s: possible (Q-STATELESS-WITH-S). stop -s: unaffected, as in v1.",
+    "summary": "For restart -s, components that reach the target only through stateless edges are 'possible' instead of 'unaffected', so the model no longer claims certainty it does not have.",
+    "reason": "Experiment E2 (3 runs, QNX 8.0.0 x86_64 VirtualBox target, baseline.xml sha256 71e62054e80d) observed slmctl \"restart -s cg_logger\" stopping and restarting all four stateless dependents, which v1 predicted would keep running. One configuration on one target is not enough to make 'affected' certain, so v2 marks the outcome as conditional and cites the evidence.",
+    "evidence": [
+     "E2"
+    ],
+    "scope": "restart -s only. Other operations and flags are unchanged from v1.",
+    "not_extended_to": "stop -s: no stop -s experiment has been run, so v2 keeps the v1 reading and flags it (Q-STATELESS-STOP-S, experiments E6a-E6d)."
+   },
+   "documented": [
+    {
+     "id": "F-RESTART-SEQ",
+     "statement": "restart stops the component's dependents, stops the component, starts it, then starts the dependents that can be started.",
+     "source": "slmctl",
+     "title": "slmctl: SLM control (QNX SDP 8.0 Utilities Reference)",
+     "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slmctl.html"
+    },
+    {
+     "id": "F-S-FLAG",
+     "statement": "-s: ignore any stateless dependencies when stopping components (stop and restart).",
+     "source": "slmctl",
+     "title": "slmctl: SLM control (QNX SDP 8.0 Utilities Reference)",
+     "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slmctl.html"
+    },
+    {
+     "id": "F-STATELESS",
+     "statement": "state=\"stateless\": if a component must be stopped or restarted, components that depend on it are unaffected.",
+     "source": "slm",
+     "title": "slm: System Launch and Monitor (QNX SDP 8.0 Utilities Reference)",
+     "url": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/slm.html"
+    }
+   ],
+   "questions": [
+    {
+     "id": "Q-STATELESS-WITH-S",
+     "question": "Does slmctl restart -s stop and restart stateless dependents?",
+     "status": "observed_propagates"
+    }
+   ],
+   "controls": [
+    {
+     "series": "E1",
+     "command": "slmctl \"restart cg_logger\"",
+     "runs": 3,
+     "original_statuses": [
+      "consistent"
+     ],
+     "revised_statuses": [
+      "consistent"
+     ],
+     "observed": {
+      "cg_alert": [
+       "not_restarted"
+      ],
+      "cg_display": [
+       "not_restarted"
+      ],
+      "cg_logger": [
+       "restarted"
+      ],
+      "cg_processor": [
+       "not_restarted"
+      ],
+      "cg_sensor": [
+       "not_restarted"
+      ]
+     }
+    }
+   ],
+   "why_refined": "Model v1 claimed certainty ('unaffected') for a case the documentation does not settle. Experiment E2 contradicted it in 3 of 3 runs. Model v2 does not swap one certainty for another: it marks the outcome as conditional ('possible') and cites this evidence, because one configuration on one target cannot establish a rule. The original model stays available, so the discrepancy remains reproducible.",
+   "limitations": [
+    "One configuration (identified by its sha256) on one QNX 8.0 virtual target. The result is not a general statement about QNX, SLM, other configurations, other QNX versions or physical hardware.",
+    "Three repetitions show the behaviour was repeatable on this target; they do not prove it is guaranteed.",
+    "Observation uses slmctl PIDs and the demonstration services' own lifecycle logs. Application-level effects beyond those (for example reconnection delays) are recorded but not modelled.",
+    "The experiments say nothing about production safety, timing or real-time behaviour.",
+    "This is a discrepancy between ChangeGuard's reading of the slmctl documentation and observed behaviour. It is not reported as a QNX defect: the documented wording of -s supports more than one reading.",
+    "Observations for one operation are not transferred to another: restart -s and stop -s are modelled and tested separately."
+   ],
+   "addressed_by_current_model": true
+  }
+ ]
+}

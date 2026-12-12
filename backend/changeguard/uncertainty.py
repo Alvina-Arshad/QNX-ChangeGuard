@@ -36,9 +36,39 @@ QUESTIONS: dict[str, OpenQuestion] = {q.id: q for q in [
         why_uncertain="The slm reference says stateless dependents are unaffected, yet slmctl offers -s to "
                       "'ignore any stateless dependencies when stopping', which implies they are otherwise considered.",
         facts=["F-STATELESS", "F-S-FLAG", "F-RESTART-SEQ"],
-        how_tested="Restart cg_logger (stateless dependents only) with and without -s and compare the dependents' PIDs.",
-        experiments_in_plan=["E1", "E2", "E6"],
+        how_tested="Restart cg_logger (stateless dependents only) with and without -s and compare the dependents' PIDs "
+                   "(E1); repeat on the updated configuration (E3), on mixed session/stateless chains (E5a) and with "
+                   "stop instead of restart (E6a, E6c); holdout robot cell (E9a, E9c).",
+        experiments_in_plan=["E1", "E3", "E5a", "E6a", "E6c", "E9a", "E9c"],
         changeguard_handling="Stateless dependents of a plain restart are reported as 'possible', with this condition.",
+    ),
+    OpenQuestion(
+        id="Q-STATELESS-WITH-S",
+        question="Does slmctl restart -s stop and restart stateless dependents?",
+        why_uncertain="slmctl documents -s as 'ignore any stateless dependencies when stopping components'. Model v1 "
+                      "read this as 'leave stateless dependents alone'. Experiment E2 (baseline.xml, one QNX 8.0 "
+                      "target) observed the opposite: all stateless dependents were stopped and restarted. The "
+                      "wording also fits 'ignore the stateless marking', so the documentation does not settle it.",
+        facts=["F-S-FLAG", "F-STATELESS", "F-RESTART-SEQ"],
+        how_tested="Restart a server with stateless dependents using -s and compare the dependents' PIDs (E2); "
+                   "repeat on the updated configuration (E4) and on mixed session/stateless chains (E5b); "
+                   "holdout robot cell (E9b).",
+        experiments_in_plan=["E2", "E4", "E5b", "E9b"],
+        changeguard_handling="Models v2 and v3: stateless dependents of restart -s are 'possible' with this "
+                             "condition. Model v1 (original) predicted them unaffected; it is kept for comparison.",
+    ),
+    OpenQuestion(
+        id="Q-STATELESS-STOP-S",
+        question="Does slmctl stop -s stop stateless dependents?",
+        why_uncertain="The restart -s observation (E2) is not evidence about stop -s. The two operations are "
+                      "documented separately and could treat stateless dependents differently. E6b and E6d "
+                      "(baseline.xml, mixed.xml, one QNX 8.0 target) then observed stop -s stopping them.",
+        facts=["F-S-FLAG", "F-STATELESS"],
+        how_tested="E6b: stop -s cg_logger on baseline.xml, with E6a (plain stop) as control, and E6d/E6c on "
+                   "mixed.xml; check whether the stateless dependents keep their PIDs. Holdout: E9d.",
+        experiments_in_plan=["E6a", "E6b", "E6c", "E6d", "E9d"],
+        changeguard_handling="Model v3: stateless dependents of stop -s are 'possible' with this condition. Model v2 "
+                             "kept the v1 reading (unaffected) and is kept for comparison, as is v1.",
     ),
     OpenQuestion(
         id="Q-DEFAULT-STATE",
@@ -46,7 +76,7 @@ QUESTIONS: dict[str, OpenQuestion] = {q.id: q for q in [
         why_uncertain="The slm reference documents state=\"session|stateless\" but does not state a default.",
         facts=["F-SESSION", "F-STATELESS"],
         how_tested="probe-default-state.xml: restart -s cg_processor; only the default decides whether cg_display restarts.",
-        experiments_in_plan=["E5"],
+        experiments_in_plan=["E7"],
         changeguard_handling="Unspecified dependencies are reported as 'possible' and flagged DEPEND_STATE_UNSPECIFIED.",
     ),
     OpenQuestion(
@@ -55,7 +85,7 @@ QUESTIONS: dict[str, OpenQuestion] = {q.id: q for q in [
         why_uncertain="-n selects the access point, but running several instances side by side is not described.",
         facts=["F-N-PATH"],
         how_tested="Every experiment starts slm -n /dev/slm-changeguard and records whether the path appears.",
-        experiments_in_plan=["E1", "E2", "E3", "E4", "E5", "E6", "E7"],
+        experiments_in_plan=["E1", "E2", "E3", "E4", "E5a", "E5b", "E6a", "E6b", "E6c", "E6d", "E7", "E8", "E9a", "E9b", "E9c", "E9d"],
         changeguard_handling="The demo never uses /dev/slm; experiments abort if the isolated path cannot be created.",
     ),
     OpenQuestion(
@@ -64,7 +94,7 @@ QUESTIONS: dict[str, OpenQuestion] = {q.id: q for q in [
         why_uncertain="Exit codes are not documented for either utility.",
         facts=["F-VERBOSE"],
         how_tested="Every command's exit code is recorded verbatim in the evidence bundle.",
-        experiments_in_plan=["E1", "E2", "E3", "E4", "E5", "E6", "E7"],
+        experiments_in_plan=["E1", "E2", "E3", "E4", "E5a", "E5b", "E6a", "E6b", "E6c", "E6d", "E7", "E8", "E9a", "E9b", "E9c", "E9d"],
         changeguard_handling="Exit codes are displayed as observed values, never interpreted as success/failure by assumption.",
     ),
     OpenQuestion(
@@ -72,8 +102,9 @@ QUESTIONS: dict[str, OpenQuestion] = {q.id: q for q in [
         question="Does slmctl stop stop the component's dependents or its prerequisites?",
         why_uncertain="slmctl says stop 'first stops any dependencies'; the depend and restart descriptions imply dependents.",
         facts=["F-SESSION", "F-RESTART-SEQ"],
-        how_tested="E7: stop -s cg_processor; check whether prerequisite cg_sensor keeps its PID.",
-        experiments_in_plan=["E7"],
+        how_tested="E8: stop -s cg_processor; check whether prerequisite cg_sensor keeps its PID. E6c/E6d also "
+                   "show whether stopping cg_hub touches anything other than its dependents (cg_control is independent).",
+        experiments_in_plan=["E8", "E6c", "E6d"],
         changeguard_handling="ChangeGuard models dependents being stopped (consistent with the depend reference).",
     ),
     OpenQuestion(
@@ -138,7 +169,8 @@ def question_status(validations: list[ValidationResult], bundles_meta: list[dict
         statuses = {o["status"] for o in obs}
         if not obs:
             status, summary = "unresolved", "No runtime evidence yet. Runtime validation pending."
-        elif q.id in ("Q-STATELESS-NO-S", "Q-DEFAULT-STATE", "Q-STOP-WORDING") and len(statuses) > 1:
+        elif q.id in ("Q-STATELESS-NO-S", "Q-STATELESS-WITH-S", "Q-STATELESS-STOP-S", "Q-DEFAULT-STATE",
+                      "Q-STOP-WORDING") and len(statuses) > 1:
             status = "contradictory"
             summary = f"Experiments disagree ({', '.join(sorted(statuses))}). Investigate before relying on either reading."
         else:

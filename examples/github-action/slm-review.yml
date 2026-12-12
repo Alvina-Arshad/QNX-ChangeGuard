@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Extract baseline from the target branch
         run: git show "origin/${{ github.base_ref }}:${SLM_CONFIG}" > "${RUNNER_TEMP}/baseline.xml"
-      - uses: OWNER/qnx-changeguard@main   # replace OWNER with the published repository owner
+      - uses: Alvina-Arshad/QNX-ChangeGuard@main
         with:
           baseline: ${{ runner.temp }}/baseline.xml
           updated: ${{ env.SLM_CONFIG }}

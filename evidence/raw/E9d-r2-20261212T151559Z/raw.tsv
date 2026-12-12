@@ -1,0 +1,134 @@
+META	schema	changeguard.raw/v1
+META	experiment_id	E9d-r2-20261212T151559Z
+META	config_name	holdout.xml
+META	operation	stop
+META	target_component	cg_rb_bus
+META	ignore_stateless	1
+META	control_path	/dev/slm-changeguard
+META	sample_ms	200
+META	stable_samples	5
+META	timeout_ms	30000
+META	started_ms	1797088655265
+META	uname	QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+META	hostname	vbox-qnx800-x86_64
+META	qnx_release	8.0.0
+META	qnx_machine	x86pc
+META	slm_path	/data/changeguard/bin/slm
+META	slmctl_path	/data/changeguard/bin/slmctl
+META	config_cksum	3330549481 5124 /data/changeguard/configs/holdout.xml
+META	slogger2_running	2
+META	slm_build	QNX_BUILDID=(GNU)976c118ac0eb094859d3ec0c14ed8ee0 DATE=2023/11/19-10:22:15-EST VERSION=QNXOS_main TAGID=QNXOS_800-135 PACKAGE=com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L 
+META	changeguard_rev	5aba13507707
+PHASE	1797088655476	slm_start	begin	
+META	slm_pid	42725401
+PHASE	1797088655634	slm_start	end	ok
+PHASE	1797088655659	pre	begin	
+SAMPLE	pre	1	1797088655693	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	1	1797088655693	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	1	1797088655693	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	1	1797088655693	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	1	1797088655693	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    WAITING      42749984
+SAMPLE	pre	1	1797088655693	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    WAITING      42749985
+SAMPLE	pre	1	1797088655693	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	pre	1	1797088655693	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	pre	2	1797088656045	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	2	1797088656045	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	2	1797088656045	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	2	1797088656045	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	2	1797088656045	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  42749984
+SAMPLE	pre	2	1797088656045	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  42749985
+SAMPLE	pre	2	1797088656045	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  42885154
+SAMPLE	pre	2	1797088656045	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	pre	3	1797088656398	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	3	1797088656398	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	3	1797088656398	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	3	1797088656398	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	3	1797088656398	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  42749984
+SAMPLE	pre	3	1797088656398	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  42749985
+SAMPLE	pre	3	1797088656398	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  42885154
+SAMPLE	pre	3	1797088656398	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	pre	4	1797088656769	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	4	1797088656769	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	4	1797088656769	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	4	1797088656769	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	4	1797088656769	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  42749984
+SAMPLE	pre	4	1797088656769	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  42749985
+SAMPLE	pre	4	1797088656769	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  42885154
+SAMPLE	pre	4	1797088656769	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	pre	5	1797088657137	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	5	1797088657137	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	5	1797088657137	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	5	1797088657137	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	5	1797088657137	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  42749984
+SAMPLE	pre	5	1797088657137	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  42749985
+SAMPLE	pre	5	1797088657137	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  42885154
+SAMPLE	pre	5	1797088657137	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	pre	6	1797088657500	cg_rb_bus        /data/changeguard/bin/cg_rb_bus        ACTIVE    INITIALIZED  42741786
+SAMPLE	pre	6	1797088657500	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    INITIALIZED  42745884
+SAMPLE	pre	6	1797088657500	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    INITIALIZED  42745886
+SAMPLE	pre	6	1797088657500	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    INITIALIZED  42745887
+SAMPLE	pre	6	1797088657500	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    INITIALIZED  42749984
+SAMPLE	pre	6	1797088657500	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    INITIALIZED  42749985
+SAMPLE	pre	6	1797088657500	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    INITIALIZED  42885154
+SAMPLE	pre	6	1797088657500	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+PHASE	1797088657721	pre	end	stable
+CMD	pre-active	1797088657769	1797088657811	0	slmctl -n /dev/slm-changeguard active -v
+CMD	pre-listall	1797088657863	1797088657891	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	pre-inactive	1797088657925	1797088657992	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	pre-dead	1797088658015	1797088658033	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	pre-waiting	1797088658057	1797088658077	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	pre-starting	1797088658097	1797088658115	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	pre-stopping	1797088658169	1797088658212	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	pre-pidin	1797088658236	1797088658267	0	pidin arg
+PHASE	1797088658289	operation	begin	
+CMD	operation	1797088658311	1797088658332	0	slmctl -n /dev/slm-changeguard stop -s cg_rb_bus
+PHASE	1797088658353	operation	end	exit=0
+PHASE	1797088658376	post	begin	
+SAMPLE	post	7	1797088658651	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	post	7	1797088658651	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	post	8	1797088658998	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	post	8	1797088658998	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	post	9	1797088659336	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	post	9	1797088659336	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	post	10	1797088659651	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	post	10	1797088659651	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+SAMPLE	post	11	1797088660919	cg_rb_motion     /data/changeguard/bin/cg_rb_motion     ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_safety     /data/changeguard/bin/cg_rb_safety     ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_vision     /data/changeguard/bin/cg_rb_vision     ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_planner    /data/changeguard/bin/cg_rb_planner    ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_gripper    /data/changeguard/bin/cg_rb_gripper    ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_hmi        /data/changeguard/bin/cg_rb_hmi        ACTIVE    DEAD         
+SAMPLE	post	11	1797088660919	cg_rb_telemetry  /data/changeguard/bin/cg_rb_telemetry  ACTIVE    INITIALIZED  42741789
+PHASE	1797088661055	post	end	stable
+CMD	post-active	1797088661077	1797088661100	0	slmctl -n /dev/slm-changeguard active -v
+CMD	post-listall	1797088661124	1797088661144	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	post-inactive	1797088661167	1797088661190	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	post-dead	1797088661220	1797088661242	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	post-waiting	1797088661269	1797088661291	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	post-starting	1797088661316	1797088661339	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	post-stopping	1797088661361	1797088661380	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	post-pidin	1797088661414	1797088661445	0	pidin arg
+META	finished_ms	1797088661468
+PHASE	1797088661495	cleanup	begin	
+META	ctrl_path_after_exit	absent
+PHASE	1797088661847	cleanup	end	

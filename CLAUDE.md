@@ -90,6 +90,14 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 ## Implementation notes
 - `slm/safe_xml.py`: expat with namespaces OFF (the undeclared `SLM:` prefix breaks ElementTree), defusedxml exceptions.
 - `impact.py`: lower bound (certain) / upper bound (possible) to represent the documented ambiguities. Do not collapse them.
+- Model versions (`impact.MODEL_VERSIONS`): v1 = original reading (`-s` leaves stateless dependents), kept callable so its E2
+  discrepancy stays reproducible; v2 = `restart -s` stateless dependents *possible* (Q-STATELESS-WITH-S, from E2); v3 (current) = `stop -s` too
+  (Q-STATELESS-STOP-S, from E6b/E6d), holdout E9a–E9d on `holdout.xml` with predictions frozen first. Never edit evidence bundles to fit a model.
+- Experiment programme (`experiments.py`): `qnx/experiments/plan.tsv` (E1–E9d; group ids E5, E6, E9), predictions recorded
+  before runs in `qnx/experiments/predictions.json` (append-only via `changeguard experiments preregister`; never edit
+  entries by hand), matrix at `GET /api/experiments`. New configs/components need: allowlist in `cg_experiment.sh`,
+  Makefile SERVICES, component name = binary name = `-n` name (enforced by `tests/test_experiments.py`).
+  `findings.py` builds the Experimental findings view (`GET /api/findings`) from stored bundles under every model version.
 - Scenario expectations live in `examples/scenarios/*/scenario.json` and are enforced by `tests/test_scenarios.py`.
 - Frontend: render only API data; every page needs loading/error/empty states. Write effects with block bodies:
   current Chrome returns a Promise from `scrollIntoView`, and an expression-bodied effect then crashes React.
@@ -100,7 +108,7 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - `backend/pyproject.toml` must not reference files outside `backend/` (current setuptools refuses them).
 - The API accepts only loopback Host headers and bodies ≤ 16 MiB (tests use host `testserver`).
 
-## Milestone status (2026-12-11)
-M0–M3 ✅ · M4 ⚠️ implemented, NOT compiled with qcc or run on QNX · M5 ✅ (synthetic tests only) · M6 ✅ ·
+## Milestone status (2026-12-12)
+M0–M3 ✅ · M4 ✅ compiled with qcc, E1–E6d + holdout E9a–E9d ×3 each (42 runs) on a QNX 8.0 Toolkit VirtualBox target (E7, E8 not run) · M5 ✅ (synthetic + 42 real bundles) · M6 ✅ ·
 M7 ✅ (redesigned: welcome + 7 screens, 4 themes, verified in Chrome) · M8 ✅ deterministic (LLM only fake-client tested) · M9 ✅ docs. Technical + readiness audit done (clean-checkout install verified; 3 industry examples).
-No runtime evidence exists. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.
+Runtime evidence (`evidence/`, 30 runs on baseline/updated/mixed): `-s` made SLM follow stateless edges for restart (E2, E4, E5b → v2) and stop (E6b, E6d → v3, current); v1 and v2 kept reproducible. Holdout E9a–E9d (holdout.xml, 12 runs, predictions frozen first): v3 0 wrong firm predictions, v2 6, v1 12. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.
