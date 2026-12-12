@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · QNX ChangeGuard codelab</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/codelab.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the lesson</a>
+  <header class="topbar">
+    <button class="menu" type="button" aria-controls="lesson-nav" aria-expanded="false" aria-label="Show lessons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <a class="brand" href="{{ '/' | relative_url }}#overview">
+      <img src="{{ '/assets/favicon.svg' | relative_url }}" alt="" width="28" height="28">
+      <span><strong>QNX ChangeGuard</strong> <span class="brand-sub">Codelab</span></span>
+    </a>
+    <div class="topbar-progress" aria-hidden="true"><span class="bar"><span class="fill"></span></span><span class="label"></span></div>
+    <a class="gh" href="https://github.com/Alvina-Arshad/QNX-ChangeGuard">GitHub repository</a>
+  </header>
+  <div class="layout">
+    <nav id="lesson-nav" class="sidebar" aria-label="Lessons"></nav>
+    <main id="main">
+      <article id="content" class="content" tabindex="-1">
+{{ content }}
+      </article>
+      <nav class="pager" aria-label="Lesson navigation"></nav>
+    </main>
+  </div>
+  <div class="scrim" hidden></div>
+  <dialog id="lightbox" aria-label="Screenshot">
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <button type="button" class="close" aria-label="Close screenshot">Close</button>
+  </dialog>
+  <script src="{{ '/assets/codelab.js' | relative_url }}" defer></script>
+</body>
+</html>
