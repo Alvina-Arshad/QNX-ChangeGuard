@@ -59,6 +59,26 @@ in E2, then plain `restart` does stop stateless dependents on this target, and `
 them running. Any other outcome is recorded as observed. ChangeGuard reports the outcome and does
 not extend it beyond the tested configuration.
 
+## Results so far
+
+E1 (`restart cg_logger`, no `-s`, baseline.xml, config sha256 `71e62054e80d…`) was run **3 times** on
+2026-12-11 (22:55 UTC) on a QNX Toolkit VirtualBox target (QNX 8.0.0 x86_64, SDP 8.0 Build 141, Windows 11 host).
+All three runs: `slmctl … restart cg_logger` exited 0, `cg_logger` got a new PID, and `cg_sensor`, `cg_processor`,
+`cg_alert` and `cg_display` **kept their PIDs**. (Sensor, processor and alert depend on the logger directly through
+`state="stateless"` edges; display depends statelessly on processor and alert.) ChangeGuard rates every run
+*consistent*: 1 confirmed, 4 *resolved: unaffected*. Q-STATELESS-NO-S is therefore observed as *does not propagate*
+for this configuration on this target. The services did notice the restart at application level: each logged
+`LOGGER_LOST errno=9` and reconnected, which is the behaviour a stateless dependency asks the client to handle.
+E2 (`restart -s cg_logger`, same configuration) was run **3 times** on 2026-12-12 (12:10 UTC) on the same
+target, and contradicted the static model. All three runs: `slmctl … restart -s cg_logger` exited 0, and **all five**
+components got new PIDs. Within about 20 ms of the command, SIGTERM reached `cg_logger`, `cg_alert`, `cg_display` and
+`cg_processor`; `cg_sensor` was stopped about 100 ms later, after the new `cg_logger` had started; then sensor,
+processor, alert and display started in dependency order (last start about 0.45 s after the command). ChangeGuard
+rates every E2 run *DISCREPANCIES*: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
+Taken together, E1 and E2 show the opposite of the model's reading of `-s` for this configuration on this target:
+without `-s` the stateless dependents were left running; with `-s` they were restarted. The static model has
+**not** been changed; the discrepancy is shown as found.
+
 ## Procedure (`qnx/scripts/cg_experiment.sh`, one run)
 
 1. **Allowlist:**

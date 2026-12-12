@@ -1,0 +1,5 @@
+cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  18087967
+cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  18182174
+cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  18288673
+cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  18325541
+cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  18350112

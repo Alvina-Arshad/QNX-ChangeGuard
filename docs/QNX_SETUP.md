@@ -1,7 +1,7 @@
 # QNX 8.0 runtime host: investigation and setup plan
 
-> **Status: not yet executed.** Everything below is a plan derived from the official QNX documentation.
-> No step here has been run by the project yet, and ChangeGuard has **no runtime evidence** until it has.
+> **Status: Option B executed on 2026-12-11** (Windows 11 host, SDP 8.0 Build 141, QNX Toolkit VirtualBox
+> x86_64 target); experiments E1 and E2 each ran 3 times. Option A (Ubuntu + QEMU) has not been executed.
 > The host application (parser, diff, impact prediction, CLI, CI) works without any QNX installation.
 
 ## Why a separate host is needed

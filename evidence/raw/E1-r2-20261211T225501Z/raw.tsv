@@ -1,0 +1,107 @@
+META	schema	changeguard.raw/v1
+META	experiment_id	E1-r2-20261211T225501Z
+META	config_name	baseline.xml
+META	operation	restart
+META	target_component	cg_logger
+META	ignore_stateless	0
+META	control_path	/dev/slm-changeguard
+META	sample_ms	200
+META	stable_samples	5
+META	timeout_ms	30000
+META	started_ms	1797029716039
+META	uname	QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+META	hostname	vbox-qnx800-x86_64
+META	slm_path	/data/changeguard/bin/slm
+META	slmctl_path	/data/changeguard/bin/slmctl
+META	config_cksum	4018816295 2507 /data/changeguard/configs/baseline.xml
+META	slogger2_running	2
+PHASE	1797029716190	slm_start	begin	
+META	slm_pid	5468188
+PHASE	1797029716222	slm_start	end	ok
+PHASE	1797029716246	pre	begin	
+SAMPLE	pre	1	1797029716283	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    WAITING      5480478
+SAMPLE	pre	1	1797029716283	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    DEAD         
+SAMPLE	pre	1	1797029716283	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    DEAD         
+SAMPLE	pre	1	1797029716283	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    DEAD         
+SAMPLE	pre	1	1797029716283	cg_display    /data/changeguard/bin/cg_display    ACTIVE    DEAD         
+SAMPLE	pre	2	1797029716612	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  5480478
+SAMPLE	pre	2	1797029716612	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	pre	2	1797029716612	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	pre	2	1797029716612	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	pre	2	1797029716612	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	pre	3	1797029717054	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  5480478
+SAMPLE	pre	3	1797029717054	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	pre	3	1797029717054	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	pre	3	1797029717054	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	pre	3	1797029717054	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	pre	4	1797029717485	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  5480478
+SAMPLE	pre	4	1797029717485	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	pre	4	1797029717485	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	pre	4	1797029717485	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	pre	4	1797029717485	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	pre	5	1797029717949	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  5480478
+SAMPLE	pre	5	1797029717949	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	pre	5	1797029717949	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	pre	5	1797029717949	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	pre	5	1797029717949	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	pre	6	1797029718341	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  5480478
+SAMPLE	pre	6	1797029718341	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	pre	6	1797029718341	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	pre	6	1797029718341	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	pre	6	1797029718341	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+PHASE	1797029718525	pre	end	stable
+CMD	pre-active	1797029718556	1797029718574	0	slmctl -n /dev/slm-changeguard active -v
+CMD	pre-listall	1797029718595	1797029718614	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	pre-inactive	1797029718636	1797029718653	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	pre-dead	1797029718674	1797029718692	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	pre-waiting	1797029718713	1797029718735	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	pre-starting	1797029718758	1797029718775	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	pre-stopping	1797029718797	1797029718813	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	pre-pidin	1797029718834	1797029718864	0	pidin arg
+PHASE	1797029718886	operation	begin	
+CMD	operation	1797029718917	1797029718937	0	slmctl -n /dev/slm-changeguard restart cg_logger
+PHASE	1797029718959	operation	end	exit=0
+PHASE	1797029718983	post	begin	
+SAMPLE	post	7	1797029719022	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    WAITING      6938653
+SAMPLE	post	7	1797029719022	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	7	1797029719022	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	7	1797029719022	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	7	1797029719022	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	post	8	1797029719344	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  6938653
+SAMPLE	post	8	1797029719344	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	8	1797029719344	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	8	1797029719344	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	8	1797029719344	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	post	9	1797029719773	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  6938653
+SAMPLE	post	9	1797029719773	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	9	1797029719773	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	9	1797029719773	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	9	1797029719773	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	post	10	1797029720193	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  6938653
+SAMPLE	post	10	1797029720193	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	10	1797029720193	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	10	1797029720193	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	10	1797029720193	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	post	11	1797029720620	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  6938653
+SAMPLE	post	11	1797029720620	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	11	1797029720620	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	11	1797029720620	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	11	1797029720620	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+SAMPLE	post	12	1797029721045	cg_logger     /data/changeguard/bin/cg_logger     ACTIVE    INITIALIZED  6938653
+SAMPLE	post	12	1797029721045	cg_sensor     /data/changeguard/bin/cg_sensor     ACTIVE    INITIALIZED  5619743
+SAMPLE	post	12	1797029721045	cg_processor  /data/changeguard/bin/cg_processor  ACTIVE    INITIALIZED  5619746
+SAMPLE	post	12	1797029721045	cg_alert      /data/changeguard/bin/cg_alert      ACTIVE    INITIALIZED  5697568
+SAMPLE	post	12	1797029721045	cg_display    /data/changeguard/bin/cg_display    ACTIVE    INITIALIZED  5697569
+PHASE	1797029721225	post	end	stable
+CMD	post-active	1797029721246	1797029721272	0	slmctl -n /dev/slm-changeguard active -v
+CMD	post-listall	1797029721294	1797029721313	0	slmctl -n /dev/slm-changeguard listall -v
+CMD	post-inactive	1797029721335	1797029721353	0	slmctl -n /dev/slm-changeguard inactive -v
+CMD	post-dead	1797029721375	1797029721393	0	slmctl -n /dev/slm-changeguard dead -v
+CMD	post-waiting	1797029721414	1797029721431	0	slmctl -n /dev/slm-changeguard waiting -v
+CMD	post-starting	1797029721453	1797029721471	0	slmctl -n /dev/slm-changeguard starting -v
+CMD	post-stopping	1797029721492	1797029721510	0	slmctl -n /dev/slm-changeguard stopping -v
+CMD	post-pidin	1797029721534	1797029721565	0	pidin arg
+META	finished_ms	1797029721584
+PHASE	1797029721606	cleanup	begin	
+META	ctrl_path_after_exit	absent
+PHASE	1797029721954	cleanup	end	

@@ -1,14 +1,31 @@
 # Project status
 
-Last updated: **2026-12-11**. Submission deadline: 2026-12-15 20:00 CET.
+Last updated: **2026-12-12**. Submission deadline: 2026-12-15 20:00 CET.
 
 ## Summary
 
 The host application is complete and verified on macOS (Apple M1): analysis engine, API, dashboard,
 CLI, GitHub Action, reports and assistant. The QNX runtime part (native services, isolated SLM
-experiment, evidence import, validation) is implemented and tested against synthetic input, but
-it has **not been run on a QNX 8.0 target**. No runtime evidence exists yet, and the UI says
-*Runtime validation pending* everywhere evidence would appear.
+experiment, evidence import, validation) has now produced **real runtime evidence**: experiment E1
+and E2 each ran 3 times on a QNX 8.0 virtual target. E3–E6 have not been run.
+
+E1 (`restart cg_logger`, no `-s`, baseline.xml, config sha256 `71e62054e80d…`) was run **3 times** on
+2026-12-11 (22:55 UTC) on a QNX Toolkit VirtualBox target (QNX 8.0.0 x86_64, SDP 8.0 Build 141, Windows 11 host).
+All three runs: `slmctl … restart cg_logger` exited 0, `cg_logger` got a new PID, and `cg_sensor`, `cg_processor`,
+`cg_alert` and `cg_display` **kept their PIDs**. (Sensor, processor and alert depend on the logger directly through
+`state="stateless"` edges; display depends statelessly on processor and alert.) ChangeGuard rates every run
+*consistent*: 1 confirmed, 4 *resolved: unaffected*. Q-STATELESS-NO-S is therefore observed as *does not propagate*
+for this configuration on this target. The services did notice the restart at application level: each logged
+`LOGGER_LOST errno=9` and reconnected, which is the behaviour a stateless dependency asks the client to handle.
+E2 (`restart -s cg_logger`, same configuration) was run **3 times** on 2026-12-12 (12:10 UTC) on the same
+target, and contradicted the static model. All three runs: `slmctl … restart -s cg_logger` exited 0, and **all five**
+components got new PIDs. Within about 20 ms of the command, SIGTERM reached `cg_logger`, `cg_alert`, `cg_display` and
+`cg_processor`; `cg_sensor` was stopped about 100 ms later, after the new `cg_logger` had started; then sensor,
+processor, alert and display started in dependency order (last start about 0.45 s after the command). ChangeGuard
+rates every E2 run *DISCREPANCIES*: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
+Taken together, E1 and E2 show the opposite of the model's reading of `-s` for this configuration on this target:
+without `-s` the stateless dependents were left running; with `-s` they were restarted. The static model has
+**not** been changed; the discrepancy is shown as found.
 
 ## Milestones
 
@@ -18,8 +35,8 @@ it has **not been run on a QNX 8.0 target**. No runtime evidence exists yet, and
 | M1 | Secure SLM parser and semantic diff | ✅ done, tested |
 | M2 | Dependency graph and restart-impact prediction (certain/possible, both `-s` modes) | ✅ done, tested |
 | M3 | CLI and GitHub Action with configurable gates | ✅ done, tested locally; action simulated from a non-editable install (not yet run on GitHub) |
-| M4 | Native QNX services, isolated SLM experiment, host driver | ⚠️ implemented; **not compiled with qcc, not run on QNX** |
-| M5 | Evidence import and prediction validation | ✅ done, tested with synthetic bundles only |
+| M4 | Native QNX services, isolated SLM experiment, host driver | ✅ compiled with qcc and run on QNX 8.0 (Toolkit VirtualBox target, Windows host): E1 × 3, E2 × 3. E3–E6 not run yet |
+| M5 | Evidence import and prediction validation | ✅ done; tested with synthetic bundles and with 6 real bundles (E1 × 3 consistent, E2 × 3 with discrepancies; imported, validated, shown in the UI) |
 | M6 | FastAPI backend (25 documented operations in OpenAPI) | ✅ done, tested |
 | M7 | Dashboard, redesigned: welcome + 7 workspace screens, 4 themes, command palette, guided demo | ✅ done, tested, verified in Chrome (light, dark, hybrid; 390–1920 px) |
 | M8 | Deterministic assistant, optional LLM | ✅ deterministic path tested; **LLM path tested only with a fake client** |
@@ -156,16 +173,40 @@ SLM, plus an e-stop priority downgrade only visible at field level). Each opens 
 5. Optional: re-check the Devpost rules page in a browser. It returned HTTP 403 to automated fetching,
    so the requirements were taken from your message.
 
+## Runtime evidence (2026-12-11, real QNX 8.0 target)
+
+E1 (`restart cg_logger`, no `-s`, baseline.xml, config sha256 `71e62054e80d…`) was run **3 times** on
+2026-12-11 (22:55 UTC) on a QNX Toolkit VirtualBox target (QNX 8.0.0 x86_64, SDP 8.0 Build 141, Windows 11 host).
+All three runs: `slmctl … restart cg_logger` exited 0, `cg_logger` got a new PID, and `cg_sensor`, `cg_processor`,
+`cg_alert` and `cg_display` **kept their PIDs**. (Sensor, processor and alert depend on the logger directly through
+`state="stateless"` edges; display depends statelessly on processor and alert.) ChangeGuard rates every run
+*consistent*: 1 confirmed, 4 *resolved: unaffected*. Q-STATELESS-NO-S is therefore observed as *does not propagate*
+for this configuration on this target. The services did notice the restart at application level: each logged
+`LOGGER_LOST errno=9` and reconnected, which is the behaviour a stateless dependency asks the client to handle.
+E2 (`restart -s cg_logger`, same configuration) was run **3 times** on 2026-12-12 (12:10 UTC) on the same
+target, and contradicted the static model. All three runs: `slmctl … restart -s cg_logger` exited 0, and **all five**
+components got new PIDs. Within about 20 ms of the command, SIGTERM reached `cg_logger`, `cg_alert`, `cg_display` and
+`cg_processor`; `cg_sensor` was stopped about 100 ms later, after the new `cg_logger` had started; then sensor,
+processor, alert and display started in dependency order (last start about 0.45 s after the command). ChangeGuard
+rates every E2 run *DISCREPANCIES*: 1 confirmed, 4 *unexpected* (predicted unaffected, observed restarted).
+Taken together, E1 and E2 show the opposite of the model's reading of `-s` for this configuration on this target:
+without `-s` the stateless dependents were left running; with `-s` they were restarted. The static model has
+**not** been changed; the discrepancy is shown as found.
+
+Bundles: `evidence/E1-r{1,2,3}-20261211T225501Z.json` and `evidence/E2-r{1,2,3}-20261212T121025Z.json`, raw target output in `evidence/raw/`.
+
 ## Known limitations
 
-- **No runtime evidence.** Every runtime-dependent screen, report section and assistant answer
-  states that validation is pending. The five documentation questions (Q-STATELESS-NO-S,
-  Q-DEFAULT-STATE, Q-STOP-WORDING, Q-ISOLATED-INSTANCE, Q-EXIT-CODES) remain unresolved, as does
-  the `SLM:` prefix question (Q-PREFIX).
-- **QNX code is untested on QNX.** `cg_node.c` and `cg_experiment.sh` follow the SDP 8.0
-  documentation but have not been compiled or executed there. Readiness via
-  `waitfor wait="pathname"` on `/dev/name/local/<name>`, `pidin arg` output, and `use -i` are
-  assumptions until the first run.
+- **Runtime evidence covers two experiments.** E1 (3 runs) observed Q-STATELESS-NO-S as
+  *does not propagate*, and E2 (3 runs) contradicted the model's `-s` reading (stateless dependents were
+  restarted), both for configuration `71e62054e80d` on one virtual target only. This is not a
+  general statement about QNX or SLM, and it says nothing about production safety or timing.
+  E3–E6 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING and Q-PREFIX remain unresolved.
+  Q-ISOLATED-INSTANCE: `slm -n /dev/slm-changeguard` worked, but the Toolkit image has no system
+  `slm`, so coexistence with a running `/dev/slm` was not tested. Q-EXIT-CODES: `slmctl restart`
+  returned 0 three times; failure exit codes are still unobserved.
+- **Target setup notes.** The Toolkit's VirtualBox image does not contain `slm`/`slmctl`;
+  `run_experiments.sh` copies the SDP's binaries into `/data/changeguard/bin` (see docs/QNX_SETUP.md).
 - An isolated `slm -n` instance is implied by the documentation but not stated explicitly (Q-ISOLATED-INSTANCE).
 - The prediction model covers dependency propagation for `stop` and `restart`. It does not model
   `repair` timing, back-off, application-level reconnect behaviour or real-time scheduling.

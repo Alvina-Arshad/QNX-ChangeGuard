@@ -15,10 +15,11 @@ It runs as a web dashboard, as a CLI and as a GitHub Action.
 
 QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: Apache-2.0.
 
-> **Runtime status: no QNX runtime evidence has been captured yet.** The on-target experiment
-> (native C services plus an isolated `slm` instance) is implemented but has not been run, because
-> SDP 8.0 needs an x86_64 Linux or Windows host. Until real bundles are imported, every runtime
-> screen says *Runtime validation pending*. ChangeGuard never simulates runtime results.
+> **Runtime status: real QNX evidence captured (2026-12-11/12).** On a QNX 8.0 virtual target,
+> `restart cg_logger` (E1, 3 runs) left the four services that depend on the logger statelessly (directly or via each other) running, as ChangeGuard allowed
+> (*consistent*). `restart -s cg_logger` (E2, 3 runs) restarted all four, which the model predicted
+> would stay up: ChangeGuard reports these as *unexpected*. This covers one configuration on one target;
+> E3–E6 have not been run. ChangeGuard never simulates runtime results.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Why
