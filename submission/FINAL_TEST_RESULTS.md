@@ -1,17 +1,17 @@
 # Final test results
 
 Recorded on 2026-12-12 on the development machine: macOS 26.6 on Apple M1, Python 3.11.8, Node 22.
-Every number below comes from an actual run. Results that are not yet available are marked *pending*.
+Every number below comes from an actual run.
 
 ## Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
 | Backend: parser, diff, graph, impact model v1–v3, evidence import, validation, experiments, findings, API, assistant, CLI, scenarios | `cd backend && pytest -q` | **163 passed**, 0 failed |
-| Frontend: renderer, API client, page states, model history from the real E1–E6d evidence | `cd frontend && npm test` | **32 passed** in 3 files, 0 failed |
+| Frontend: renderer, API client, page states, model history and holdout from the real evidence | `cd frontend && npm test` | **34 passed** in 3 files, 0 failed |
 | TypeScript type check | `cd frontend && npx tsc -b` | **0 errors** |
 | Production build | `cd frontend && npm run build` | **built** |
-| GitHub Actions CI (backend, frontend, self-review with the Action) | on the pull request to `main` | *pending* |
+| GitHub Actions CI (backend, frontend, self-review with the Action) | pull request #1 (`dev` → `main`), commit `5aba135` | **3 of 3 jobs passed** (first run on GitHub) |
 
 ## CLI exit codes (0 pass, 1 check failed, 2 usage error)
 
@@ -31,11 +31,11 @@ Every number below comes from an actual run. Results that are not yet available 
 
 | Check | Result |
 |---|---|
-| Bundles validated with `changeguard evidence validate` (model v3) | **30 of 30 consistent**, 0 import warnings |
+| Bundles validated with `changeguard evidence validate` (model v3) | **42 of 42 consistent**, 0 import warnings |
 | Same bundles against model v1 | E2 ×3, E4 ×3, E5b ×3, E6b ×3 and E6d ×3 report discrepancies, which reproduces the original findings |
 | Repeatability | 10 of 10 conditions: all three runs show the same per-component outcome |
 | Recorded predictions unchanged since registration | checked by `tests/test_experiments.py` |
-| Holdout E9a–E9d (12 runs) | *pending* |
+| Holdout E9a–E9d (12 runs) | **12 of 12 consistent with v3**; repeatable 4 of 4 conditions; 0 import warnings |
 
 ## Prediction counts on the development runs (per component, per run)
 
@@ -47,7 +47,14 @@ Every number below comes from an actual run. Results that are not yet available 
 | Observed rule R1 | 174 | 0 | — |
 
 v3 and R1 were derived from these runs, so their development counts are not validation.
-Holdout counts: *pending*.
+Holdout (`holdout.xml`, predictions frozen before the runs):
+
+| Model | Firm predictions correct | Firm predictions wrong | Conditional (not counted as correct) |
+|---|---|---|---|
+| v1 (original) | 72 | 12 | 12 |
+| v2 | 72 | 6 | 18 |
+| **v3 (current, frozen)** | **72** | **0** | 24 |
+| Rule R1 | 96 | 0 | — |
 
 ## Browser checks
 
@@ -69,4 +76,7 @@ reports. Every page loaded with no page errors and no horizontal overflow.
 
 ## Clean installation
 
-*Pending*: re-run from a fresh clone of the final commit with `sh scripts/setup.sh`.
+Fresh `git clone -b dev` of commit `5aba135` into an empty folder, then `sh scripts/setup.sh`: virtual
+environment, backend install, `npm ci`, dashboard build, both test suites (backend **163 passed**, frontend
+**32 passed**) and the CLI smoke check (`impact-increase` gate fails on the demonstration pair, as intended)
+all completed. No QNX installation, account or API key was needed.

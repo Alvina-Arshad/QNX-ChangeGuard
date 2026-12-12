@@ -51,6 +51,17 @@ STILL_OPEN = (
 )
 
 
+HOLDOUT = (
+    "Experiment {exp} is a holdout: its configuration played no part in deriving any model, and the predictions were "
+    "recorded before the runs. No model was changed because of it. The current model (v{cur}) was consistent in "
+    "{ok} of {n} runs.{history} Earlier versions stay available, so their discrepancies remain reproducible."
+)
+
+
+def _holdout_ids() -> set[str]:
+    return {h for m in MODEL_VERSIONS.values() for h in m.holdout}
+
+
 def _series(experiment_id: str) -> str:
     return experiment_id.split("-", 1)[0]
 
@@ -153,11 +164,13 @@ def findings(bundles: list[EvidenceBundle]) -> dict:
         contradicted = [m for m in sorted(MODEL_VERSIONS) if any(st == "discrepancies" for st in statuses[m])]
         later = [m for m in contradicted if m not in (ORIGINAL_MODEL,)]
         history = (" " + " ".join(f"Model v{m} was contradicted as well." for m in later)) if later else ""
+        is_holdout = series in _holdout_ids()
         controls = [_summary(g) for k, g in groups.items()
                     if k != key and k[0] == key[0] and k[1] == key[1] and k[2] == key[2]]
         out.append({
             "id": f"finding-{series.lower()}",
             "series": series,
+            "role": "holdout" if is_holdout else "development",
             "title": (f"{b0.command}: {len(unexpected)} component(s) predicted unaffected by model v1 were "
                       f"{'stopped' if b0.operation == 'stop' else 'restarted'}"),
             "command": b0.command, "operation": b0.operation, "target": b0.target_component,
@@ -179,7 +192,12 @@ def findings(bundles: list[EvidenceBundle]) -> dict:
                           if q in QUESTIONS],
             "controls": controls,
             "addressed_by_current_model": all(v.status == "consistent" for v in v2s),
-            "why_refined": (WHY_REFINED.format(exp=series, k=sum(v.status == "discrepancies" for v in v1s), n=len(group),
+            "why_refined": (HOLDOUT.format(exp=series, cur=CURRENT_MODEL, n=len(group),
+                                           ok=sum(v.status == "consistent" for v in v2s),
+                                           history=" " + " ".join(f"Model v{m} would have been wrong."
+                                                                  for m in contradicted) if contradicted else "")
+                            if is_holdout else
+                            WHY_REFINED.format(exp=series, k=sum(v.status == "discrepancies" for v in v1s), n=len(group),
                                                m=explained_by or CURRENT_MODEL, history=history)
                             if all(v.status == "consistent" for v in v2s) else
                             STILL_OPEN.format(cur=CURRENT_MODEL, exp=series, n=len(group),

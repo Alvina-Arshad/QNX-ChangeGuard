@@ -16,7 +16,7 @@ It runs as a web dashboard, as a CLI and as a GitHub Action.
 
 QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: Apache-2.0.
 
-> **Runtime status: 30 real QNX 8.0 runs (2026-12-11/12) found and corrected two wrong assumptions in the model.**
+> **Runtime status: 42 real QNX 8.0 runs (2026-12-11/12) found and corrected two wrong assumptions in the model, then tested the correction on an unseen configuration.**
 > On a QNX 8.0 virtual target, `restart cg_logger` (E1) left the logger's stateless dependents running, as
 > predicted. `restart -s cg_logger` (E2) restarted all four, which the original model (v1) said would keep
 > running. Model v2 made them *possible* for `restart -s`. A second programme (E3–E6d, 24 runs on three
@@ -24,7 +24,8 @@ QNX Global Hackathon 2026, category *Developer Tooling & Host Tools*. Licence: A
 > and contradicted it for `stop -s` (E6b, E6d). Model **v3** (current) makes `stop -s` stateless dependents
 > *possible* as well. v1 and v2 stay selectable, so both discrepancies remain reproducible.
 > v3's predictions for an unseen robot-cell configuration (holdout E9a–E9d) were frozen before any run:
-> <!-- HOLDOUT-STATUS -->holdout runs pending.<!-- /HOLDOUT-STATUS -->
+> <!-- HOLDOUT-STATUS -->in 12 holdout runs v3 made no wrong firm prediction (72 correct, 24 left conditional);
+> v2 would have been wrong 6 times and v1 12 times.<!-- /HOLDOUT-STATUS --> 42 runs in all, on four configurations.
 > These are discrepancies with ChangeGuard's reading of the documentation on one target, not reported QNX
 > defects, and they say nothing about production safety or real-time behaviour. ChangeGuard never simulates
 > runtime results. Write-up: [docs/EXPERIMENTAL_FINDINGS.md](docs/EXPERIMENTAL_FINDINGS.md).

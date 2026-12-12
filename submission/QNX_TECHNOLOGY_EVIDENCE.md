@@ -38,7 +38,7 @@ listed under "Runtime" was produced on a real QNX 8.0 target; nothing in it was 
 | Target | QNX Toolkit VirtualBox image, `uname`: `QNX vbox-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64` |
 | `slm` build (from `use -i`) | `DESCRIPTION=QNX System Launch and Monitor`, `TAGID=QNXOS_800-135`, package `com.qnx.qnx800.target.base.slm/0.0.1.00135T202311191043L` |
 | Host | Windows x86_64 with QNX SDP 8.0 |
-| Runs | 30 development runs (E1–E6d), dates 2026-12-11 and 2026-12-12; holdout E9a–E9d: *pending* |
+| Runs | 42: 30 development runs (E1–E6d, 2026-12-11/12) and 12 holdout runs (E9a–E9d, 2026-12-12) on four configurations |
 | Raw target output (unaltered) | [`evidence/raw/`](../evidence/raw): `raw.tsv` (samples, commands, exit codes, timings), per-service `events/`, `slm`, `slmctl` and `use -i` output |
 | Imported bundles (JSON, with SHA-256 of the configuration and the raw files) | [`evidence/*.json`](../evidence) |
 | Predictions recorded before each run (append-only) | [`qnx/experiments/predictions.json`](../qnx/experiments/predictions.json) |
@@ -54,7 +54,9 @@ reproduces the original discrepancy, and `--model 3` shows the current model's r
 - **E6b, E6d** (`stop -s`, two configurations, ×3 each): stateless dependents stopped. v2 had predicted they
   would keep running. This led to model v3.
 - **All other conditions** (E1, E3, E4, E5a, E5b, E6a, E6c): consistent with v2 and v3.
-- **Holdout E9a–E9d**: *pending*.
+- **Holdout E9a–E9d** (`holdout.xml`, predictions frozen before the runs, 3 runs per condition): consistent
+  with v3 in all 12 runs (72 firm predictions correct, 0 wrong, 24 conditional). v2 would have been wrong for
+  `stop -s` (E9d) and v1 for both `-s` conditions.
 
 These are differences from ChangeGuard's reading of the documentation, observed on one target and one `slm`
 build. They are not presented as QNX defects, and they make no claim about production safety or real-time

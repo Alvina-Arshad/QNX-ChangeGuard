@@ -369,8 +369,23 @@ predictions:
 - **v2** differs only for `stop -s`: vision and gripper *unaffected*.
 
 <!-- HOLDOUT-RESULTS -->
-**Results: pending.** The holdout runs had not been imported when this page was written. This section will
-report them exactly as observed, including any contradiction of v3.
+**Results (2026-12-12, 12 runs, all exit 0, all three repeats identical in every condition).** QNX did what R1
+predicted. Motion, safety, planner and hmi went down in all four conditions. Vision and gripper kept running
+with plain `restart`/`stop` and went down with `-s`. Telemetry, the control, was never touched. Counted per
+component per run:
+
+| Model | Firm predictions correct | Firm predictions wrong | Conditional (not counted as correct) |
+|---|---|---|---|
+| v1 (original) | 72 | 12 (E9b, E9d: vision, gripper) | 12 |
+| v2 | 72 | 6 (E9d: vision, gripper) | 18 |
+| **v3 (current, frozen)** | **72** | **0** | 24 |
+| Rule R1 | 96 | 0 | — |
+
+v3 made no wrong firm prediction on a configuration it had never seen; v2 would have been wrong for `stop -s`
+again, and v1 for both `-s` conditions. Two caveats belong next to that result. v3 left vision and gripper as
+*possible* in every condition (24 component-runs), so it was never wrong partly because it did not commit
+there; R1 did commit and was right 96 of 96 times. And this is still one target with one `slm` build.
+In the app: **Runtime validation → Experiment matrix → Model evolution**, and the E9 conditions.
 <!-- /HOLDOUT-RESULTS -->
 
 ## Part 10: CI/CD integration

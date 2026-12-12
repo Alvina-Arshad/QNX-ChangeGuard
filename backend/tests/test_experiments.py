@@ -169,16 +169,26 @@ OBSERVED = {
     "E6c": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 0, "cg_stl_a": 0, "cg_stl_sess": 0, "cg_control": 0},
     "E6d": {"cg_hub": 1, "cg_sess_a": 1, "cg_sess_b": 1, "cg_sess_stl": 1, "cg_stl_a": 1, "cg_stl_sess": 1, "cg_control": 0},
 }
+# Holdout (holdout.xml, predictions frozen before the runs): vision and gripper go down only with -s.
+_RB = {"cg_rb_bus": 1, "cg_rb_motion": 1, "cg_rb_safety": 1, "cg_rb_planner": 1, "cg_rb_hmi": 1, "cg_rb_telemetry": 0}
+HOLDOUT = {
+    "E9a": {**_RB, "cg_rb_vision": 0, "cg_rb_gripper": 0},
+    "E9b": {**_RB, "cg_rb_vision": 1, "cg_rb_gripper": 1},
+    "E9c": {**_RB, "cg_rb_vision": 0, "cg_rb_gripper": 0},
+    "E9d": {**_RB, "cg_rb_vision": 1, "cg_rb_gripper": 1},
+}
+ALL_RUN = {**OBSERVED, **HOLDOUT}
 
 
 def test_real_evidence_matrix_e1_to_e6():
     m = matrix(real_bundles(), PLAN, CONFIGS, load_predictions(PREDICTIONS))
     c = {x["id"]: x for x in m["conditions"]}
     assert {k: m["summary"][k] for k in ("conditions_run", "runs", "configurations")} == \
-        {"conditions_run": 10, "runs": 30, "configurations": 3}
+        {"conditions_run": 14, "runs": 42, "configurations": 4}
+    assert m["summary"]["holdout_runs"] == 12
     assert m["summary"]["conditions"] == m["summary"]["preregistered"] == len(PLAN)
     assert m["unplanned_runs"] == []
-    for cid, expect in OBSERVED.items():
+    for cid, expect in ALL_RUN.items():
         cond = c[cid]
         assert cond["status"] == "complete" and len(cond["runs"]) == 3, cid
         assert all(r["exit_code"] == 0 and r["stability"] == {"pre": "stable", "post": "stable"} for r in cond["runs"])
@@ -191,6 +201,8 @@ def test_real_evidence_matrix_e1_to_e6():
     assert c["E7"]["status"] == c["E8"]["status"] == "not_run"
     # E3-E6 ran with the pushed revision that recorded their predictions.
     assert {r["environment"]["changeguard_rev"] for i in OBSERVED if i not in ("E1", "E2") for r in c[i]["runs"]} == {"d8dcf33ed340"}
+    # The holdout ran with the pushed revision that already contained the frozen predictions.
+    assert {r["environment"]["changeguard_rev"] for i in HOLDOUT for r in c[i]["runs"]} == {"5aba13507707"}
 
 
 def test_hypotheses_against_real_evidence():
@@ -198,11 +210,11 @@ def test_hypotheses_against_real_evidence():
     dependents, H6 the independent control is never touched, and stop matches restart in which components go down."""
     m = matrix(real_bundles(), PLAN, CONFIGS, load_predictions(PREDICTIONS))
     c = {x["id"]: x for x in m["conditions"]}
-    for cid in OBSERVED:
+    for cid in ALL_RUN:
         for x in c[cid]["components"]:
             if x["predicted"]["2"] == "certain":                      # session-only paths
                 assert x["classification"]["2"] == "confirmed"
-            if x["component"] == "cg_control":
+            if x["component"] in ("cg_control", "cg_rb_telemetry"):
                 assert x["observed"] == {"not_restarted": 3}
     cmp = {(k["a"], k["b"]): k for k in m["comparisons"]}
     assert all(k["available"] for k in m["comparisons"] if not k["a"].startswith("E9"))
@@ -210,13 +222,15 @@ def test_hypotheses_against_real_evidence():
         assert cmp[pair]["differences"] == 0, pair
     assert cmp[("E1", "E2")]["differences"] == 4 and cmp[("E3", "E4")]["differences"] == 2
     assert cmp[("E5a", "E5b")]["differences"] == 3 and cmp[("E1", "E3")]["differences"] == 2
+    assert cmp[("E9a", "E9b")]["differences"] == 2 and cmp[("E9a", "E9c")]["differences"] == 0
+    assert cmp[("E9b", "E9d")]["differences"] == 0
     # Model verdicts: v2 explains every restart condition; stop -s contradicts v2 (H5 held), v1 fails wherever -s was used.
-    for cid in OBSERVED:
+    for cid in ALL_RUN:
         v1 = {r["status"]["1"] for r in c[cid]["runs"]}
         v2 = {r["status"]["2"] for r in c[cid]["runs"]}
         uses_s = c[cid]["ignore_stateless"]
         assert v1 == ({"discrepancies"} if uses_s else {"consistent"}), cid
-        assert v2 == ({"discrepancies"} if cid in ("E6b", "E6d") else {"consistent"}), cid
+        assert v2 == ({"discrepancies"} if cid in ("E6b", "E6d", "E9d") else {"consistent"}), cid
         assert {r["status"]["3"] for r in c[cid]["runs"]} == {"consistent"}, cid
     # Exact accuracy counts only exact predictions; v3 is never wrong on its own development evidence.
     dev = m["accuracy"]["development"]
@@ -226,7 +240,12 @@ def test_hypotheses_against_real_evidence():
     assert {m: (dev[m]["exact_correct"], dev[m]["exact_wrong"]) for m in ("1", "2", "3")} == \
         {"1": (78, 48), "2": (78, 21), "3": (78, 0)}
     assert dev["3"]["conditional_affected"] + dev["3"]["conditional_unaffected"] == 96
-    assert m["accuracy"]["holdout"] is None
+    # Holdout: v3 was frozen before these runs, so this is the only count that tests it.
+    ho = m["accuracy"]["holdout"]
+    assert {m: (ho[m]["exact_correct"], ho[m]["exact_wrong"]) for m in ("1", "2", "3")} == \
+        {"1": (72, 12), "2": (72, 6), "3": (72, 0)}
+    assert (ho["3"]["conditional_affected"], ho["3"]["conditional_unaffected"]) == (12, 12)
+    assert ho["rule"] == {"correct": 96, "wrong": 0, "no_expectation": 0}
     assert dev["rule"]["wrong"] == 0 and dev["rule"]["no_expectation"] == 0
 
 
@@ -234,7 +253,10 @@ def test_findings_record_model_history():
     from changeguard.findings import findings
 
     f = {x["series"]: x for x in findings(real_bundles())["findings"]}
-    assert set(f) == {"E2", "E4", "E5b", "E6b", "E6d"}
+    assert set(f) == {"E2", "E4", "E5b", "E6b", "E6d", "E9b", "E9d"}
+    assert {k for k in f if f[k]["role"] == "holdout"} == {"E9b", "E9d"}
+    assert f["E9b"]["contradicted_models"] == ["1"] and f["E9d"]["contradicted_models"] == ["1", "2"]
+    assert all("No model was changed" in f[k]["why_refined"] for k in ("E9b", "E9d"))
     assert all(f[k]["addressed_by_current_model"] for k in f)
     for k in ("E2", "E4", "E5b"):
         assert f[k]["explained_by"] == "2" and f[k]["contradicted_models"] == ["1"]
@@ -312,7 +334,7 @@ def test_experiments_api():
         assert client.post("/api/evidence", content=p.read_bytes(),
                            headers={"Content-Type": "application/json"}).status_code == 201
     full = client.get("/api/experiments").json()
-    assert full["summary"]["runs"] == 30 and full["summary"]["conditions_run"] == 10
+    assert full["summary"]["runs"] == 42 and full["summary"]["conditions_run"] == 14
 
 
 def test_cli_matrix_and_preregister(tmp_path, capsys):

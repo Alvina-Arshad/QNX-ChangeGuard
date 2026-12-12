@@ -1,7 +1,7 @@
 # Devpost submission text
 
 Paste each section into the matching Devpost field. Category: **Developer Tooling & Host Tools**.
-Sections marked *HOLDOUT* are filled in from real results only. Do not submit while one still says "pending".
+All results below are real; the holdout results were filled in after the runs were imported.
 
 ---
 
@@ -100,7 +100,7 @@ per component per run. Conditional predictions are reported separately and never
 
 All results come from one QNX 8.0 virtual target, recorded 11–12 December 2026.
 
-- **30 development runs**: 10 conditions on three configurations (the medical baseline, its update and a
+- **30 development runs** (42 with the holdout): 10 conditions on three configurations (the medical baseline, its update and a
   mixed session/stateless chain), each repeated three times. All three repeats behaved the same in every
   condition.
 - **Discovery 1 (E2):** `slmctl restart -s cg_logger` restarted all four stateless dependents of the logger.
@@ -120,9 +120,13 @@ All results come from one QNX 8.0 virtual target, recorded 11–12 December 2026
   - v3: 78 correct, 0 wrong, with 96 left conditional.
 
   v3 was built from these runs, so its zero is not validation. That is what the holdout is for.
-- **Holdout (E9a–E9d)** *HOLDOUT*: a robot-cell configuration v3 had never seen, with branching, mixed
-  dependencies, multiple prerequisites and an independent control service. v3's predictions were frozen
-  before any run. Result: **pending**.
+- **Holdout (E9a–E9d), 12 more runs:** a robot-cell configuration v3 had never seen, with branching, mixed
+  dependencies, multiple prerequisites and an independent control service. I froze v3's predictions and pushed
+  them before running anything. Result: v3 made **no wrong firm prediction** (72 correct, 0 wrong), with 24
+  component-runs left conditional, which I don't count as correct. On the same runs v2 would have been wrong 6
+  times (`stop -s` again) and v1 12 times. A simple observed rule (session edges always propagate, stateless
+  edges only with `-s`) was right in all 96 component-runs. That brings the total to **42 real runs on four
+  configurations, 14 conditions**.
 
 These are discrepancies with my reading of the documentation, observed on one target and build. I am not
 claiming they are QNX defects, that they hold for every configuration or version, or that they say anything
@@ -160,7 +164,7 @@ documentation, including mine.
 
 ## Accomplishments
 
-- 30 real QNX 8.0 runs, with predictions recorded before each one, and no run discarded.
+- 42 real QNX 8.0 runs, 12 of them an independent holdout, with predictions recorded before the runs, and no run discarded.
 - Two genuine discrepancies found and corrected, with every model version still reproducible.
 - A complete, tested host tool that a judge can run without QNX, a licence or any paid service.
 
@@ -192,7 +196,9 @@ has only been tested with a fake client.
 
 ## Known limitations
 
-- Runtime evidence comes from one QNX 8.0 virtual target, one SDP build and four configurations.
+- Runtime evidence comes from one QNX 8.0 virtual target, one `slm` build and four configurations (42 runs).
+- v3 passed the holdout partly by leaving some outcomes *possible*; the stricter observed rule is not yet the
+  model.
 - E7 and E8 were not run, so the default `depend` state is still unresolved and modelled both ways.
 - ChangeGuard predicts dependency propagation, not timing, resource use or real-time behaviour.
 - The optional LLM rephrasing has only been tested with a fake client.

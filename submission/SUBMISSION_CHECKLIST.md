@@ -25,7 +25,7 @@ Category: **Developer Tooling & Host Tools**. Participation: individual.
 
 ## Before pressing Submit
 
-- ☐ The holdout results are filled in everywhere a file says *pending* (or the holdout is described as not run).
+- ✅ Holdout results filled in (E9a–E9d, 12 runs).
 - ☐ CI passes on the pull request / `main`.
 - ☐ The repository and codelab links open without logging in.
 - ☐ The video link plays in a private window.

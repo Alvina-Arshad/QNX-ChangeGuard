@@ -29,11 +29,21 @@ export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) =>
       {f.data.findings.length > 1 && (
         <nav aria-label="Findings" className="rounded-xl border border-line bg-surface p-[var(--d-pad)] shadow-card">
           <div className="text-[13px] text-fg-muted">
-            {f.data.findings.length} experiments contradicted the original model (v1).{" "}
-            {f.data.findings.filter((x) => (x.contradicted_models ?? []).length > 1).length} of them also contradicted a later version.{" "}
-            {f.data.findings.filter((x) => !x.addressed_by_current_model).length
-              ? <>{f.data.findings.filter((x) => !x.addressed_by_current_model).length} still contradict the current model (v{f.data.current_model}).</>
-              : <>The current model (v{f.data.current_model}) is consistent with all of them; it was derived from these runs, so that is expected, not a validation.</>}
+            {(() => {
+              const dev = f.data.findings.filter((x) => x.role !== "holdout");
+              const ho = f.data.findings.filter((x) => x.role === "holdout");
+              const openN = f.data.findings.filter((x) => !x.addressed_by_current_model).length;
+              return (
+                <>
+                  {dev.length} development experiments contradicted the original model (v1);{" "}
+                  {dev.filter((x) => (x.contradicted_models ?? []).length > 1).length} of them also contradicted a later version.{" "}
+                  {ho.length > 0 && <>{ho.length} holdout experiments, with predictions frozen before the runs, would have contradicted earlier versions.{" "}</>}
+                  {openN
+                    ? <>{openN} still contradict the current model (v{f.data.current_model}).</>
+                    : <>The current model (v{f.data.current_model}) is consistent with all of them. It was derived from the development runs, so only the holdout tests it.</>}
+                </>
+              );
+            })()}
           </div>
           <ul className="mt-2 grid grid-cols-1 gap-1.5 md:grid-cols-2 xl:grid-cols-3">
             {f.data.findings.map((x) => (
@@ -41,7 +51,8 @@ export function FindingsTab({ onOpenRun }: { onOpenRun: (fingerprint: string) =>
                 <a href={`#${x.id}-title`} className="flex items-center gap-2 rounded-md border border-line px-2.5 py-1.5 text-[12.5px] hover:bg-muted">
                   <span className="font-mono font-semibold text-fg">{x.series}</span>
                   <span className="truncate font-mono text-fg-muted">{x.command.replace(/^slmctl /, "").replace(/"/g, "")}</span>
-                  <Badge tone={x.addressed_by_current_model ? "ok" : "bad"} className="ml-auto">{x.addressed_by_current_model ? `explained by v${x.explained_by ?? f.data!.current_model}` : "open"}</Badge>
+                  {x.role === "holdout" && <Badge tone="violet" className="ml-auto">holdout</Badge>}
+                  <Badge tone={x.addressed_by_current_model ? "ok" : "bad"} className={x.role === "holdout" ? "" : "ml-auto"}>{!x.addressed_by_current_model ? "open" : x.role === "holdout" ? `v${f.data!.current_model} consistent` : `explained by v${x.explained_by ?? f.data!.current_model}`}</Badge>
                 </a>
               </li>
             ))}
@@ -81,7 +92,7 @@ function FindingView({ f, models, current, onOpenRun }: { f: Finding; models: Mo
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
-              <Badge tone="violet">Engineering discovery</Badge>
+              {f.role === "holdout" ? <Badge tone="violet">Holdout: predictions frozen before the runs</Badge> : <Badge tone="violet">Engineering discovery</Badge>}
               {open && <Badge tone="bad">Current model also contradicted</Badge>}
               {between.map((v) => <Badge key={v} tone="warn">v{v} also contradicted</Badge>)}
               <span>Experiment {f.series} · {n} runs · configuration <Mono>{f.config.name}</Mono> <span className="font-mono">{short(f.config.sha256, 12)}</span></span>
@@ -142,11 +153,11 @@ function FindingView({ f, models, current, onOpenRun }: { f: Finding; models: Mo
         )}
       </Section>
 
-      <Section id={`${f.id}-revised`} n={4} title={open ? `Current prediction (model v${current}), still contradicted` : `Revised prediction (model v${revised})`} subtitle={f.revised_model.summary}>
+      <Section id={`${f.id}-revised`} n={4} title={open ? `Current prediction (model v${current}), still contradicted` : f.role === "holdout" ? `Frozen prediction (model v${current}), consistent` : `Revised prediction (model v${revised})`} subtitle={f.revised_model.summary}>
         <OutcomeTable f={f} which="revised" />
       </Section>
 
-      <Section id={`${f.id}-models`} n={5} title={open ? "Model versions and what is pending" : "Model versions and why the model was refined"} icon={<GitCompareArrows className="size-4" />}>
+      <Section id={`${f.id}-models`} n={5} title={open ? "Model versions and what is pending" : f.role === "holdout" ? "Model versions (holdout: nothing was refined from it)" : "Model versions and why the model was refined"} icon={<GitCompareArrows className="size-4" />}>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           <ModelCard m={f.original_model} tone="bad" tag="original" />
           {between.map((v) => { const mv = models.find((x) => x.version === v); return mv ? <ModelCard key={v} m={mv} tone="bad" tag="also contradicted" /> : null; })}

@@ -10,6 +10,8 @@ to refine the model only where evidence requires it.
   and was stable before and after the command.
 - **When:** E1 and E2 on 2026-12-11/12. E3 to E6 on 2026-12-12, 13:11–13:19 UTC, from ChangeGuard revision
   `d8dcf33`, after their predictions had been recorded and pushed.
+- **Holdout:** E9a to E9d, 3 runs each (12 runs) on `holdout.xml`, run on 2026-12-12 after model v3's predictions
+  were frozen. v3 made no wrong firm prediction (section 6.3). 42 runs in all, on four configurations.
 - **Not run:** the optional E7 and E8.
 
 Unexpected behaviour is reported as a discrepancy between ChangeGuard's reading of the documentation and what
@@ -174,6 +176,36 @@ Lifecycle order in run 1 (ms after the command):
 | H5 `stop -s` behaves like `restart -s` | **Held** (E6b, E6d). Model v2's `stop -s` prediction is therefore **refuted** for these configurations |
 | H6 control untouched | **Held**: `cg_control` kept its PID in all 12 mixed runs |
 
+### 6.3 Actual results: holdout E9a to E9d
+
+Run on 2026-12-12 from 15:16 UTC with revision `5aba135`, which already contained v3 and its predictions for
+`holdout.xml` (recorded 14:38 UTC). All 12 runs exited 0, were stable before and after, and the three repeats of
+each condition agreed. Observed, per condition:
+
+| Condition | Went down | Kept running | v1 | v2 | v3 |
+|---|---|---|---|---|---|
+| E9a `restart cg_rb_bus` | bus, motion, safety, planner, hmi | vision, gripper, telemetry | consistent | consistent | consistent |
+| E9b `restart -s cg_rb_bus` | bus, motion, safety, planner, hmi, vision, gripper | telemetry | **discrepancies** | consistent | consistent |
+| E9c `stop cg_rb_bus` | bus, motion, safety, planner, hmi | vision, gripper, telemetry | consistent | consistent | consistent |
+| E9d `stop -s cg_rb_bus` | bus, motion, safety, planner, hmi, vision, gripper | telemetry | **discrepancies** | **discrepancies** | consistent |
+
+Counted per component per run:
+
+| Model | Firm predictions correct | Firm predictions wrong | Conditional (not counted as correct) |
+|---|---|---|---|
+| v1 (original) | 72 | 12 (E9b, E9d: vision, gripper) | 12 |
+| v2 | 72 | 6 (E9d: vision, gripper) | 18 |
+| **v3 (current, frozen)** | **72** | **0** | 24 |
+| Rule R1 | 96 | 0 | — |
+
+Restart recovery (median of 3, VM): 455 ms for E9a, 560 ms for E9b. These are VM timings, not real-time data.
+
+**Reading.** H1, H3, H5 and H6 held on the holdout configuration as well. v3 passed the acceptance rule of
+section 9: no holdout run contradicted it. It passed partly by not committing: vision and gripper were
+*possible* in all four conditions. R1, which does commit, was right in all 96 component-runs. Planner (session to
+motion, stateless to vision) and hmi (stateless to planner, session to safety) went down even without `-s`,
+because each also had a session path to the target; this is consistent with R1, which looks for any followed path.
+
 ## 7. Comparison tables
 
 `changeguard experiments matrix` and the **Experiment matrix** tab compute these from the bundles. Each pair
@@ -267,6 +299,16 @@ it. The proposal:
   restart, restart -s, stop and stop -s 3 times each.
 - **Rule:** v3 is accepted only if holdout runs that were not used to derive it are consistent with it. The same
   evidence is never used both to refine the model and to validate it.
+
+**What was actually built and run (2026-12-12).** `holdout.xml` is a robot cell with eight components. It keeps
+the diamond (target `cg_rb_bus` with a session dependent `cg_rb_motion` and a stateless dependent `cg_rb_vision`,
+both prerequisites of `cg_rb_planner`) and adds a second session branch (`cg_rb_safety`), a component with two
+prerequisites of different kinds (`cg_rb_hmi`) and an independent control (`cg_rb_telemetry`). It departs from
+the proposal above in two ways, recorded here rather than hidden: it has **no** `depend` without a `state`
+attribute (that question belongs to E7, which has not been run, and gives no firm expectation), and its longest
+chain is hmi -stateless-> planner -session-> motion -session-> bus, not the alternating three-edge chain.
+**Outcome:** no holdout run contradicted v3 (section 6.3), so v3 is accepted for these configurations on this
+target.
 
 ## 10. Threats to validity
 

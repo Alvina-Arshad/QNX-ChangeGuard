@@ -108,7 +108,7 @@ docs/                  ARCHITECTURE.md, QNX_SETUP.md, CODELAB.md, DEMO.md
 - `backend/pyproject.toml` must not reference files outside `backend/` (current setuptools refuses them).
 - The API accepts only loopback Host headers and bodies ≤ 16 MiB (tests use host `testserver`).
 
-## Milestone status (2026-12-11)
-M0–M3 ✅ · M4 ✅ compiled with qcc, E1–E6d ×3 each (30 runs) on a QNX 8.0 Toolkit VirtualBox target (E7, E8 not run) · M5 ✅ (synthetic + 30 real bundles) · M6 ✅ ·
+## Milestone status (2026-12-12)
+M0–M3 ✅ · M4 ✅ compiled with qcc, E1–E6d + holdout E9a–E9d ×3 each (42 runs) on a QNX 8.0 Toolkit VirtualBox target (E7, E8 not run) · M5 ✅ (synthetic + 42 real bundles) · M6 ✅ ·
 M7 ✅ (redesigned: welcome + 7 screens, 4 themes, verified in Chrome) · M8 ✅ deterministic (LLM only fake-client tested) · M9 ✅ docs. Technical + readiness audit done (clean-checkout install verified; 3 industry examples).
-Runtime evidence (`evidence/`, 30 runs on baseline/updated/mixed): `-s` made SLM follow stateless edges for restart (E2, E4, E5b → v2) and stop (E6b, E6d → v3, current); v1 and v2 kept reproducible. Holdout E9a–E9d (holdout.xml) predictions frozen 2026-12-12. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.
+Runtime evidence (`evidence/`, 30 runs on baseline/updated/mixed): `-s` made SLM follow stateless edges for restart (E2, E4, E5b → v2) and stop (E6b, E6d → v3, current); v1 and v2 kept reproducible. Holdout E9a–E9d (holdout.xml, 12 runs, predictions frozen first): v3 0 wrong firm predictions, v2 6, v1 12. PROJECT_STATUS.md is the source of truth for verified results and limitations: keep it current.

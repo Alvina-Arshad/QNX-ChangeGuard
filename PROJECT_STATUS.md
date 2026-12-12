@@ -7,8 +7,9 @@ Last updated: **2026-12-12**. Submission deadline: 2026-12-15 20:00 CET.
 The host application is complete and verified on macOS (Apple M1): analysis engine, API, dashboard,
 CLI, GitHub Action, reports and assistant. The QNX runtime part (native services, isolated SLM
 experiment, evidence import, validation) has produced **real runtime evidence**: all ten core conditions
-(E1–E6d) ran 3 times each on a QNX 8.0 virtual target, 30 runs in all. E3–E6 ran after their predictions had been
-recorded and pushed. Only the optional E7 and E8 have not been run.
+(E1–E6d) ran 3 times each on a QNX 8.0 virtual target (30 runs), plus 12 holdout runs (E9a–E9d): 42 runs on four
+configurations. E3–E6 and E9 ran after their predictions had been recorded and pushed. Only the optional E7 and E8
+have not been run.
 
 **E3–E6 results (2026-12-12, 24 runs, all exit 0, all repeatable 3/3).** One rule describes all 30 runs on
 this target: session edges are always followed; without `-s` a stateless edge is not followed; with `-s` it is
@@ -18,7 +19,8 @@ condition (E1–E5b) and with plain `stop` (E6a, E6c). It is **contradicted by `
 dependents were stopped where v2 predicted them unaffected. Under the decision rules fixed before the runs, this
 triggers model v3 (`stop -s` stateless dependents *possible*), which is **implemented and current** (2026-12-12).
 v1 and v2 stay selectable. v3's predictions for the unseen holdout configuration `holdout.xml` (E9a–E9d) were
-recorded before any run; holdout results: <!-- HOLDOUT-STATUS -->pending<!-- /HOLDOUT-STATUS -->. The Experimental findings view shows E6b and E6d
+recorded before any run; holdout results: <!-- HOLDOUT-STATUS -->12 runs (E9a–E9d, 2026-12-12 15:16 UTC, revision 5aba135), all exit 0 and
+repeatable; v3 72 firm predictions correct, 0 wrong, 24 conditional; v2 6 wrong, v1 12 wrong; R1 96/96<!-- /HOLDOUT-STATUS -->. The Experimental findings view shows E6b and E6d
 as explained by v3, with v1 and v2 also contradicted. Details: docs/EXPERIMENTAL_FINDINGS.md.
 
 **Model refined from evidence (2026-12-12).** E2 contradicted the original prediction model (v1) for
@@ -85,7 +87,7 @@ dependents as *possible* (see docs/EXPERIMENTS.md, Experimental finding).
 | M2 | Dependency graph and restart-impact prediction (certain/possible, both `-s` modes) | ✅ done, tested |
 | M3 | CLI and GitHub Action with configurable gates | ✅ done, tested locally; action simulated from a non-editable install (not yet run on GitHub) |
 | M4 | Native QNX services, isolated SLM experiment, host driver | ✅ compiled with qcc and run on QNX 8.0 (Toolkit VirtualBox target, Windows host): E1 × 3, E2 × 3. E3–E6d × 3 each (24 runs) including the 7 mixed.xml services, built with qcc on the Windows host. E7, E8 not run |
-| M5 | Evidence import and prediction validation | ✅ done; tested with synthetic bundles and with 30 real bundles (all imported with 0 warnings). Model v2 consistent with 24 runs and contradicted by 6 (`stop -s`: E6b, E6d); v1 contradicted by 15 (every `-s` condition). Shown in the Experiment matrix and Experimental findings views |
+| M5 | Evidence import and prediction validation | ✅ done; tested with synthetic bundles and with 42 real bundles (all imported with 0 warnings; 12 are the E9 holdout, consistent with v3). Model v2 consistent with 24 runs and contradicted by 6 (`stop -s`: E6b, E6d); v1 contradicted by 15 (every `-s` condition). Shown in the Experiment matrix and Experimental findings views |
 | M6 | FastAPI backend (25 documented operations in OpenAPI) | ✅ done, tested |
 | M7 | Dashboard, redesigned: welcome + 7 workspace screens, 4 themes, command palette, guided demo | ✅ done, tested, verified in Chrome (light, dark, hybrid; 390–1920 px) |
 | M8 | Deterministic assistant, optional LLM | ✅ deterministic path tested; **LLM path tested only with a fake client** |
@@ -252,7 +254,7 @@ Bundles: `evidence/E1-r{1,2,3}-20261211T225501Z.json`, `evidence/E2-r{1,2,3}-202
 
 ## Known limitations
 
-- **Runtime evidence covers three configurations on one target.** 30 runs (E1–E6d) on one QNX 8.0
+- **Runtime evidence covers four configurations on one target.** 42 runs (E1–E6d, holdout E9a–E9d) on one QNX 8.0
   VirtualBox target with one slm build. This is not a general statement about QNX or SLM, and it says nothing
   about production safety or timing. Model v2 was wrong for `stop -s` on these configurations
   (E6b, E6d); v3 (current) is derived from those runs, so its development results are not validation. E7 and E8 have not been run, so Q-DEFAULT-STATE, Q-STOP-WORDING

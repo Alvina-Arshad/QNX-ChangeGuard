@@ -435,6 +435,7 @@ export interface Finding {
   why_refined: string;
   addressed_by_current_model: boolean;
   explained_by?: string | null;
+  role?: "development" | "holdout";
   contradicted_models?: string[];
   statuses_by_model?: Record<string, string[]>;
   limitations: string[];

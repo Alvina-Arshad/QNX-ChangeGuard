@@ -8,6 +8,8 @@ import DEMO from "./fixtures/demo-analysis.json";
 import FINDINGS from "./fixtures/findings-e2.json";
 import EXPERIMENTS from "./fixtures/experiments-e1e2.json";
 import FINDINGS_ALL from "./fixtures/findings-e1-e6.json";
+import FINDINGS_FINAL from "./fixtures/findings-final.json";
+import EXPERIMENTS_FINAL from "./fixtures/experiments-final.json";
 import EXPERIMENTS_ALL from "./fixtures/experiments-e1-e6.json";
 
 // Mocked API. Responses are fixtures shaped like the FastAPI responses (the analysis is real engine output for the
@@ -99,9 +101,9 @@ describe("model history from the real E1-E6d evidence", () => {
     routes["/api/findings"] = FINDINGS_ALL;
     renderAt("/validation?tab=findings");
     const nav = await screen.findByRole("navigation", { name: "Findings" });
-    expect(nav).toHaveTextContent("5 experiments contradicted the original model (v1)");
+    expect(nav).toHaveTextContent("5 development experiments contradicted the original model (v1)");
     expect(nav).toHaveTextContent("2 of them also contradicted a later version");
-    expect(nav).toHaveTextContent(/derived from these runs, so that is expected, not a validation/);
+    expect(nav).toHaveTextContent(/derived from the development runs, so only the holdout tests it/);
     expect(screen.getAllByText("explained by v2")).toHaveLength(3);
     expect(screen.getAllByText("explained by v3")).toHaveLength(2);
     expect(screen.getAllByText("v2 also contradicted")).toHaveLength(2);
@@ -118,6 +120,26 @@ describe("model history from the real E1-E6d evidence", () => {
     expect(screen.getByText("holdout: predictions frozen before the runs")).toBeInTheDocument();
     const wrong = screen.getAllByText(/^(48|21)$/).map((e) => e.textContent);
     expect(wrong).toEqual(["21", "48", "48"]); // v2 wrong, v1 wrong, v1 conditional (48 'possible' without -s)
+  });
+});
+
+describe("holdout from the real E9a-E9d evidence (42 runs)", () => {
+  it("findings label holdout experiments and do not present them as the reason for a refinement", async () => {
+    routes["/api/findings"] = FINDINGS_FINAL;
+    renderAt("/validation?tab=findings");
+    const nav = await screen.findByRole("navigation", { name: "Findings" });
+    expect(nav).toHaveTextContent("5 development experiments contradicted the original model (v1)");
+    expect(nav).toHaveTextContent("2 holdout experiments, with predictions frozen before the runs");
+    expect(screen.getAllByText("holdout")).toHaveLength(2);
+    expect(screen.getAllByText("v3 consistent")).toHaveLength(2);
+  });
+
+  it("the matrix reports holdout counts per model, with conditional predictions apart", async () => {
+    routes["/api/experiments"] = EXPERIMENTS_FINAL;
+    renderAt("/validation?tab=experiments");
+    expect(await screen.findByText("Model evolution")).toBeInTheDocument();
+    expect(screen.getByText(/14 of 16 conditions have runtime evidence: 42 runs/)).toBeInTheDocument();
+    expect(screen.queryByText(/not run yet/)).not.toBeInTheDocument();
   });
 });
 
